@@ -4,6 +4,8 @@ export const vehicles = {
     battery: 60,
     range: 283,
     vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "Tesla Model Y Long Range": {
@@ -11,6 +13,8 @@ export const vehicles = {
     battery: 75,
     range: 387,
     vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "Tesla Model 3 RWD": {
@@ -18,6 +22,8 @@ export const vehicles = {
     battery: 60,
     range: 344,
     vehicleType: "Saloon",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "Tesla Model 3 Long Range": {
@@ -25,6 +31,8 @@ export const vehicles = {
     battery: 75,
     range: 436,
     vehicleType: "Saloon",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "Kia EV3": {
@@ -32,6 +40,8 @@ export const vehicles = {
     battery: 81,
     range: 375,
     vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "Kia EV6": {
@@ -39,6 +49,8 @@ export const vehicles = {
     battery: 77,
     range: 328,
     vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "MG4": {
@@ -46,6 +58,8 @@ export const vehicles = {
     battery: 64,
     range: 281,
     vehicleType: "Hatchback",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "MG IM5 Long Range": {
@@ -53,6 +67,8 @@ export const vehicles = {
     battery: 100,
     range: 440,
     vehicleType: "Saloon",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "MG IM5 Performance": {
@@ -60,6 +76,8 @@ export const vehicles = {
     battery: 100,
     range: 357,
     vehicleType: "Saloon",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "MG IM6 Long Range": {
@@ -67,6 +85,8 @@ export const vehicles = {
     battery: 100,
     range: 388,
     vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "MG IM6 Performance": {
@@ -74,6 +94,8 @@ export const vehicles = {
     battery: 100,
     range: 317,
     vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "BYD Seal": {
@@ -81,6 +103,8 @@ export const vehicles = {
     battery: 82,
     range: 354,
     vehicleType: "Saloon",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "BYD Sealion 7": {
@@ -88,6 +112,8 @@ export const vehicles = {
     battery: 91,
     range: 312,
     vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "Polestar 2": {
@@ -95,6 +121,8 @@ export const vehicles = {
     battery: 82,
     range: 406,
     vehicleType: "Fastback",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "Hyundai Ioniq 5": {
@@ -102,6 +130,8 @@ export const vehicles = {
     battery: 77,
     range: 354,
     vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "Hyundai Kona": {
@@ -109,6 +139,8 @@ export const vehicles = {
     battery: 65,
     range: 319,
     vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "BMW i4": {
@@ -116,6 +148,8 @@ export const vehicles = {
     battery: 81,
     range: 365,
     vehicleType: "Gran Coupe",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "BMW iX1": {
@@ -123,6 +157,8 @@ export const vehicles = {
     battery: 66,
     range: 272,
     vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "VW ID.3": {
@@ -130,6 +166,8 @@ export const vehicles = {
     battery: 77,
     range: 347,
     vehicleType: "Hatchback",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "VW ID.4": {
@@ -137,6 +175,8 @@ export const vehicles = {
     battery: 77,
     range: 336,
     vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "Audi Q4 e-tron": {
@@ -144,6 +184,8 @@ export const vehicles = {
     battery: 77,
     range: 316,
     vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "Mercedes CLA EV": {
@@ -151,6 +193,8 @@ export const vehicles = {
     battery: 85,
     range: 492,
     vehicleType: "Saloon",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 
   "Skoda Enyaq": {
@@ -158,6 +202,115 @@ export const vehicles = {
     battery: 77,
     range: 357,
     vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
+  },
+  "Cupra Born": {
+    efficiency: 4.3,
+    battery: 77,
+    range: 342,
+    vehicleType: "Hatchback",
+    towLimit: null,
+    towingFactor: 0.6,
+  },
+
+  "Ford Capri EV": {
+    efficiency: 4.2,
+    battery: 77,
+    range: 389,
+    vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
+  },
+
+  "Ford Explorer EV": {
+    efficiency: 4.0,
+    battery: 77,
+    range: 374,
+    vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
+  },
+
+  "Nissan Ariya": {
+    efficiency: 3.8,
+    battery: 87,
+    range: 330,
+    vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
+  },
+
+  "Peugeot e-3008": {
+    efficiency: 4.4,
+    battery: 73,
+    range: 326,
+    vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
+  },
+
+  "Peugeot e-5008": {
+    efficiency: 4.2,
+    battery: 73,
+    range: 310,
+    vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
+  },
+
+  "Renault Scenic E-Tech": {
+    efficiency: 4.7,
+    battery: 87,
+    range: 379,
+    vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
+  },
+
+  "Vauxhall Grandland Electric": {
+    efficiency: 4.2,
+    battery: 73,
+    range: 325,
+    vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
+  },
+
+  "Volvo EC40": {
+    efficiency: 3.8,
+    battery: 82,
+    range: 342,
+    vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
+  },
+
+  "Volvo EX30": {
+    efficiency: 4.0,
+    battery: 69,
+    range: 296,
+    vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
+  },
+
+  "Volvo EX40": {
+    efficiency: 3.7,
+    battery: 82,
+    range: 347,
+    vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
+  },
+
+  "XPENG G6": {
+    efficiency: 4.5,
+    battery: 87,
+    range: 354,
+    vehicleType: "SUV",
+    towLimit: null,
+    towingFactor: 0.6,
   },
 } as const;
 
