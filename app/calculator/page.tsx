@@ -5,6 +5,7 @@ import { vehicles, VehicleName } from "../lib/vehicles";
 import { tariffs, TariffName } from "../lib/tariffs";
 import TariffCard from "../components/TariffCard";
 import Link from "next/link";
+import SiteFooter from "../components/layouts/SiteFooter";
 
 export default function CalculatorPage() {
   const [selectedVehicle, setSelectedVehicle] =
@@ -400,6 +401,7 @@ const tariffSaving =
             drivers.
           </div>
         </div>
+<SiteFooter />
         </div>
     </main>
   );

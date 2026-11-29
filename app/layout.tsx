@@ -15,18 +15,41 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GridMiles | Smarter EV Ownership Decisions",
+  title: {
+  default: "GridMiles | Smarter EV Ownership Decisions",
+  template: "%s | GridMiles",
+},
   description:
-    "Compare electric vehicles, charging costs, tariffs, towing capability, and real-world ownership costs.",
-
+    "Compare electric vehicles, calculate charging costs, discover the cheapest EV tariffs and make smarter ownership decisions using independent UK data.",
+  metadataBase: new URL("https://gridmiles.co.uk"),
+  keywords: [
+  "EV calculator",
+  "electric vehicle comparison",
+  "EV charging costs",
+  "EV ownership",
+  "EV tariffs",
+  "EV towing",
+  "UK EVs",
+  "electric cars UK",
+  "EV running costs",
+  "GridMiles",
+],
+robots: {
+  index: true,
+  follow: true,
+},
   openGraph: {
-    title: "GridMiles | Smarter EV Ownership Decisions",
+    title: {
+  default: "GridMiles | Smarter EV Ownership Decisions",
+  template: "%s | GridMiles",
+},
     description:
-      "Compare electric vehicles, charging costs, tariffs, towing capability, and real-world ownership costs.",
+      "Compare electric vehicles, calculate charging costs, discover the cheapest EV tariffs and make smarter ownership decisions using independent UK data.",
     url: "https://gridmiles.co.uk",
     siteName: "GridMiles",
     locale: "en_GB",
     type: "website",
+    
     images: [
       {
         url: "/og-image.png",
@@ -39,10 +62,15 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "GridMiles | Smarter EV Ownership Decisions",
+    title: {
+  default: "GridMiles | Smarter EV Ownership Decisions",
+  template: "%s | GridMiles",
+},
     description:
       "Compare EVs, charging costs, tariffs, towing capability, and ownership costs.",
+      
     images: ["/og-image.png"],
+    
   },
 };
 export default function RootLayout({ children }: LayoutProps<"/">) {

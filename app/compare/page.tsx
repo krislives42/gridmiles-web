@@ -4,6 +4,7 @@ import { useState } from "react";
 import { vehicles } from "../lib/vehicles";
 import { tariffs } from "../lib/tariffs";
 import Link from "next/link";
+import SiteFooter from "../components/layouts/SiteFooter";
 
 export default function ComparePage() {
   const vehicleNames = Object.keys(vehicles);
@@ -512,6 +513,7 @@ const totalJourneyCostB =
 </div>
       </div>
       </div>
+<SiteFooter />
       </div>
     </main>
   );

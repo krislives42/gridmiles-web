@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SiteFooter from "./components/layouts/SiteFooter";
 
 export default function Home() {
   return (
@@ -14,9 +15,32 @@ export default function Home() {
         {/* Hero */}
         <div className="mb-16">
 
-          <div className="mb-4 text-sm font-semibold tracking-widest text-cyan-400">
-            GRIDMILES
-          </div>
+          <header className="mb-12 flex items-center justify-between">
+  <Link
+    href="/"
+    className="text-sm font-semibold tracking-widest text-cyan-400"
+  >
+    GRIDMILES
+  </Link>
+
+  <nav className="hidden md:flex items-center gap-6 text-sm">
+    <Link href="/calculator" className="text-slate-400 hover:text-cyan-400">
+      Calculator
+    </Link>
+
+    <Link href="/compare" className="text-slate-400 hover:text-cyan-400">
+      Compare
+    </Link>
+
+    <Link href="/recommend" className="text-slate-400 hover:text-cyan-400">
+      Recommend
+    </Link>
+
+    <Link href="/about" className="text-slate-400 hover:text-cyan-400">
+      About
+    </Link>
+  </nav>
+</header>
 
           <h1 className="mb-6 text-5xl font-bold leading-tight md:text-7xl">
             Stop Guessing.
@@ -24,29 +48,12 @@ export default function Home() {
             Start Saving.
           </h1>
 
-          <p className="mb-8 max-w-2xl text-xl text-slate-400">
-            Compare EVs, calculate charging costs and discover the cheapest
-            way to drive electric. Built specifically for UK drivers using
-            real tariffs and real-world data.
-          </p>
+          <p>
+  Independent EV ownership tools for UK drivers. Compare vehicles,
+  calculate running costs and find the right EV using real-world data
+  and tariffs.
+</p>
 
-          <div className="flex flex-wrap gap-4">
-
-            <Link
-              href="/calculator"
-              className="inline-block rounded-xl bg-cyan-500 px-8 py-4 font-semibold text-black transition hover:bg-cyan-400"
-            >
-              Check My EV Costs
-            </Link>
-
-            <Link
-              href="/compare"
-              className="inline-block rounded-xl border border-slate-700 px-8 py-4 font-semibold text-white transition hover:border-cyan-400 hover:text-cyan-400"
-            >
-              Compare EVs
-            </Link>
-
-          </div>
 
           <div className="mt-6 inline-flex items-center rounded-full border border-cyan-500/20 bg-cyan-500/10 px-5 py-3 text-sm font-medium text-cyan-200">
             🇬🇧 Built for UK EV drivers. No affiliate bias. Just the cheapest charging options.
@@ -54,40 +61,85 @@ export default function Home() {
 
         </div>
 
-        {/* Stats */}
-        <div className="mb-16 grid gap-4 md:grid-cols-3">
+{/* Feature Cards */}
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-            <div className="text-4xl font-bold text-green-400">
-              £273
-            </div>
+<div className="mb-16">
+  <div className="mb-8 text-center">
+    <h2 className="mb-3 text-3xl font-bold">
+      Choose Your Starting Point
+    </h2>
 
-            <div className="mt-2 text-slate-400">
-              Example Annual Saving
-            </div>
-          </div>
+    <p className="mx-auto max-w-2xl text-slate-400">
+      Whether you're comparing vehicles, calculating charging costs or trying
+      to find the right EV, GridMiles helps you make informed decisions using
+      real UK data.
+    </p>
+  </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-            <div className="text-4xl font-bold text-cyan-400">
-              12,000
-            </div>
+  <div className="grid gap-6 md:grid-cols-3">
 
-            <div className="mt-2 text-slate-400">
-              Annual Miles
-            </div>
-          </div>
+    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+      <div className="mb-4 text-4xl">💷</div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-            <div className="text-4xl font-bold text-cyan-400">
-              6.5p
-            </div>
+      <h3 className="mb-3 text-xl font-semibold">
+        Calculate Costs
+      </h3>
 
-            <div className="mt-2 text-slate-400">
-              Best Night Rate
-            </div>
-          </div>
+      <p className="mb-6 text-slate-400">
+        Estimate annual charging costs using your mileage, EV efficiency and
+        real UK electricity tariffs.
+      </p>
 
-        </div>
+      <Link
+        href="/calculator"
+        className="inline-flex text-cyan-400 hover:text-cyan-300"
+      >
+        Open Calculator →
+      </Link>
+    </div>
+
+    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+      <div className="mb-4 text-4xl">⚖️</div>
+
+      <h3 className="mb-3 text-xl font-semibold">
+        Compare EVs
+      </h3>
+
+      <p className="mb-6 text-slate-400">
+        Compare range, efficiency, charging speeds, towing capability and
+        ownership costs side-by-side.
+      </p>
+
+      <Link
+        href="/compare"
+        className="inline-flex text-cyan-400 hover:text-cyan-300"
+      >
+        Compare Vehicles →
+      </Link>
+    </div>
+
+    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+      <div className="mb-4 text-4xl">🎯</div>
+
+      <h3 className="mb-3 text-xl font-semibold">
+        Find My EV
+      </h3>
+
+      <p className="mb-6 text-slate-400">
+        Answer a few questions and receive personalised EV recommendations
+        based on your needs.
+      </p>
+
+      <Link
+        href="/recommend"
+        className="inline-flex text-cyan-400 hover:text-cyan-300"
+      >
+        Get Recommendations →
+      </Link>
+    </div>
+
+  </div>
+</div>
 
         {/* Trust Section */}
         <div className="mb-16 rounded-2xl border border-slate-800 bg-slate-900 p-8">
@@ -254,7 +306,10 @@ export default function Home() {
           </Link>
 
         </div>
-
+<SiteFooter />
+<div className="border-t border-slate-800 mt-8 pt-6 text-center text-sm text-slate-500">
+  © 2026 GridMiles. All rights reserved.
+</div>
       </div>
     </main>
   );

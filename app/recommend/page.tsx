@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { vehicles } from "../lib/vehicles";
+import SiteFooter from "../components/layouts/SiteFooter";
 
 export default function RecommendPage() {
   const [vehicleType, setVehicleType] = useState("Any");
@@ -349,7 +350,7 @@ export default function RecommendPage() {
           </Link>
 
         </div>
-
+<SiteFooter />
       </div>
     </main>
   );
