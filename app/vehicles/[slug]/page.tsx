@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import BackLink from "@/app/components/BackLink";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import SiteFooter from "@/app/components/layouts/SiteFooter";
+import { Suspense } from "react";
 
 import { vehicles } from "@/app/data";
 import { Vehicle } from "@/app/types/vehicle";
@@ -13,16 +14,16 @@ export function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
-}): Metadata {
-  const { slug } = params;
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
 
-const vehicle = vehicles.find(
-  (v) => v.slug === slug
-);
+  const vehicle = vehicles.find(
+    (v) => v.slug === slug
+  );
 
   if (!vehicle) {
     return {};
@@ -32,14 +33,15 @@ const vehicle = vehicles.find(
     title: `${vehicle.make} ${vehicle.model} ${vehicle.variant} | GridMiles`,
     description: `Real-world range, charging speeds, towing capacity, dimensions and specifications for the ${vehicle.make} ${vehicle.model} ${vehicle.variant}.`,
   };
+
 }
 
-export default function VehiclePage({
+export default async function VehiclePage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const { slug } = params;
+  const { slug } = await params;
 
   const vehicle = vehicles.find(
     (v) => v.slug === slug
@@ -61,7 +63,10 @@ Math.abs((v.price ?? 0) - (vehicle.price ?? 0)) < 15000
       <SiteLayout>
         <div className="space-y-8">
           {/* Breadcrumb */}
-<BackLink />
+<Suspense fallback={null}>
+  <BackLink />
+</Suspense>
+
           <nav className="text-sm text-slate-400">
             <Link href="/" className="hover:text-blue-400">
               Home

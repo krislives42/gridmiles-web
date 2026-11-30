@@ -119,5 +119,44 @@ export const mercedesVehicles: Vehicle[] = [
     vehicleLength: 4650,
     vehicleWidth: 1850,
     vehicleHeight: 1660,
-  }
+  },
+  {
+  slug: "mercedes-cla-350-4matic",
+  make: "Mercedes-Benz",
+  model: "CLA",
+  variant: "350 4MATIC",
+
+  bodyType: "Saloon",
+
+  price: 54500,
+
+  batterySize: 85,
+
+  rangeWltp: 479,
+  rangeReal: 390,
+
+  efficiency: 4.6,
+
+  acCharge: 11,
+  dcCharge: 320,
+
+  powerBhp: 349,
+  torqueNm: 515,
+
+  driveType: "AWD",
+
+  towLimit: 1800,
+
+  bootSpace: 405,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 4.9,
+
+  vehicleLength: 4723,
+  vehicleWidth: 1855,
+  vehicleHeight: 1468,
+},
 ];

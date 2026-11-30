@@ -80,4 +80,44 @@ export const bmwVehicles: Vehicle[] = [
     vehicleWidth: 1967,
     vehicleHeight: 1695,
   },
+  
+  {
+  slug: "bmw-ix-xdrive60",
+  make: "BMW",
+  model: "iX",
+  variant: "xDrive60",
+
+  bodyType: "SUV",
+
+  price: 92395,
+
+  batterySize: 109.1,
+
+  rangeWltp: 426,
+  rangeReal: 360,
+
+  efficiency: 3.3,
+
+  acCharge: 22,
+  dcCharge: 195,
+
+  powerBhp: 544,
+  torqueNm: 765,
+
+  driveType: "AWD",
+
+  towLimit: 2500,
+
+  bootSpace: 500,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 4.6,
+
+  vehicleLength: 4953,
+  vehicleWidth: 1967,
+  vehicleHeight: 1695,
+},
 ];

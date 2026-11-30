@@ -5,6 +5,8 @@ import { hyundaiVehicles } from "./Hyundai";
 import { kiaVehicles } from "./kia";
 import { mercedesVehicles } from "./mercedes";
 import { teslaVehicles } from "./tesla";
+import { volvoVehicles } from "./volvo";
+import { skodaVehicles } from "./skoda";
 
 export const vehicles = [
   ...mgVehicles,
@@ -14,4 +16,6 @@ export const vehicles = [
   ...kiaVehicles,
   ...mercedesVehicles,
   ...teslaVehicles,
+  ...volvoVehicles,
+  ...skodaVehicles,
 ];
