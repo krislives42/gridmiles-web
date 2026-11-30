@@ -1,37 +1,54 @@
 "use client";
 
 import { useState } from "react";
-import { vehicles } from "../lib/vehicles";
+import { vehicles } from "@/app/data";
+import { Vehicle } from "@/app/types/vehicle";
 import { tariffs } from "../lib/tariffs";
 import Link from "next/link";
 import SiteFooter from "../components/layouts/SiteFooter";
 
 export default function ComparePage() {
-  const vehicleNames = Object.keys(vehicles);
+  const vehicleOptions = vehicles;
 
-  const [vehicleA, setVehicleA] = useState(vehicleNames[0]);
-  const [vehicleB, setVehicleB] = useState(
-    vehicleNames[1] || vehicleNames[0]
-  );
+  const [vehicleA, setVehicleA] = useState(
+  vehicles[0]?.slug ?? ""
+);
 
-  const dataA = vehicles[vehicleA as keyof typeof vehicles];
-  const dataB = vehicles[vehicleB as keyof typeof vehicles];
+const [vehicleB, setVehicleB] = useState(
+  vehicles[1]?.slug ?? vehicles[0]?.slug ?? ""
+);
 
-  const rangeA = dataA.range;
-  const rangeB = dataB.range;
+  const dataA = vehicles.find(
+  (v) => v.slug === vehicleA
+) as Vehicle;
+
+const dataB = vehicles.find(
+  (v) => v.slug === vehicleB
+) as Vehicle;
+const batteryA = dataA.batterySize ?? 0;
+const batteryB = dataB.batterySize ?? 0;
+
+const rangeA = dataA.rangeReal ?? 0;
+const rangeB = dataB.rangeReal ?? 0;
+
+const efficiencyA = dataA.efficiency ?? 4;
+const efficiencyB = dataB.efficiency ?? 4;
+
+  
   const cheapestTariffEntry = Object.entries(tariffs)
   .filter(([name]) => name !== "Custom")
   .sort(([, a], [, b]) => a.nightRate - b.nightRate)[0];
   const [, cheapestTariff] = cheapestTariffEntry;
 
   const offPeakRate = cheapestTariff.nightRate / 100;
-  const fullChargeCostA = dataA.battery * offPeakRate;
-  const fullChargeCostB = dataB.battery * offPeakRate;
+  const fullChargeCostA = batteryA * offPeakRate;
+  const fullChargeCostB = batteryB * offPeakRate;
 
   const costPerMileA = fullChargeCostA / rangeA;
   const costPerMileB = fullChargeCostB / rangeB;
 
-  const winner = rangeA >= rangeB ? vehicleA : vehicleB;
+  const winnerVehicle =
+  rangeA >= rangeB ? dataA : dataB;
   
   const [cheapestTariffName] = cheapestTariffEntry;
 
@@ -78,11 +95,11 @@ const stopCountB = Math.max(
 );
 
 const journeyCostA =
-  (journeyDistance / dataA.efficiency) *
+  (journeyDistance / efficiencyA) *
   offPeakRate;
 
 const journeyCostB =
-  (journeyDistance / dataB.efficiency) *
+  (journeyDistance / efficiencyB) *
   offPeakRate;
   
   const rapidRate = 0.79;
@@ -101,11 +118,11 @@ const recommendedChargePctB = 60;
 
 const topUpKwhA =
   stopCountA > 0
-    ? dataA.battery * (recommendedChargePctA / 100)
+    ? batteryA * (recommendedChargePctA / 100)
     : 0;
 const topUpKwhB =
   stopCountB > 0
-    ? dataB.battery * (recommendedChargePctB / 100)
+    ? batteryB * (recommendedChargePctB / 100)
     : 0;
 const rapidChargeCostB =
   topUpKwhB * rapidRate;
@@ -115,7 +132,7 @@ const rapidChargeCostB =
   const recommendedChargePct = 70;
 
   const topUpAmount =
-  dataA.battery * 0.6;
+  batteryA * 0.6;
 // Vehicle A
 
 
@@ -172,11 +189,14 @@ const totalJourneyCostB =
               onChange={(e) => setVehicleA(e.target.value)}
               className="w-full rounded-lg bg-slate-800 p-3"
             >
-              {vehicleNames.map((vehicle) => (
-                <option key={vehicle} value={vehicle}>
-                  {vehicle}
-                </option>
-              ))}
+              {vehicleOptions.map((vehicle) => (
+  <option
+    key={vehicle.slug}
+    value={vehicle.slug}
+  >
+    {vehicle.make} {vehicle.model} {vehicle.variant}
+  </option>
+))}
             </select>
           </div>
 
@@ -190,11 +210,14 @@ const totalJourneyCostB =
               onChange={(e) => setVehicleB(e.target.value)}
               className="w-full rounded-lg bg-slate-800 p-3"
             >
-              {vehicleNames.map((vehicle) => (
-                <option key={vehicle} value={vehicle}>
-                  {vehicle}
-                </option>
-              ))}
+              {vehicleOptions.map((vehicle) => (
+  <option
+    key={vehicle.slug}
+    value={vehicle.slug}
+  >
+    {vehicle.make} {vehicle.model} {vehicle.variant}
+  </option>
+))}
             </select>
           </div>
 
@@ -205,21 +228,21 @@ const totalJourneyCostB =
 
           <div className="rounded-2xl border border-cyan-500 bg-slate-900 p-6">
             <h2 className="mb-2 text-2xl font-bold">
-              {vehicleA}
+              {dataA.make} {dataA.model} {dataA.variant}
             </h2>
 
             <p className="text-slate-400">
-              {dataA.vehicleType}
+              {dataA.bodyType}
             </p>
           </div>
 
           <div className="rounded-2xl border border-green-500 bg-slate-900 p-6">
             <h2 className="mb-2 text-2xl font-bold">
-              {vehicleB}
+              {dataB.make} {dataB.model} {dataB.variant}
             </h2>
 
             <p className="text-slate-400">
-              {dataB.vehicleType}
+              {dataB.bodyType}
             </p>
           </div>
 
@@ -249,18 +272,18 @@ const totalJourneyCostB =
 
               <div
                 className={`p-4 ${
-                  dataA.battery >= dataB.battery ? "text-green-400" : ""
+                  batteryA >= batteryB ? "text-green-400" : ""
                 }`}
               >
-                {dataA.battery} kWh
+                {batteryA} kWh
               </div>
 
               <div
                 className={`p-4 ${
-                  dataB.battery > dataA.battery ? "text-green-400" : ""
+                  batteryB > batteryA ? "text-green-400" : ""
                 }`}
               >
-                {dataB.battery} kWh
+                {batteryB} kWh
               </div>
             </div>
 
@@ -269,18 +292,18 @@ const totalJourneyCostB =
 
               <div
                 className={`p-4 ${
-                  dataA.efficiency >= dataB.efficiency ? "text-green-400" : ""
+                  efficiencyA >= efficiencyB ? "text-green-400" : ""
                 }`}
               >
-                {dataA.efficiency} mi/kWh
+                {efficiencyA} mi/kWh
               </div>
 
               <div
                 className={`p-4 ${
-                  dataB.efficiency > dataA.efficiency ? "text-green-400" : ""
+                  efficiencyB > effectiveRangeA ? "text-green-400" : ""
                 }`}
               >
-                {dataB.efficiency} mi/kWh
+                {efficiencyB} mi/kWh
               </div>
             </div>
 
@@ -307,11 +330,19 @@ const totalJourneyCostB =
             <div className="grid grid-cols-3 border-t border-slate-800">
               <div className="p-4">Full Charge Cost</div>
 
-              <div className="p-4">
+              <div
+                className={`p-4 ${
+                  fullChargeCostA <= fullChargeCostB ? "text-green-400" : ""
+                }`}
+              >
                 £{fullChargeCostA.toFixed(2)}
               </div>
 
-              <div className="p-4">
+              <div
+                className={`p-4 ${
+                  fullChargeCostB <= fullChargeCostA ? "text-green-400" : ""
+                }`}
+              >
                 £{fullChargeCostB.toFixed(2)}
               </div>
             </div>
@@ -489,16 +520,32 @@ const totalJourneyCostB =
         <div className="rounded-2xl border border-green-500 bg-green-500/10 p-8 text-center">
 
           <div className="mb-2 text-xl text-green-400">
-            Long Distance Winner
-          </div>
+  Long Distance Winner
+</div>
 
-          <h2 className="mb-2 text-4xl font-bold">
-            {winner}
-          </h2>
+<h2 className="mb-2 text-4xl font-bold">
+  {winnerVehicle.make}{" "}
+  {winnerVehicle.model}{" "}
+  {winnerVehicle.variant}
+</h2>
 
-          <p className="text-slate-300">
-            Based on overall range and long-distance usability.
-          </p>
+<p className="mb-4 text-slate-300">
+  Based on overall range and long-distance usability.
+</p>
+
+<div className="flex justify-center gap-6 text-sm text-slate-400">
+  <span>{winnerVehicle.rangeReal} mi range</span>
+  <span>{winnerVehicle.efficiency} mi/kWh</span>
+  <span>{winnerVehicle.bodyType}</span>
+</div>
+
+<Link
+  href={`/vehicles/${winnerVehicle.slug}?source=compare`}
+  className="mt-5 inline-block text-cyan-400 hover:text-cyan-300"
+>
+  View Vehicle Profile →
+</Link>
+
 
         </div>
 <div className="mt-6 text-center">

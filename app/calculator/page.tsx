@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { vehicles, VehicleName } from "../lib/vehicles";
+import { vehicles } from "@/app/data";
+import { Vehicle } from "@/app/types/vehicle";
 import { tariffs, TariffName } from "../lib/tariffs";
 import TariffCard from "../components/TariffCard";
 import Link from "next/link";
 import SiteFooter from "../components/layouts/SiteFooter";
 
 export default function CalculatorPage() {
-  const [selectedVehicle, setSelectedVehicle] =
-  useState<VehicleName>("Tesla Model Y Long Range");
+const [selectedVehicleSlug, setSelectedVehicleSlug] =
+  useState("tesla-model-y-rwd");
 
 const [selectedTariff, setSelectedTariff] =
   useState<TariffName>("E.ON Next Drive");
@@ -37,10 +38,13 @@ const [publicRate, setPublicRate] = useState(79);
 const [homePercentage, setHomePercentage] = useState(90);
 const [overnightPercentage, setOvernightPercentage] = useState(90);
 
-  const vehicle = vehicles[selectedVehicle];
+  const vehicle =
+  vehicles.find(
+    (v) => v.slug === selectedVehicleSlug
+  ) as Vehicle;
 
   const annualKWh =
-  annualMiles / vehicle.efficiency;
+  annualMiles / (vehicle.efficiency ?? 4);
 
 const homeKWh =
   annualKWh * (homePercentage / 100);
@@ -134,39 +138,77 @@ const tariffSaving =
               </label>
 
               <select
-                value={selectedVehicle}
+                value={selectedVehicleSlug}
                 onChange={(e) =>
-  setSelectedVehicle(e.target.value as VehicleName)
+  setSelectedVehicleSlug(e.target.value)
 }
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-white"
               >
-                {Object.keys(vehicles).map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
+                {vehicles.map((vehicle) => (
+  <option
+    key={vehicle.slug}
+    value={vehicle.slug}
+  >
+    {vehicle.make} {vehicle.model} {vehicle.variant}
+  </option>
+))}
+               
               </select>
 <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950 p-4">
   <div className="text-sm text-slate-400">
     Vehicle Information
   </div>
 
-  <div className="mt-2 grid grid-cols-3 gap-3 text-sm">
+  <div className="mt-2 grid grid-cols-4 gap-3 text-sm">
     <div>
-      <div className="text-slate-500">Efficiency</div>
-      <div>{vehicle.efficiency} mi/kWh</div>
+      <div className="text-slate-500">
+        Efficiency
+      </div>
+
+      <div>
+        {vehicle.efficiency ?? "N/A"} mi/kWh
+      </div>
     </div>
 
     <div>
-      <div className="text-slate-500">Battery</div>
-      <div>{vehicle.battery} kWh</div>
+      <div className="text-slate-500">
+        Battery
+      </div>
+
+      <div>
+        {vehicle.batterySize ?? "N/A"} kWh
+      </div>
     </div>
 
     <div>
-      <div className="text-slate-500">Range</div>
-      <div>{vehicle.range} miles</div>
+      <div className="text-slate-500">
+        Range
+      </div>
+
+      <div>
+        {vehicle.rangeReal ?? "N/A"} miles
+      </div>
+    </div>
+
+    <div>
+      <div className="text-slate-500">
+        Towing
+      </div>
+
+      <div>
+        {vehicle.towLimit
+          ? `${vehicle.towLimit}kg`
+          : "N/A"}
+      </div>
     </div>
   </div>
+
+  <Link
+    href={`/vehicles/${vehicle.slug}`}
+    className="mt-4 inline-block text-cyan-400 text-sm hover:text-cyan-300"
+  >
+    View Full Vehicle Profile →
+  </Link>
 </div>
 
             </div>

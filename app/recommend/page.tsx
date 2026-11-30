@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { vehicles } from "../lib/vehicles";
+import { vehicles } from "@/app/data";
 import SiteFooter from "../components/layouts/SiteFooter";
 
 export default function RecommendPage() {
@@ -18,72 +18,68 @@ export default function RecommendPage() {
   const [towing, setTowing] = useState(false);
 
   const recommendations = useMemo(() => {
-    const entries = Object.entries(vehicles);
-    
-    const scored = entries.map(([name, vehicle]) => {
-      let score = 0;
+const scored = vehicles.map((vehicle) => {
+  let score = 0;
 
-      // Base metrics
+  const range = vehicle.rangeReal ?? 0;
+  const efficiency = vehicle.efficiency ?? 0;
 
-      score += vehicle.range / 5;
+  // Base metrics
 
-      score += vehicle.efficiency * 15;
+  score += range / 5;
 
-      // Vehicle type preference
+  score += efficiency * 15;
 
-      if (
-        vehicleType === "Any" ||
-        vehicle.vehicleType === vehicleType
-      ) {
-        score += 75;
-      }
+  // Vehicle type preference
 
-      // Usage weighting
+  if (
+    vehicleType === "Any" ||
+    vehicle.bodyType === vehicleType
+  ) {
+    score += 75;
+  }
 
-      if (mainUse === "Daily Commute") {
-        score += vehicle.efficiency * 25;
-      }
+  // Usage weighting
 
-      if (mainUse === "Family Car") {
-        if (vehicle.vehicleType === "SUV") {
-          score += 100;
-        }
-      }
+  if (mainUse === "Daily Commute") {
+    score += efficiency * 25;
+  }
 
-      if (mainUse === "Long Distance Travel") {
-        score += vehicle.range / 2;
-      }
+  if (mainUse === "Family Car") {
+    if (vehicle.bodyType === "SUV") {
+      score += 100;
+    }
+  }
 
-      if (mainUse === "Company Car") {
-        score += vehicle.efficiency * 20;
-      }
+  if (mainUse === "Long Distance Travel") {
+    score += range / 2;
+  }
 
-      if (mainUse === "Towing Caravan") {
-        score +=
-          vehicle.range *
-          vehicle.towingFactor;
-      }
+  if (mainUse === "Company Car") {
+    score += efficiency * 20;
+  }
 
-      // Towing bonus
+  if (mainUse === "Towing Caravan") {
+    score += vehicle.towLimit ? 250 : 0;
+  }
 
-      if (towing) {
-        score +=
-          vehicle.range *
-          vehicle.towingFactor;
-      }
+  // Towing bonus
 
-      // High mileage bonus
+  if (towing) {
+    score += vehicle.towLimit ? 200 : 0;
+  }
 
-      if (annualMileage > 15000) {
-        score += vehicle.efficiency * 10;
-      }
+  // High mileage bonus
 
-      return {
-        name,
-        vehicle,
-        score,
-      };
-    });
+  if (annualMileage > 15000) {
+    score += efficiency * 10;
+  }
+
+  return {
+    vehicle,
+    score,
+  };
+});
 
     return scored
       .sort((a, b) => b.score - a.score)
@@ -209,9 +205,16 @@ export default function RecommendPage() {
           </div>
 
           <h2 className="mb-4 text-4xl font-bold">
-            {winner.name}
+            {winner.vehicle.make}{" "}
+{winner.vehicle.model}{" "}
+{winner.vehicle.variant}
           </h2>
-
+<Link
+  href={`/vehicles/${winner.vehicle.slug}?source=recommend`}
+  className="inline-flex mt-4 text-cyan-400 hover:text-cyan-300"
+>
+  View Vehicle Profile →
+</Link>
           <p className="mb-8 max-w-3xl text-slate-300">
             Based on your answers, this vehicle offers
             the strongest combination of efficiency,
@@ -226,7 +229,7 @@ export default function RecommendPage() {
               </div>
 
               <div className="text-xl font-bold">
-                {winner.vehicle.range} mi
+                {winner.vehicle.rangeReal ?? 0} mi
               </div>
             </div>
 
@@ -236,7 +239,7 @@ export default function RecommendPage() {
               </div>
 
               <div className="text-xl font-bold">
-                {winner.vehicle.battery} kWh
+                {winner.vehicle.batterySize} kWh
               </div>
             </div>
 
@@ -256,7 +259,7 @@ export default function RecommendPage() {
               </div>
 
               <div className="text-xl font-bold">
-                {winner.vehicle.vehicleType}
+                {winner.vehicle.bodyType}
               </div>
             </div>
 
@@ -296,17 +299,20 @@ export default function RecommendPage() {
 
             {recommendations.slice(1).map((item) => (
               <div
-                key={item.name}
+                key={item.vehicle.slug}
                 className="rounded-2xl border border-slate-800 bg-slate-900 p-6"
               >
                 <h3 className="mb-2 text-2xl font-bold">
-                  {item.name}
+                  {item.vehicle.make}{" "}
+{item.vehicle.model}{" "}
+{item.vehicle.variant}
+
                 </h3>
 
                 <div className="space-y-2 text-slate-400">
 
                   <p>
-                    Range: {item.vehicle.range} miles
+                    Range: {item.vehicle.rangeReal ?? 0} miles
                   </p>
 
                   <p>
@@ -316,11 +322,16 @@ export default function RecommendPage() {
                   </p>
 
                   <p>
-                    Type: {item.vehicle.vehicleType}
+                    Type: {item.vehicle.bodyType}
                   </p>
 
                 </div>
-
+<Link
+  href={`/vehicles/${item.vehicle.slug}?source=recommend`}
+  className="mt-4 inline-block text-cyan-400 hover:text-cyan-300"
+>
+  View Vehicle →
+</Link>
               </div>
             ))}
 

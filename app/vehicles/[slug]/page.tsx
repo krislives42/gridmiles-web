@@ -37,10 +37,29 @@ const vehicle = vehicles.find(
 
 export default async function VehiclePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{
+    source?: string;
+  }>;
 }) {
   const { slug } = await params;
+  const { source } = await searchParams;
+
+  const backLink =
+  source === "compare"
+    ? "/compare"
+    : source === "recommend"
+    ? "/recommend"
+    : "/";
+
+const backText =
+  source === "compare"
+    ? "← Back to Compare"
+    : source === "recommend"
+    ? "← Back to Recommendations"
+    : "← Back to Home";
 
   const vehicle = vehicles.find(
     (v) => v.slug === slug
@@ -49,13 +68,25 @@ export default async function VehiclePage({
   if (!vehicle) {
     notFound();
   }
-
+        const similarVehicles = vehicles
+  .filter(
+    (v) =>
+      v.slug !== vehicle.slug &&
+      v.bodyType === vehicle.bodyType &&
+Math.abs((v.price ?? 0) - (vehicle.price ?? 0)) < 15000
+  )
+  .slice(0, 3);
   return (
     <>
       <SiteLayout>
         <div className="space-y-8">
           {/* Breadcrumb */}
-
+<Link
+  href={backLink}
+  className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-cyan-400 transition mb-6"
+>
+  {backText}
+</Link>
           <nav className="text-sm text-slate-400">
             <Link href="/" className="hover:text-blue-400">
               Home
@@ -223,6 +254,51 @@ export default async function VehiclePage({
             </section>
           </div>
         </div>
+{similarVehicles.length > 0 && (
+  <section className="mt-10">
+    <h2 className="text-2xl font-bold mb-6">
+      You Might Also Like
+    </h2>
+
+    <div className="grid md:grid-cols-3 gap-4">
+      {similarVehicles.map((similar) => (
+        <Link
+          key={similar.slug}
+          href={`/vehicles/${similar.slug}`}
+          className="rounded-2xl border border-slate-800 bg-slate-900 p-5 hover:border-cyan-500 transition"
+        >
+          <p className="text-cyan-400 text-sm font-medium mb-2">
+            {similar.make}
+          </p>
+
+          <h3 className="text-lg font-semibold mb-3">
+            {similar.model} {similar.variant}
+          </h3>
+
+          <div className="space-y-1 text-sm text-slate-400">
+            <p>
+              {similar.rangeReal ?? "N/A"} mi range
+            </p>
+
+            <p>
+              {similar.powerBhp ?? "N/A"} bhp
+            </p>
+
+            <p>
+              {similar.price
+                ? `£${similar.price.toLocaleString()}`
+                : "Price TBC"}
+            </p>
+          </div>
+
+          <div className="mt-4 text-cyan-400 text-sm">
+            View Vehicle →
+          </div>
+        </Link>
+      ))}
+    </div>
+  </section>
+)}
         <SiteFooter />
       </SiteLayout>
 
