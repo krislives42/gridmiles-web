@@ -7,7 +7,6 @@ import SiteFooter from "@/app/components/layouts/SiteFooter";
 
 import { vehicles } from "@/app/data";
 import { Vehicle } from "@/app/types/vehicle";
-export const dynamic = "force-static";
 export function generateStaticParams() {
   return vehicles.map((vehicle) => ({
     slug: vehicle.slug,
