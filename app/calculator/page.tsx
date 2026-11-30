@@ -100,12 +100,29 @@ const cheapestTariffEntry =
 
 const [cheapestTariffName, cheapestTariff] =
   cheapestTariffEntry;
-const recommendedAnnualCost =
-  annualKWh *
+const recommendedOvernightCost =
+  overnightKWh *
   (cheapestTariff.nightRate / 100);
 
-const tariffSaving =
-  annualCost - recommendedAnnualCost;
+const recommendedDaytimeCost =
+  daytimeKWh *
+  (cheapestTariff.dayRate / 100);
+
+const recommendedPublicCost =
+  publicKWh *
+  (publicRate / 100);
+
+const recommendedAnnualCost =
+  recommendedOvernightCost +
+  recommendedDaytimeCost +
+  recommendedPublicCost;
+
+const tariffSaving = Math.max(
+  0,
+  annualCost - recommendedAnnualCost
+);
+
+
   return (
     <main className="min-h-screen bg-slate-950 text-white">
         
@@ -444,13 +461,21 @@ const tariffSaving =
           <div className="mt-2 text-slate-300">
             {cheapestTariff.nightRate}p/kWh
           </div>
-<div className="mt-4 text-5xl font-bold text-green-400">
-  £{tariffSaving.toFixed(0)}
-</div>
+{selectedTariff === cheapestTariffName ? (
+  <div className="text-green-300">
+    ✔ You're already on one of the most competitive EV tariffs available.
+  </div>
+) : (
+  <>
+    <div className="mt-4 text-5xl font-bold text-green-400">
+      £{tariffSaving.toFixed(0)}
+    </div>
 
-<div className="text-sm text-green-300">
-  Potential Saving Per Year
-</div>
+    <div className="text-sm text-green-300">
+      Potential Saving Per Year
+    </div>
+  </>
+)}
           <div className="mt-4 text-sm text-slate-400">
             Based on current UK EV tariffs, {cheapestTariffName} is one
             of the most competitive options for high-mileage EV

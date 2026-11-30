@@ -82,55 +82,82 @@ export default function TariffCard({
           </div>
         ) : (
           <div className="rounded-lg border border-slate-800 bg-slate-900 p-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <div className="text-xs uppercase tracking-wide text-slate-500">
-                  Supplier
-                </div>
+  <div className="grid grid-cols-2 gap-4">
+    <div>
+      <div className="text-xs uppercase tracking-wide text-slate-500">
+        Supplier
+      </div>
 
-                <div className="mt-1 font-medium">
-                  {tariff.supplier}
-                </div>
-              </div>
+      <div className="mt-1 font-medium">
+        {tariff.supplier}
+      </div>
+    </div>
 
-              <div>
-                <div className="text-xs uppercase tracking-wide text-slate-500">
-                  Standing Charge
-                </div>
+    <div>
+      <div className="text-xs uppercase tracking-wide text-slate-500">
+        Standing Charge
+      </div>
 
-                <div className="mt-1 font-medium">
-                  {tariff.standingCharge}p
-                </div>
-              </div>
+      <div className="mt-1 font-medium">
+        {tariff.standingCharge}p/day
+      </div>
+    </div>
 
-              <div>
-                <div className="text-xs uppercase tracking-wide text-slate-500">
-                  Day Rate
-                </div>
+    <div>
+      <div className="text-xs uppercase tracking-wide text-slate-500">
+        Day Rate
+      </div>
 
-                <div className="mt-1 text-xl font-bold">
-                  {tariff.dayRate}p
-                </div>
-              </div>
+      <div className="mt-1 text-xl font-bold">
+        {tariff.dayRate}p
+      </div>
+    </div>
 
-              <div>
-                <div className="text-xs uppercase tracking-wide text-slate-500">
-                  Night Rate
-                </div>
+    <div>
+      <div className="text-xs uppercase tracking-wide text-slate-500">
+        Night Rate
+      </div>
 
-                <div className="mt-1 text-xl font-bold text-cyan-400">
-                  {tariff.nightRate}p
-                </div>
-              </div>
-            </div>
+      <div className="mt-1 text-xl font-bold text-cyan-400">
+        {tariff.nightRate}p
+      </div>
+    </div>
 
-            {tariff.recommendation && (
-              <div className="mt-4 rounded-lg border border-cyan-500/25 bg-cyan-500/10 p-3 text-sm text-cyan-300">
-                ✓ Currently one of the strongest EV
-                tariff options in the UK.
-              </div>
-            )}
-          </div>
+    <div>
+      <div className="text-xs uppercase tracking-wide text-slate-500">
+        Off-Peak Window
+      </div>
+
+      <div className="mt-1 font-medium">
+        {tariff.offPeakWindow}
+      </div>
+    </div>
+
+    <div>
+      <div className="text-xs uppercase tracking-wide text-slate-500">
+        Smart Charging
+      </div>
+
+      <div className="mt-1 font-medium">
+        {tariff.smartTariff ? (
+          <span className="text-green-400">
+            ✅ Supported
+          </span>
+        ) : (
+          <span className="text-slate-400">
+            Standard Tariff
+          </span>
+        )}
+      </div>
+    </div>
+  </div>
+
+  {tariff.recommendation && (
+    <div className="mt-4 rounded-lg border border-cyan-500/25 bg-cyan-500/10 p-3 text-sm text-cyan-300">
+      ✓ Currently one of the strongest EV tariff options in the UK.
+    </div>
+  )}
+</div>
         )}
       </div>
     </div>
