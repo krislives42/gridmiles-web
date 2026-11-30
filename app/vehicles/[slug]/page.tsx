@@ -1,0 +1,341 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import SiteLayout from "@/app/components/layouts/SiteLayout";
+import SiteFooter from "@/app/components/layouts/SiteFooter";
+
+import { vehicles } from "@/app/data";
+import { Vehicle } from "@/app/types/vehicle";
+
+export function generateStaticParams() {
+  return vehicles.map((vehicle) => ({
+    slug: vehicle.slug,
+  }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+const { slug } = await params;
+
+const vehicle = vehicles.find(
+  (v) => v.slug === slug
+);
+
+  if (!vehicle) {
+    return {};
+  }
+
+  return {
+    title: `${vehicle.make} ${vehicle.model} ${vehicle.variant} | GridMiles`,
+    description: `Real-world range, charging speeds, towing capacity, dimensions and specifications for the ${vehicle.make} ${vehicle.model} ${vehicle.variant}.`,
+  };
+}
+
+export default async function VehiclePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+
+  const vehicle = vehicles.find(
+    (v) => v.slug === slug
+  );
+
+  if (!vehicle) {
+    notFound();
+  }
+
+  return (
+    <>
+      <SiteLayout>
+        <div className="space-y-8">
+          {/* Breadcrumb */}
+
+          <nav className="text-sm text-slate-400">
+            <Link href="/" className="hover:text-blue-400">
+              Home
+            </Link>
+            {" / "}
+            <span>Vehicles</span>
+            {" / "}
+            <span>{vehicle.make}</span>
+            {" / "}
+            <span>{vehicle.model}</span>
+          </nav>
+
+          {/* Hero */}
+
+          <section className="rounded-3xl border border-slate-800 bg-slate-900 p-8">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+              <div>
+
+                <h1 className="text-4xl lg:text-5xl font-bold mb-4">
+  {vehicle.make} {vehicle.model} {vehicle.variant}
+</h1>
+
+                <div className="flex flex-wrap gap-3">
+                  <Badge>{vehicle.bodyType}</Badge>
+                  <Badge>{vehicle.driveType}</Badge>
+                  <Badge>{vehicle.seats} Seats</Badge>
+
+                  {vehicle.year && (
+                    <Badge>{vehicle.year}</Badge>
+                  )}
+                </div>
+              </div>
+
+              <div className="lg:text-right">
+                <p className="text-slate-400 text-sm">
+                  Starting From
+                </p>
+
+                <div className="text-4xl font-bold">
+                  {formatPrice(vehicle.price)}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3 mt-8">
+              <Link
+                href="/compare"
+                className="rounded-xl bg-blue-600 px-5 py-3 font-medium hover:bg-blue-700"
+              >
+                Compare Vehicles
+              </Link>
+
+              <Link
+                href="/recommend"
+                className="rounded-xl border border-slate-700 px-5 py-3 hover:bg-slate-800"
+              >
+                Find Similar EVs
+              </Link>
+            </div>
+          </section>
+
+          {/* Quick Facts */}
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <QuickFact
+              label="Real Range"
+              value={formatMiles(vehicle.rangeReal)}
+            />
+
+            <QuickFact
+              label="Battery"
+              value={formatKwh(vehicle.batterySize)}
+            />
+
+            <QuickFact
+              label="Fast Charge"
+              value={formatKw(vehicle.dcCharge)}
+            />
+
+            <QuickFact
+              label="Power"
+              value={formatBhp(vehicle.powerBhp)}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <QuickFact
+              label="0-62 mph"
+              value={
+                vehicle.acceleration062
+                  ? `${vehicle.acceleration062}s`
+                  : "N/A"
+              }
+            />
+
+            <QuickFact
+              label="Tow Limit"
+              value={
+                vehicle.towLimit
+                  ? `${vehicle.towLimit} kg`
+                  : "Not Rated"
+              }
+            />
+
+            <QuickFact
+              label="Boot Space"
+              value={
+                vehicle.bootSpace
+                  ? `${vehicle.bootSpace} L`
+                  : "N/A"
+              }
+            />
+
+            <QuickFact
+              label="Efficiency"
+              value={
+                vehicle.efficiency
+                  ? `${vehicle.efficiency} mi/kWh`
+                  : "N/A"
+              }
+            />
+          </div>
+
+          {/* Content */}
+
+          <div className="grid lg:grid-cols-3 gap-8">
+            <section>
+              <div className="rounded-3xl border border-slate-800 bg-slate-900 p-6">
+                <h2 className="text-xl font-bold mb-4">
+                  GridMiles Summary
+                </h2>
+
+                <p className="text-slate-300 leading-relaxed">
+                  The {vehicle.make} {vehicle.model}{" "}
+                  {vehicle.variant} delivers an estimated{" "}
+                  {vehicle.rangeReal ?? "N/A"} miles of
+                  real-world range from a{" "}
+                  {vehicle.batterySize ?? "N/A"} kWh battery
+                  pack.
+                </p>
+
+                <p className="text-slate-300 leading-relaxed mt-4">
+                  Charging peaks at{" "}
+                  {vehicle.dcCharge ?? "N/A"} kW and the
+                  powertrain produces{" "}
+                  {vehicle.powerBhp ?? "N/A"} bhp.
+                </p>
+
+                <p className="text-slate-300 leading-relaxed mt-4">
+  {vehicle.towLimit && vehicle.towLimit > 0
+    ? `Practicality is supported by a towing capacity of ${vehicle.towLimit} kg and a boot capacity of ${vehicle.bootSpace} litres.`
+    : `No official towing capacity is currently available for this vehicle.`}
+</p>
+              </div>
+            </section>
+
+            <section className="lg:col-span-2">
+              <div className="rounded-3xl border border-slate-800 bg-slate-900 p-6">
+                <h2 className="text-xl font-bold mb-6">
+                  Vehicle Specifications
+                </h2>
+
+                <SpecTable vehicle={vehicle} />
+              </div>
+            </section>
+          </div>
+        </div>
+        <SiteFooter />
+      </SiteLayout>
+
+      
+    </>
+  );
+}
+
+function Badge({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <span className="rounded-full bg-slate-800 px-3 py-1 text-sm">
+      {children}
+    </span>
+  );
+}
+
+function QuickFact({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+      <p className="text-sm text-slate-400">
+        {label}
+      </p>
+
+      <p className="text-2xl font-bold mt-2">
+        {value}
+      </p>
+    </div>
+  );
+}
+
+function SpecTable({
+  vehicle,
+}: {
+  vehicle: Vehicle;
+}) {
+  const specs = [
+    ["Price", formatPrice(vehicle.price)],
+    ["Body Type", vehicle.bodyType ?? "N/A"],
+    ["Drive Type", vehicle.driveType ?? "N/A"],
+
+    ["Battery Size", formatKwh(vehicle.batterySize)],
+    ["WLTP Range", formatMiles(vehicle.rangeWltp)],
+    ["Real Range", formatMiles(vehicle.rangeReal)],
+    ["Efficiency", vehicle.efficiency ? `${vehicle.efficiency} mi/kWh` : "N/A"],
+
+    ["AC Charging", formatKw(vehicle.acCharge)],
+    ["DC Charging", formatKw(vehicle.dcCharge)],
+
+    ["Power", formatBhp(vehicle.powerBhp)],
+    ["Torque", vehicle.torqueNm ? `${vehicle.torqueNm} Nm` : "N/A"],
+    ["0-62 mph", vehicle.acceleration062 ? `${vehicle.acceleration062}s` : "N/A"],
+
+    ["Tow Limit", vehicle.towLimit ? `${vehicle.towLimit} kg` : "Not Rated"],
+    ["Boot Space", vehicle.bootSpace ? `${vehicle.bootSpace} litres` : "N/A"],
+    ["Seats", vehicle.seats?.toString() ?? "N/A"],
+
+    ["Length", vehicle.vehicleLength ? `${vehicle.vehicleLength} mm` : "N/A"],
+    ["Width", vehicle.vehicleWidth ? `${vehicle.vehicleWidth} mm` : "N/A"],
+    ["Height", vehicle.vehicleHeight ? `${vehicle.vehicleHeight} mm` : "N/A"],
+
+    ["Model Year", vehicle.year?.toString() ?? "N/A"],
+  ];
+
+  return (
+    <table className="w-full">
+      <tbody>
+        {specs.map(([label, value]) => (
+          <tr
+            key={label}
+            className="border-b border-slate-800 last:border-b-0"
+          >
+            <td className="py-3 text-slate-300">
+              {label}
+            </td>
+
+            <td className="py-3 text-right font-medium">
+              {value}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function formatPrice(value: number | null) {
+  return value
+    ? `£${value.toLocaleString()}`
+    : "N/A";
+}
+
+function formatMiles(value: number | null) {
+  return value ? `${value} mi` : "N/A";
+}
+
+function formatKw(value: number | null) {
+  return value ? `${value} kW` : "N/A";
+}
+
+function formatKwh(value: number | null) {
+  return value ? `${value} kWh` : "N/A";
+}
+
+function formatBhp(value: number | null) {
+  return value ? `${value} bhp` : "N/A";
+}

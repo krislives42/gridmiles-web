@@ -1,5 +1,6 @@
 import Link from "next/link";
 import SiteFooter from "./components/layouts/SiteFooter";
+import Clarity from '@microsoft/clarity';
 
 export default function Home() {
   return (
