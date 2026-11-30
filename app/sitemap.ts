@@ -1,64 +1,79 @@
-// app/sitemap.ts
-
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { vehicles } from "@/app/data";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://gridmiles.co.uk";
 
-  return [
+  const staticRoutes = [
     {
       url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
+      changeFrequency: "weekly" as const,
+      priority: 1.0,
+    },
+    {
+      url: `${baseUrl}/vehicle-hub`,
+      changeFrequency: "weekly" as const,
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/calculator`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
+      changeFrequency: "weekly" as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/compare`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
+      changeFrequency: "weekly" as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/recommend`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
+      changeFrequency: "weekly" as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
+      changeFrequency: "monthly" as const,
       priority: 0.6,
     },
     {
+      url: `${baseUrl}/whats-new`,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    },
+    {
       url: `${baseUrl}/privacy`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
+      changeFrequency: "yearly" as const,
       priority: 0.3,
     },
     {
       url: `${baseUrl}/cookies`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
+      changeFrequency: "yearly" as const,
       priority: 0.3,
     },
     {
       url: `${baseUrl}/terms`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
+      changeFrequency: "yearly" as const,
       priority: 0.3,
     },
     {
       url: `${baseUrl}/disclaimer`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
+      changeFrequency: "yearly" as const,
       priority: 0.3,
     },
+  ];
+
+  const vehicleRoutes = vehicles.map((vehicle) => ({
+    url: `${baseUrl}/vehicles/${vehicle.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
+  return [
+    ...staticRoutes.map((route) => ({
+      ...route,
+      lastModified: new Date(),
+    })),
+    ...vehicleRoutes,
   ];
 }

@@ -397,9 +397,6 @@ export default function Home() {
 
         </div>
 <SiteFooter />
-<div className="border-t border-slate-800 mt-8 pt-6 text-center text-sm text-slate-500">
-  © 2026 GridMiles. All rights reserved.
-</div>
       </div>
     </main>
   );
