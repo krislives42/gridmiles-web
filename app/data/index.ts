@@ -8,6 +8,13 @@ import { teslaVehicles } from "./tesla";
 import { volvoVehicles } from "./volvo";
 import { skodaVehicles } from "./skoda";
 
+import { audiVehicles } from "./audi";
+import { polestarVehicles } from "./polestar";
+import { renaultVehicles } from "./renault";
+import { fordVehicles } from "./ford";
+import { peugeotVehicles } from "./peugeot";
+import { volkswagenVehicles } from "./vw";
+
 export const vehicles = [
   ...mgVehicles,
   ...bydVehicles,
@@ -18,4 +25,11 @@ export const vehicles = [
   ...teslaVehicles,
   ...volvoVehicles,
   ...skodaVehicles,
+
+  ...audiVehicles,
+  ...polestarVehicles,
+  ...renaultVehicles,
+  ...fordVehicles,
+  ...peugeotVehicles,
+  ...volkswagenVehicles,
 ];

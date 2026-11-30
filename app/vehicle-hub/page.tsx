@@ -10,6 +10,9 @@ import { vehicles } from "@/app/data";
 
 export default function VehiclesPage() {
   const manufacturers = [...new Set(vehicles.map((v) => v.make))].sort();
+  const [sortBy, setSortBy] = useState("name");
+  const [maxPrice, setMaxPrice] = useState(100000);
+
 const bodyTypes = [
   "All",
   ...new Set(
@@ -21,9 +24,13 @@ const bodyTypes = [
   const suvCount = vehicles.filter((v) => v.bodyType === "SUV").length;
   const saloonCount = vehicles.filter((v) => v.bodyType === "Saloon").length;
   const estateCount = vehicles.filter((v) => v.bodyType === "Estate").length;
+  const [budgetFilter, setBudgetFilter] =
+  useState("All");
 const [search, setSearch] = useState("");
 const [manufacturerFilter, setManufacturerFilter] = useState("All");
 const [bodyTypeFilter, setBodyTypeFilter] = useState("All");
+const [rangeFilter, setRangeFilter] = useState("All");
+const [towFilter, setTowFilter] = useState("All");
 const chipClass = (active: boolean) =>
   active
     ? "rounded-full bg-cyan-600 px-4 py-2 text-sm cursor-pointer transition hover:bg-cyan-500"
@@ -45,27 +52,71 @@ const filteredVehicles = useMemo(() => {
       const matchesBodyType =
         bodyTypeFilter === "All" ||
         vehicle.bodyType === bodyTypeFilter;
+        
+const matchesRange =
+  rangeFilter === "All" ||
+  (vehicle.rangeReal ?? 0) >= Number(rangeFilter);
 
-      return (
-        matchesSearch &&
-        matchesManufacturer &&
-        matchesBodyType
-      );
+const matchesTow =
+  towFilter === "All" ||
+  (vehicle.towLimit ?? 0) >= Number(towFilter);
+
+  const matchesPrice =
+  (vehicle.price ?? 999999) <= maxPrice;
+
+     return (
+  matchesSearch &&
+  matchesManufacturer &&
+  matchesBodyType &&
+  matchesRange &&
+  matchesTow &&
+  matchesPrice
+);
     })
-    .sort((a, b) =>
-      `${a.make} ${a.model}`.localeCompare(
+    .sort((a, b) => {
+  switch (sortBy) {
+    case "price-low":
+      return (a.price ?? 0) - (b.price ?? 0);
+
+    case "price-high":
+      return (b.price ?? 0) - (a.price ?? 0);
+
+    case "range":
+      return (b.rangeReal ?? 0) - (a.rangeReal ?? 0);
+
+    case "tow":
+      return (b.towLimit ?? 0) - (a.towLimit ?? 0);
+
+    case "efficiency":
+      return (b.efficiency ?? 0) - (a.efficiency ?? 0);
+
+    case "charge":
+      return (b.dcCharge ?? 0) - (a.dcCharge ?? 0);
+
+    default:
+      return `${a.make} ${a.model}`.localeCompare(
         `${b.make} ${b.model}`
-      )
-    );
+      );
+  }
+});
 }, [
   search,
   manufacturerFilter,
   bodyTypeFilter,
+  rangeFilter,
+  towFilter,
+  sortBy,
 ]);
 
   return (
     <SiteLayout>
       <div className="space-y-12">
+                <Link
+  href="/"
+  className="mb-6 inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-cyan-400"
+>
+  ← Back to Home
+</Link>
         {/* Hero */}
 
         <section className="rounded-3xl border border-slate-800 bg-slate-900 p-8 lg:p-12">
@@ -79,11 +130,12 @@ const filteredVehicles = useMemo(() => {
             </h1>
 
             <p className="text-slate-300 text-lg leading-relaxed">
-              Browse the GridMiles Vehicle Hub. Compare
-              specifications, towing capacities, charging speeds,
-              battery sizes and real-world range estimates across
-              the UK's leading electric vehicles.
-            </p>
+  Browse {vehicles.length} electric vehicles from{" "}
+  {manufacturers.length} manufacturers. Compare
+  specifications, towing capacities, charging performance
+  and real-world range estimates across the UK's leading
+  electric vehicles.
+</p>
 
             <div className="flex flex-wrap gap-3 mt-8">
               <Link
@@ -127,7 +179,7 @@ const filteredVehicles = useMemo(() => {
           />
         </section>
 <section className="rounded-3xl border border-slate-800 bg-slate-900 p-6">
-  <div className="grid md:grid-cols-3 gap-4">
+  <div className="grid md:grid-cols-2 xl:grid-cols-5 gap-4">
 
     <input
       type="text"
@@ -172,8 +224,55 @@ const filteredVehicles = useMemo(() => {
         </option>
       ))}
     </select>
+    <select
+  value={rangeFilter}
+  onChange={(e) => setRangeFilter(e.target.value)}
+  className="rounded-xl bg-slate-800 border border-slate-700 px-4 py-3"
+>
+  <option value="All">All Ranges</option>
+  <option value="300">300+ Miles</option>
+  <option value="350">350+ Miles</option>
+  <option value="400">400+ Miles</option>
+</select>
+<select
+  value={towFilter}
+  onChange={(e) => setTowFilter(e.target.value)}
+  className="rounded-xl bg-slate-800 border border-slate-700 px-4 py-3"
+>
+  <option value="All">All Towing</option>
+  <option value="1000">1000kg+</option>
+  <option value="1500">1500kg+</option>
+  <option value="2000">2000kg+</option>
+  <option value="2500">2500kg+</option>
+</select>
+    
 
   </div>
+  <div className="col-span-full pt-2">
+  <div className="flex items-center justify-between mb-2">
+    <div className="flex items-center justify-between mb-2">
+  <span className="text-sm text-slate-400">
+    Maximum Budget: 
+  </span>
+
+  <span className="text-sm font-medium text-cyan-400">
+    £{maxPrice.toLocaleString()}
+  </span>
+</div>
+  </div>
+
+  <input
+    type="range"
+    min="20000"
+    max="100000"
+    step="5000"
+    value={maxPrice}
+    onChange={(e) =>
+      setMaxPrice(Number(e.target.value))
+    }
+    className="w-full"
+  />
+</div>
 </section>
         {/* Manufacturers */}
 
@@ -212,15 +311,31 @@ const filteredVehicles = useMemo(() => {
         {/* Vehicle Grid */}
 
         <section>
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold">
-              All Vehicles
-            </h2>
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-6">
+  <h2 className="text-2xl font-bold">
+    All Vehicles
+  </h2>
 
-            <p className="text-sm text-slate-400">
-              {filteredVehicles.length} vehicles found
-            </p>
-          </div>
+  <div className="flex items-center gap-4">
+    <p className="text-sm text-slate-400">
+      {filteredVehicles.length} vehicles found
+    </p>
+
+    <select
+      value={sortBy}
+      onChange={(e) => setSortBy(e.target.value)}
+      className="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm"
+    >
+      <option value="name">Name</option>
+      <option value="price-low">Price ↑</option>
+      <option value="price-high">Price ↓</option>
+      <option value="range">Range</option>
+      <option value="tow">Towing</option>
+      <option value="efficiency">Efficiency</option>
+      <option value="charge">Charging Speed</option>
+    </select>
+  </div>
+</div>
 
   <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
   {filteredVehicles.map((vehicle) => (
@@ -328,6 +443,25 @@ const filteredVehicles = useMemo(() => {
             </Link>
           </div>
         </section>
+
+        <section className="rounded-3xl border border-slate-800 bg-slate-900 p-8">
+  <h2 className="text-2xl font-bold mb-4">
+    Missing Something?
+  </h2>
+
+  <p className="text-slate-300 mb-6">
+    Found incorrect vehicle data, spotted a bug,
+    or want to suggest a feature? Help shape
+    future GridMiles updates.
+  </p>
+
+  <Link
+    href="/feedback"
+    className="rounded-xl bg-cyan-600 px-5 py-3 font-medium hover:bg-cyan-700 inline-flex"
+  >
+    Leave Feedback →
+  </Link>
+</section>
       </div>
 
       <SiteFooter />

@@ -75,7 +75,16 @@ export default function SiteFooter() {
                 Contact
               </a>
             </li>
+             <li>
+              <Link
+                href="/feedback"
+                className="hover:text-cyan-400 transition"
+              >
+                Feedback
+              </Link>
+            </li>
           </ul>
+          
         </div>
 
         <div>

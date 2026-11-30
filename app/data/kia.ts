@@ -158,4 +158,82 @@ export const kiaVehicles: Vehicle[] = [
   vehicleWidth: 1980,
   vehicleHeight: 1780,
 },
+{
+  slug: "kia-ev3-long-range",
+  make: "Kia",
+  model: "EV3",
+  variant: "Long Range",
+
+  bodyType: "SUV",
+
+  price: 36995,
+
+  batterySize: 81.4,
+
+  rangeWltp: 375,
+  rangeReal: 315,
+
+  efficiency: 4.1,
+
+  acCharge: 11,
+  dcCharge: 128,
+
+  powerBhp: 201,
+  torqueNm: 283,
+
+  driveType: "FWD",
+
+  towLimit: 1000,
+
+  bootSpace: 460,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 7.7,
+
+  vehicleLength: 4300,
+  vehicleWidth: 1850,
+  vehicleHeight: 1560,
+},
+{
+  slug: "kia-ev6-gt",
+  make: "Kia",
+  model: "EV6",
+  variant: "GT",
+
+  bodyType: "SUV",
+
+  price: 61995,
+
+  batterySize: 84,
+
+  rangeWltp: 279,
+  rangeReal: 235,
+
+  efficiency: 2.8,
+
+  acCharge: 11,
+  dcCharge: 258,
+
+  powerBhp: 641,
+  torqueNm: 770,
+
+  driveType: "AWD",
+
+  towLimit: 1800,
+
+  bootSpace: 480,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 3.5,
+
+  vehicleLength: 4695,
+  vehicleWidth: 1890,
+  vehicleHeight: 1545,
+},
 ];

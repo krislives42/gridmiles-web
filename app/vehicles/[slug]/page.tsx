@@ -114,7 +114,7 @@ Math.abs((v.price ?? 0) - (vehicle.price ?? 0)) < 15000
             <div className="flex flex-wrap gap-3 mt-8">
               <Link
                 href="/compare"
-                className="rounded-xl bg-blue-600 px-5 py-3 font-medium hover:bg-blue-700"
+                className="rounded-xl bg-cyan-600 px-5 py-3 font-medium hover:bg-cyan-700"
               >
                 Compare Vehicles
               </Link>

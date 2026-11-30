@@ -120,4 +120,82 @@ export const bmwVehicles: Vehicle[] = [
   vehicleWidth: 1967,
   vehicleHeight: 1695,
 },
+{
+  slug: "bmw-i5-edrive40",
+  make: "BMW",
+  model: "i5",
+  variant: "eDrive40",
+
+  bodyType: "Saloon",
+
+  price: 73965,
+
+  batterySize: 81.2,
+
+  rangeWltp: 357,
+  rangeReal: 300,
+
+  efficiency: 3.7,
+
+  acCharge: 11,
+  dcCharge: 205,
+
+  powerBhp: 340,
+  torqueNm: 430,
+
+  driveType: "RWD",
+
+  towLimit: 1500,
+
+  bootSpace: 490,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 6.0,
+
+  vehicleLength: 5060,
+  vehicleWidth: 1900,
+  vehicleHeight: 1515,
+},
+{
+  slug: "bmw-i5-xdrive40",
+  make: "BMW",
+  model: "i5",
+  variant: "xDrive40",
+
+  bodyType: "Saloon",
+
+  price: 77865,
+
+  batterySize: 81.2,
+
+  rangeWltp: 339,
+  rangeReal: 285,
+
+  efficiency: 3.5,
+
+  acCharge: 11,
+  dcCharge: 205,
+
+  powerBhp: 394,
+  torqueNm: 590,
+
+  driveType: "AWD",
+
+  towLimit: 1500,
+
+  bootSpace: 490,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 5.4,
+
+  vehicleLength: 5060,
+  vehicleWidth: 1900,
+  vehicleHeight: 1515,
+},
 ];

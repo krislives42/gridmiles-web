@@ -5,7 +5,9 @@ import { vehicles } from "@/app/data";
 import { tariffs } from "@/app/lib/tariffs";
 
 const vehicleCount = vehicles.length;
-
+const manufacturerCount = [
+  ...new Set(vehicles.map((v) => v.make)),
+].length;
 const tariffCount =
   Object.keys(tariffs).filter(
     (tariff) => tariff !== "Custom"
@@ -17,8 +19,20 @@ export default function Home() {
 
         {/* Early Access Banner */}
         <div className="mb-6 rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-4 text-sm text-cyan-200">
-          🚀 Early Access: GridMiles is currently in active development.
-          We're collecting feedback from UK EV drivers to help shape the platform.
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+  <p className="text-sm text-slate-200">
+    🚀 <strong>Early Access:</strong> GridMiles is currently in active
+    development. We're collecting feedback from EV drivers to help
+    prioritise new features, vehicle data and ownership tools.
+  </p>
+
+  <Link
+    href="/feedback"
+    className="shrink-0 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-cyan-700"
+  >
+    Leave Feedback →
+  </Link>
+</div>
         </div>
 
         {/* Hero */}
@@ -77,14 +91,28 @@ export default function Home() {
           </h1>
 
           <p>
-  Independent EV ownership tools for UK drivers. Compare vehicles,
+  Independent EV ownership tools built for UK drivers. Compare vehicles,
   calculate running costs and find the right EV using real-world data
   and tariffs.
 </p>
+<div className="mt-8 flex flex-wrap gap-3">
+  <Link
+    href="/vehicle-hub"
+    className="rounded-xl bg-cyan-600 px-6 py-3 font-medium text-white hover:bg-cyan-700"
+  >
+    Explore {vehicleCount} Vehicles →
+  </Link>
 
+  <Link
+    href="/calculator"
+    className="rounded-xl border border-slate-700 px-6 py-3 hover:bg-slate-800"
+  >
+    Use Calculator
+  </Link>
+</div>
 
           <div className="mt-6 inline-flex items-center rounded-full border border-cyan-500/20 bg-cyan-500/10 px-5 py-3 text-sm font-medium text-cyan-200">
-            🇬🇧 Built for UK EV drivers. No affiliate bias. Just the cheapest charging options.
+            🇬🇧 Designed around real UK EV ownership. No affiliate bias. Just the cheapest charging options.
           </div>
 
         </div>
@@ -99,7 +127,15 @@ export default function Home() {
         Vehicles
       </div>
     </div>
+<div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
+  <div className="text-4xl font-bold text-cyan-400">
+    {manufacturerCount}
+  </div>
 
+  <div className="mt-2 text-sm text-slate-400">
+    Manufacturers
+  </div>
+</div>
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
       <div className="text-4xl font-bold text-cyan-400">
         {tariffCount}
@@ -110,15 +146,7 @@ export default function Home() {
       </div>
     </div>
 
-    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
-      <div className="text-4xl font-bold text-cyan-400">
-        3
-      </div>
-
-      <div className="mt-2 text-sm text-slate-400">
-        EV Tools
-      </div>
-    </div>
+   
 
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
       <div className="text-lg font-semibold text-cyan-400">
@@ -156,9 +184,10 @@ export default function Home() {
   </h3>
 
   <p className="mb-6 text-slate-400">
-    Explore 27 electric vehicles with real-world range,
-    charging performance, towing limits and detailed
-    specifications.
+    Explore {vehicles.length} electric vehicles
+across {manufacturerCount} manufacturers
+with real-world range, charging performance,
+towing limits and detailed specifications.
   </p>
 
   <Link
@@ -267,8 +296,8 @@ export default function Home() {
               </h3>
 
               <p className="text-slate-400">
-                UK electricity tariffs, UK charging habits and UK driving
-                conditions are at the centre of every calculation.
+                Designed around real UK EV ownership, including electricity tariffs, 
+                charging habits, company car considerations and towing requirements.
               </p>
             </div>
 

@@ -164,4 +164,122 @@ export const mgVehicles: Vehicle[] = [
     vehicleWidth: 1988,
     vehicleHeight: 1669,
   },
+  {
+  slug: "mg-s5-ev-trophy-long-range",
+  make: "MG",
+  model: "S5 EV",
+  variant: "Trophy Long Range",
+
+  bodyType: "SUV",
+
+  year: 2025,
+
+  price: 33995,
+
+  batterySize: 64,
+
+  rangeWltp: 298,
+  rangeReal: 250,
+
+  efficiency: 3.9,
+
+  acCharge: 11,
+  dcCharge: 139,
+
+  powerBhp: 231,
+  torqueNm: 350,
+
+  driveType: "RWD",
+
+  towLimit: 1500,
+
+  bootSpace: 453,
+
+  seats: 5,
+
+  acceleration062: 6.3,
+
+  vehicleLength: 4476,
+  vehicleWidth: 1849,
+  vehicleHeight: 1621,
+},
+{
+  slug: "mg4-extended-range",
+  make: "MG",
+  model: "MG4",
+  variant: "Extended Range",
+
+  bodyType: "Hatchback",
+
+  year: 2025,
+
+  price: 33295,
+
+  batterySize: 77,
+
+  rangeWltp: 323,
+  rangeReal: 270,
+
+  efficiency: 4.1,
+
+  acCharge: 11,
+  dcCharge: 144,
+
+  powerBhp: 245,
+  torqueNm: 350,
+
+  driveType: "RWD",
+
+  towLimit: 500,
+
+  bootSpace: 363,
+
+  seats: 5,
+
+  acceleration062: 6.5,
+
+  vehicleLength: 4287,
+  vehicleWidth: 1836,
+  vehicleHeight: 1504,
+},
+{
+  slug: "mg4-xpower",
+  make: "MG",
+  model: "MG4",
+  variant: "XPower",
+
+  bodyType: "Hatchback",
+
+  year: 2025,
+
+  price: 36995,
+
+  batterySize: 64,
+
+  rangeWltp: 239,
+  rangeReal: 210,
+
+  efficiency: 3.3,
+
+  acCharge: 11,
+  dcCharge: 144,
+
+  powerBhp: 429,
+  torqueNm: 600,
+
+  driveType: "AWD",
+
+  towLimit: 500,
+
+  bootSpace: 363,
+
+  seats: 5,
+
+  acceleration062: 3.8,
+
+  vehicleLength: 4287,
+  vehicleWidth: 1836,
+  vehicleHeight: 1516,
+},
+
 ];

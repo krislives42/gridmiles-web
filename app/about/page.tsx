@@ -1,4 +1,5 @@
 import LegalLayout from "../components/legal/LegalLayout";
+import Link from "next/link";
 
 export const metadata = {
   title: "About GridMiles",
@@ -32,7 +33,32 @@ export default function AboutPage() {
         Our goal is to provide independent tools, comparisons and insights
         that help drivers understand the complete ownership experience.
       </p>
+<section>
+  <h2 className="mb-3 text-2xl font-semibold text-white">
+    What GridMiles Includes
+  </h2>
 
+  <p>
+    GridMiles has grown beyond a simple EV calculator and now provides
+    a growing collection of tools and resources designed to support the
+    full EV ownership journey.
+  </p>
+
+  <ul className="mt-4 list-disc pl-6 space-y-2">
+    <li>Vehicle Hub featuring 60+ electric vehicles from multiple manufacturers</li>
+    <li>Detailed vehicle profiles with range, charging and towing data</li>
+    <li>EV comparison tools</li>
+    <li>Personalised vehicle recommendations</li>
+    <li>Charging cost calculations</li>
+    <li>UK electricity tariff analysis</li>
+    <li>Independent ownership insights and decision support</li>
+  </ul>
+
+  <p className="mt-4">
+    The aim is simple: give drivers the information they actually need
+    when deciding which EV to buy, run and live with.
+  </p>
+</section>
       <section>
         <h2 className="mb-3 text-2xl font-semibold text-white">
           Independence
@@ -54,7 +80,35 @@ export default function AboutPage() {
           not affiliate payments.
         </p>
       </section>
+<section>
+  <h2 className="mb-3 text-2xl font-semibold text-white">
+    Follow Our Progress
+  </h2>
 
+  <p>
+    GridMiles is actively developed and new features are added regularly.
+    We publish major updates, feature launches and vehicle database
+    expansions through our development log.
+  </p>
+
+  <div className="mt-6">
+    <div className="mt-6 flex flex-wrap gap-3">
+  <Link
+    href="/whats-new"
+    className="rounded-xl bg-cyan-600 px-5 py-3 font-medium hover:bg-cyan-700"
+  >
+    View What's New
+  </Link>
+
+  <Link
+    href="/feedback"
+    className="rounded-xl border border-slate-700 px-5 py-3 hover:bg-slate-800"
+  >
+    Leave Feedback
+  </Link>
+</div>
+  </div>
+</section>
       <section>
         <h2 className="mb-3 text-2xl font-semibold text-white">
           Our Vision

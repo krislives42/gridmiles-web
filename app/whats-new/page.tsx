@@ -32,27 +32,71 @@ export default function WhatsNewPage() {
 
           <div className="space-y-8">
             <section className="rounded-2xl border border-cyan-500/25 bg-cyan-500/10 p-8">
-              <div className="mb-3 text-sm font-semibold text-cyan-400">
-                NOVEMBER 2026
-              </div>
+  <div className="mb-3 text-sm font-semibold text-cyan-400">
+    NOVEMBER 2026
+  </div>
 
-              <h2 className="mb-4 text-3xl font-bold">
-                Vehicle Profiles Launched
-              </h2>
+  <h2 className="mb-4 text-3xl font-bold">
+    Vehicle Hub Launch & Major Database Expansion
+  </h2>
 
-              <p className="mb-4 text-slate-300">
-                Every supported EV now has its own dedicated
-                vehicle page featuring real-world range,
-                charging speeds, towing capacity, dimensions,
-                performance figures and detailed specifications.
-              </p>
+  <p className="mb-4 text-slate-300">
+    Today marks one of the biggest GridMiles updates so far.
+    The new Vehicle Hub is now live, providing a central place
+    to browse, search and filter the growing electric vehicle database.
+  </p>
 
-              <p className="text-slate-400">
-                Vehicle pages are also connected to similar
-                vehicles, making it easier to research
-                alternatives and explore the wider EV market.
-              </p>
-            </section>
+  <div className="mb-6 rounded-xl border border-slate-800 bg-slate-950/50 p-5">
+    <div className="grid gap-4 md:grid-cols-4">
+      <div>
+        <div className="text-2xl font-bold text-cyan-400">63</div>
+        <div className="text-sm text-slate-400">Vehicles</div>
+      </div>
+
+      <div>
+        <div className="text-2xl font-bold text-cyan-400">15</div>
+        <div className="text-sm text-slate-400">Manufacturers</div>
+      </div>
+
+      <div>
+        <div className="text-2xl font-bold text-cyan-400">Search</div>
+        <div className="text-sm text-slate-400">Filtering & Discovery</div>
+      </div>
+
+      <div>
+        <div className="text-2xl font-bold text-cyan-400">New</div>
+        <div className="text-sm text-slate-400">Vehicle Hub</div>
+      </div>
+    </div>
+  </div>
+
+  <ul className="mb-4 space-y-2 text-slate-300">
+    <li>• Introduced the new Vehicle Hub</li>
+    <li>• Expanded the vehicle database to 63 EVs</li>
+    <li>• Added support for 15 manufacturers</li>
+    <li>• Added manufacturer filtering</li>
+    <li>• Added body type filtering</li>
+    <li>• Added real-world range filtering</li>
+    <li>• Added towing capacity filtering</li>
+    <li>• Added a dynamic maximum-budget slider</li>
+    <li>• Added result sorting by price, range, towing, charging speed and efficiency</li>
+    <li>• Added sitemap support for all vehicle pages</li>
+  </ul>
+
+  <p className="text-slate-400">
+    GridMiles can now help answer practical questions such as:
+    "Which EVs can tow 1500kg+, offer over 300 miles of real-world
+    range and cost less than £65,000?".
+  </p>
+  <div className="mt-6">
+  <Link
+    href="/feedback"
+    className="inline-flex text-cyan-400 hover:text-cyan-300"
+  >
+    Suggest a feature or leave feedback →
+  </Link>
+</div>
+</section>
 
             <section className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
               <div className="mb-3 text-sm font-semibold text-cyan-400">
@@ -129,12 +173,13 @@ export default function WhatsNewPage() {
               </h2>
 
               <ul className="space-y-3 text-slate-300">
-                <li>• Expanded vehicle database coverage</li>
-                <li>• Additional manufacturer profiles</li>
-                <li>• Improved vehicle recommendations</li>
-                <li>• More detailed charging tariff analysis</li>
-                <li>• Enhanced EV ownership insights</li>
-              </ul>
+  <li>• Additional vehicle coverage and manufacturer expansion</li>
+  <li>• Enhanced recommendation engine scoring</li>
+  <li>• Best-for guides and EV rankings</li>
+  <li>• More charging tariff coverage and analysis</li>
+  <li>• Expanded towing and caravan ownership content</li>
+  <li>• Additional ownership and running-cost insights</li>
+</ul>
             </section>
           </div>
         </div>

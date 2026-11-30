@@ -80,4 +80,121 @@ export const teslaVehicles: Vehicle[] = [
     vehicleWidth: 1921,
     vehicleHeight: 1624,
   },
+  {
+  slug: "tesla-model-3-long-range-awd",
+  make: "Tesla",
+  model: "Model 3",
+  variant: "Long Range AWD",
+
+  bodyType: "Saloon",
+
+  price: 49990,
+
+  batterySize: 75,
+
+  rangeWltp: 436,
+  rangeReal: 360,
+
+  efficiency: 4.8,
+
+  acCharge: 11,
+  dcCharge: 250,
+
+  powerBhp: 441,
+  torqueNm: 493,
+
+  driveType: "AWD",
+
+  towLimit: 1000,
+
+  bootSpace: 594,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 4.4,
+
+  vehicleLength: 4720,
+  vehicleWidth: 1848,
+  vehicleHeight: 1441,
+},
+{
+  slug: "tesla-model-y-long-range-awd",
+  make: "Tesla",
+  model: "Model Y",
+  variant: "Long Range AWD",
+
+  bodyType: "SUV",
+
+  price: 51990,
+
+  batterySize: 75,
+
+  rangeWltp: 387,
+  rangeReal: 325,
+
+  efficiency: 4.3,
+
+  acCharge: 11,
+  dcCharge: 250,
+
+  powerBhp: 384,
+  torqueNm: 493,
+
+  driveType: "AWD",
+
+  towLimit: 1600,
+
+  bootSpace: 854,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 4.8,
+
+  vehicleLength: 4790,
+  vehicleWidth: 1921,
+  vehicleHeight: 1624,
+},
+{
+  slug: "tesla-model-y-performance",
+  make: "Tesla",
+  model: "Model Y",
+  variant: "Performance",
+
+  bodyType: "SUV",
+
+  price: 59990,
+
+  batterySize: 75,
+
+  rangeWltp: 319,
+  rangeReal: 285,
+
+  efficiency: 3.8,
+
+  acCharge: 11,
+  dcCharge: 250,
+
+  powerBhp: 534,
+  torqueNm: 660,
+
+  driveType: "AWD",
+
+  towLimit: 1600,
+
+  bootSpace: 854,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 3.7,
+
+  vehicleLength: 4790,
+  vehicleWidth: 1921,
+  vehicleHeight: 1624,
+},
 ];
