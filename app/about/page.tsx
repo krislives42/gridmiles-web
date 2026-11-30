@@ -2,13 +2,13 @@ import LegalLayout from "../components/legal/LegalLayout";
 import Link from "next/link";
 
 export const metadata = {
-  title: "About GridMiles",
-  description: "Learn about the mission behind GridMiles.",
+  title: "The GridMiles Story | Independent EV Ownership Platform",
+  description: "Learn why GridMiles was created, the problems it aims to solve, and how we're building an independent platform for EV ownership, charging costs, vehicle comparisons and practical decision making.",
 };
 
 export default function AboutPage() {
   return (
-    <LegalLayout title="About GridMiles">
+    <LegalLayout title="Why GridMiles Exists">
       
       <p>
         GridMiles was created to help drivers make smarter electric vehicle
@@ -45,7 +45,9 @@ export default function AboutPage() {
   </p>
 
   <ul className="mt-4 list-disc pl-6 space-y-2">
-    <li>Vehicle Hub featuring 60+ electric vehicles from multiple manufacturers</li>
+    <li><Link href="../vehicle-hub">
+  Vehicle Hub
+</Link> featuring 60+ electric vehicles from multiple manufacturers</li>
     <li>Detailed vehicle profiles with range, charging and towing data</li>
     <li>EV comparison tools</li>
     <li>Personalised vehicle recommendations</li>
@@ -124,6 +126,12 @@ export default function AboutPage() {
           Smarter EV Ownership Decisions.
         </p>
       </section>
+      <Link
+  href="../about/gridmiles-story"
+  className="inline-flex items-center rounded-xl bg-cyan-600 px-5 py-3 font-medium text-white hover:bg-cyan-700"
+>
+  Read the GridMiles Story →
+</Link>
     </LegalLayout>
   );
 }
