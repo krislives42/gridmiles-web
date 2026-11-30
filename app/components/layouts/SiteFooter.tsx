@@ -119,7 +119,16 @@ export default function SiteFooter() {
                 Disclaimer
               </Link>
             </li>
+            <li>
+  <Link
+    href="/whats-new"
+    className="hover:text-cyan-400 transition"
+  >
+    What's New
+  </Link>
+</li>
           </ul>
+          
         </div>
       </div>
 

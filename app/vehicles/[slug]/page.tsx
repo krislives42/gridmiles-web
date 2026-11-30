@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-
+import BackLink from "@/app/components/BackLink";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import SiteFooter from "@/app/components/layouts/SiteFooter";
 
 import { vehicles } from "@/app/data";
 import { Vehicle } from "@/app/types/vehicle";
-
+export const dynamic = "force-static";
 export function generateStaticParams() {
   return vehicles.map((vehicle) => ({
     slug: vehicle.slug,
   }));
 }
 
-export async function generateMetadata({
+export function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-const { slug } = await params;
+  params: { slug: string };
+}): Metadata {
+  const { slug } = params;
 
 const vehicle = vehicles.find(
   (v) => v.slug === slug
@@ -35,31 +35,12 @@ const vehicle = vehicles.find(
   };
 }
 
-export default async function VehiclePage({
+export default function VehiclePage({
   params,
-  searchParams,
 }: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{
-    source?: string;
-  }>;
+  params: { slug: string };
 }) {
-  const { slug } = await params;
-  const { source } = await searchParams;
-
-  const backLink =
-  source === "compare"
-    ? "/compare"
-    : source === "recommend"
-    ? "/recommend"
-    : "/";
-
-const backText =
-  source === "compare"
-    ? "← Back to Compare"
-    : source === "recommend"
-    ? "← Back to Recommendations"
-    : "← Back to Home";
+  const { slug } = params;
 
   const vehicle = vehicles.find(
     (v) => v.slug === slug
@@ -81,12 +62,7 @@ Math.abs((v.price ?? 0) - (vehicle.price ?? 0)) < 15000
       <SiteLayout>
         <div className="space-y-8">
           {/* Breadcrumb */}
-<Link
-  href={backLink}
-  className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-cyan-400 transition mb-6"
->
-  {backText}
-</Link>
+<BackLink />
           <nav className="text-sm text-slate-400">
             <Link href="/" className="hover:text-blue-400">
               Home

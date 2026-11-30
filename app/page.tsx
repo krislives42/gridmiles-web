@@ -1,7 +1,15 @@
 import Link from "next/link";
 import SiteFooter from "./components/layouts/SiteFooter";
 import Clarity from '@microsoft/clarity';
+import { vehicles } from "@/app/data";
+import { tariffs } from "@/app/lib/tariffs";
 
+const vehicleCount = vehicles.length;
+
+const tariffCount =
+  Object.keys(tariffs).filter(
+    (tariff) => tariff !== "Custom"
+  ).length;
 export default function Home() {
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -61,7 +69,49 @@ export default function Home() {
           </div>
 
         </div>
+<section className="mt-16 mb-24">
+  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
+      <div className="text-4xl font-bold text-cyan-400">
+        {vehicleCount}
+      </div>
 
+      <div className="mt-2 text-sm text-slate-400">
+        Vehicles
+      </div>
+    </div>
+
+    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
+      <div className="text-4xl font-bold text-cyan-400">
+        {tariffCount}
+      </div>
+
+      <div className="mt-2 text-sm text-slate-400">
+        EV Tariffs
+      </div>
+    </div>
+
+    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
+      <div className="text-4xl font-bold text-cyan-400">
+        3
+      </div>
+
+      <div className="mt-2 text-sm text-slate-400">
+        EV Tools
+      </div>
+    </div>
+
+    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
+      <div className="text-lg font-semibold text-cyan-400">
+  No Affiliate Bias
+</div>
+
+<div className="mt-2 text-sm text-slate-400">
+  Independent Analysis
+</div>
+    </div>
+  </div>
+</section>
 {/* Feature Cards */}
 
 <div className="mb-16">
