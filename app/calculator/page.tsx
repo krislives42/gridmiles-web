@@ -38,10 +38,14 @@ const [publicRate, setPublicRate] = useState(79);
 const [homePercentage, setHomePercentage] = useState(90);
 const [overnightPercentage, setOvernightPercentage] = useState(90);
 
-  const vehicle =
-  vehicles.find(
-    (v) => v.slug === selectedVehicleSlug
-  ) as Vehicle;
+  const vehicle = vehicles.find(
+  (v) => v.slug === selectedVehicleSlug
+);
+
+if (!vehicle) {
+  return null;
+}
+
 
   const annualKWh =
   annualMiles / (vehicle.efficiency ?? 4);
@@ -159,7 +163,7 @@ const tariffSaving =
     Vehicle Information
   </div>
 
-  <div className="mt-2 grid grid-cols-4 gap-3 text-sm">
+  <div className="mt-2 grid grid-cols-5 gap-3 text-sm">
     <div>
       <div className="text-slate-500">
         Efficiency
@@ -196,11 +200,21 @@ const tariffSaving =
       </div>
 
       <div>
-        {vehicle.towLimit
-          ? `${vehicle.towLimit}kg`
-          : "N/A"}
+        {vehicle.towLimit !== null
+  ? `${vehicle.towLimit}kg`
+  : "N/A"}
       </div>
-    </div>
+  </div>
+      <div>
+  <div className="text-slate-500">
+    Power
+  </div>
+
+  <div>
+    {vehicle.powerBhp ?? "N/A"} bhp
+  </div>
+</div>
+  
   </div>
 
   <Link
