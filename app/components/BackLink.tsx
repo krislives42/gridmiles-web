@@ -13,6 +13,8 @@ export default function BackLink() {
       ? "/compare"
       : source === "recommend"
       ? "/recommend"
+      : source === "vehicle-hub"
+      ? "/vehicle-hub"
       : "/";
 
   const text =
@@ -20,6 +22,8 @@ export default function BackLink() {
       ? "← Back to Compare"
       : source === "recommend"
       ? "← Back to Recommendations"
+      : source === "vehicle-hub"
+      ? "← Back to Vehicle Hub"
       : "← Back to Home";
 
   return (

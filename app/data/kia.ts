@@ -80,4 +80,82 @@ export const kiaVehicles: Vehicle[] = [
     vehicleWidth: 1980,
     vehicleHeight: 1780,
   },
+  {
+  slug: "kia-ev6-gt-line-s-awd",
+  make: "Kia",
+  model: "EV6",
+  variant: "GT-Line S AWD",
+
+  bodyType: "SUV",
+
+  price: 57585,
+
+  batterySize: 84,
+
+  rangeWltp: 336,
+  rangeReal: 285,
+
+  efficiency: 3.4,
+
+  acCharge: 11,
+  dcCharge: 258,
+
+  powerBhp: 320,
+  torqueNm: 605,
+
+  driveType: "AWD",
+
+  towLimit: 1800,
+
+  bootSpace: 490,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 5.3,
+
+  vehicleLength: 4695,
+  vehicleWidth: 1880,
+  vehicleHeight: 1550,
+},
+{
+  slug: "kia-ev9-air",
+  make: "Kia",
+  model: "EV9",
+  variant: "Air",
+
+  bodyType: "SUV",
+
+  price: 65995,
+
+  batterySize: 99.8,
+
+  rangeWltp: 349,
+  rangeReal: 295,
+
+  efficiency: 3.0,
+
+  acCharge: 11,
+  dcCharge: 210,
+
+  powerBhp: 201,
+  torqueNm: 350,
+
+  driveType: "RWD",
+
+  towLimit: 900,
+
+  bootSpace: 828,
+
+  seats: 7,
+
+  year: 2025,
+
+  acceleration062: 9.4,
+
+  vehicleLength: 5010,
+  vehicleWidth: 1980,
+  vehicleHeight: 1780,
+},
 ];

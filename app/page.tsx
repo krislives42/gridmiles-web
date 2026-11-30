@@ -24,7 +24,7 @@ export default function Home() {
         {/* Hero */}
         <div className="mb-16">
 
-          <header className="mb-12 flex items-center justify-between">
+<header className="mb-12 flex items-center justify-between">
   <Link
     href="/"
     className="text-sm font-semibold tracking-widest text-cyan-400"
@@ -33,19 +33,38 @@ export default function Home() {
   </Link>
 
   <nav className="hidden md:flex items-center gap-6 text-sm">
-    <Link href="/calculator" className="text-slate-400 hover:text-cyan-400">
+    <Link
+      href="/vehicle-hub"
+      className="text-slate-400 hover:text-cyan-400"
+    >
+      Vehicle Hub
+    </Link>
+
+    <Link
+      href="/calculator"
+      className="text-slate-400 hover:text-cyan-400"
+    >
       Calculator
     </Link>
 
-    <Link href="/compare" className="text-slate-400 hover:text-cyan-400">
+    <Link
+      href="/compare"
+      className="text-slate-400 hover:text-cyan-400"
+    >
       Compare
     </Link>
 
-    <Link href="/recommend" className="text-slate-400 hover:text-cyan-400">
+    <Link
+      href="/recommend"
+      className="text-slate-400 hover:text-cyan-400"
+    >
       Recommend
     </Link>
 
-    <Link href="/about" className="text-slate-400 hover:text-cyan-400">
+    <Link
+      href="/about"
+      className="text-slate-400 hover:text-cyan-400"
+    >
       About
     </Link>
   </nav>
@@ -115,9 +134,10 @@ export default function Home() {
 {/* Feature Cards */}
 
 <div className="mb-16">
+  
   <div className="mb-8 text-center">
     <h2 className="mb-3 text-3xl font-bold">
-      Choose Your Starting Point
+      Choose Your Journey
     </h2>
 
     <p className="mx-auto max-w-2xl text-slate-400">
@@ -127,8 +147,27 @@ export default function Home() {
     </p>
   </div>
 
-  <div className="grid gap-6 md:grid-cols-3">
+  <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+<div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+  <div className="mb-4 text-4xl">🚗</div>
 
+  <h3 className="mb-3 text-xl font-semibold">
+    Vehicle Hub
+  </h3>
+
+  <p className="mb-6 text-slate-400">
+    Explore 27 electric vehicles with real-world range,
+    charging performance, towing limits and detailed
+    specifications.
+  </p>
+
+  <Link
+    href="/vehicle-hub"
+    className="inline-flex text-cyan-400 hover:text-cyan-300"
+  >
+    Browse Vehicles →
+  </Link>
+</div>
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
       <div className="mb-4 text-4xl">💷</div>
 
