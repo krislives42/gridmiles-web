@@ -8,154 +8,330 @@ import Link from "next/link";
 import SiteFooter from "../components/layouts/SiteFooter";
 
 export default function ComparePage() {
-  const vehicleOptions = vehicles;
+// =========================================================================
+// VEHICLE METRICS
+// =========================================================================
+const vehicleOptions = vehicles;
 
-  const [vehicleA, setVehicleA] = useState(
-  vehicles[0]?.slug ?? ""
-);
+const [vehicleA, setVehicleA] =
+  useState(
+    vehicles[0]?.slug ?? ""
+  );
 
-const [vehicleB, setVehicleB] = useState(
-  vehicles[1]?.slug ?? vehicles[0]?.slug ?? ""
-);
+const [vehicleB, setVehicleB] =
+  useState(
+    vehicles[1]?.slug ??
+      vehicles[0]?.slug ??
+      ""
+  );
 
-  const dataA = vehicles.find(
+const dataA = vehicles.find(
   (v) => v.slug === vehicleA
 ) as Vehicle;
 
 const dataB = vehicles.find(
   (v) => v.slug === vehicleB
 ) as Vehicle;
-const batteryA = dataA.batterySize ?? 0;
-const batteryB = dataB.batterySize ?? 0;
 
-const rangeA = dataA.rangeReal ?? 0;
-const rangeB = dataB.rangeReal ?? 0;
+if (!dataA || !dataB) {
+  return null;
+}
 
-const efficiencyA = dataA.efficiency ?? 4;
-const efficiencyB = dataB.efficiency ?? 4;
+const batteryA =
+  dataA.batterySize ?? 0;
 
-  
-  const cheapestTariffEntry = Object.entries(tariffs)
-  .filter(([name]) => name !== "Custom")
-  .sort(([, a], [, b]) => a.nightRate - b.nightRate)[0];
-  const [, cheapestTariff] = cheapestTariffEntry;
+const batteryB =
+  dataB.batterySize ?? 0;
 
-  const offPeakRate = cheapestTariff.nightRate / 100;
-  const fullChargeCostA = batteryA * offPeakRate;
-  const fullChargeCostB = batteryB * offPeakRate;
+const rangeA =
+  dataA.rangeReal ?? 0;
 
-  const costPerMileA = fullChargeCostA / rangeA;
-  const costPerMileB = fullChargeCostB / rangeB;
+const rangeB =
+  dataB.rangeReal ?? 0;
 
-  const winnerVehicle =
-  rangeA >= rangeB ? dataA : dataB;
-  
-  const [cheapestTariffName] = cheapestTariffEntry;
+const efficiencyA =
+  dataA.efficiency ?? 4;
 
-  const [journeyDistance, setJourneyDistance] =
+const efficiencyB =
+  dataB.efficiency ?? 4;
+
+// =========================================================================
+// EV TARIFF
+// =========================================================================
+
+const cheapestTariffEntry =
+  Object.entries(tariffs)
+    .filter(([name]) => name !== "Custom")
+    .sort(
+      ([, a], [, b]) =>
+        a.nightRate - b.nightRate
+    )[0];
+
+const [
+  cheapestTariffName,
+  cheapestTariff,
+] = cheapestTariffEntry;
+
+const offPeakRate =
+  cheapestTariff.nightRate / 100;
+
+// =========================================================================
+// CHARGING COSTS
+// =========================================================================
+
+const fullChargeCostA =
+  batteryA * offPeakRate;
+
+const fullChargeCostB =
+  batteryB * offPeakRate;
+
+const costPerMileA =
+  fullChargeCostA / rangeA;
+
+const costPerMileB =
+  fullChargeCostB / rangeB;
+
+// =========================================================================
+// JOURNEY OPTIONS
+// =========================================================================
+
+const [journeyDistance, setJourneyDistance] =
   useState(200);
 
-  const [towing, setTowing] = useState(false);
+const [towing, setTowing] =
+  useState(false);
 
-const towingFactor = towing ? 0.6 : 1;
+const [
+  targetArrivalPct,
+  setTargetArrivalPct,
+] = useState(20);
 
-const effectiveRangeA = Math.round(rangeA * towingFactor);
-const effectiveRangeB = Math.round(rangeB * towingFactor);
+const towingFactor =
+  towing ? 0.6 : 1;
+
+const rapidRate = 0.79;
+
+const recommendedChargePct = 60;
+
+// =========================================================================
+// EFFECTIVE RANGE
+// =========================================================================
+
+const effectiveRangeA =
+  Math.round(
+    rangeA * towingFactor
+  );
+
+const effectiveRangeB =
+  Math.round(
+    rangeB * towingFactor
+  );
+
+// Practical range allowing for a
+// 20% arrival reserve.
+
+const comfortableRangeA =
+  Math.round(
+    effectiveRangeA *
+      ((100 - targetArrivalPct) / 100)
+  );
+
+const comfortableRangeB =
+  Math.round(
+    effectiveRangeB *
+      ((100 - targetArrivalPct) / 100)
+  );
+
+// =========================================================================
+// ARRIVAL STATUS
+// =========================================================================
 
 const batteryUsedPctA =
-  (journeyDistance / effectiveRangeA) * 100;
+  (journeyDistance /
+    effectiveRangeA) *
+  100;
 
 const batteryUsedPctB =
-  (journeyDistance / effectiveRangeB) * 100;
+  (journeyDistance /
+    effectiveRangeB) *
+  100;
 
-const arrivalPctA = Math.max(
-  0,
-  100 - batteryUsedPctA
-);
+const arrivalPctA =
+  Math.max(
+    0,
+    100 -
+      batteryUsedPctA
+  );
 
-const arrivalPctB = Math.max(
-  0,
-  100 - batteryUsedPctB
-);
+const arrivalPctB =
+  Math.max(
+    0,
+    100 -
+      batteryUsedPctB
+  );
+
+// =========================================================================
+// CHARGING STOPS
+// =========================================================================
+
+const stopCountA =
+  Math.max(
+    0,
+    Math.ceil(
+      journeyDistance /
+        comfortableRangeA
+    ) - 1
+  );
+
+const stopCountB =
+  Math.max(
+    0,
+    Math.ceil(
+      journeyDistance /
+        comfortableRangeB
+    ) - 1
+  );
 
 const noStopA =
-  journeyDistance <= effectiveRangeA;
+  stopCountA === 0;
 
 const noStopB =
-  journeyDistance <= effectiveRangeB;
+  stopCountB === 0;
 
-const stopCountA = Math.max(
-  0,
-  Math.ceil(journeyDistance / effectiveRangeA) - 1
-);
+// =========================================================================
+// RAPID CHARGING REQUIREMENTS
+// =========================================================================
+  const requiredBatteryPctA =
+  (journeyDistance /
+    effectiveRangeA) *
+  100 +
+  targetArrivalPct;
 
-const stopCountB = Math.max(
-  0,
-  Math.ceil(journeyDistance / effectiveRangeB) - 1
-);
+  const requiredBatteryPctB =
+  (journeyDistance /
+    effectiveRangeB) *
+  100 +
+  targetArrivalPct;
+
+  const energyNeededPctA =
+  Math.max(
+    0,
+    requiredBatteryPctA - 100
+  );
+
+  const energyNeededPctB =
+  Math.max(
+    0,
+    requiredBatteryPctB - 100
+  );
+
+  const topUpKwhA =
+  batteryA *
+  (energyNeededPctA / 100);
+
+const topUpKwhB =
+  batteryB *
+  (energyNeededPctB / 100);
+
+const chargingStopCostA =
+  topUpKwhA *
+  rapidRate;
+
+const chargingStopCostB =
+  topUpKwhB *
+  rapidRate;
+
+// =========================================================================
+// JOURNEY ENERGY COST
+// =========================================================================
 
 const journeyCostA =
-  (journeyDistance / efficiencyA) *
+  (journeyDistance /
+    efficiencyA) *
   offPeakRate;
 
 const journeyCostB =
-  (journeyDistance / efficiencyB) *
+  (journeyDistance /
+    efficiencyB) *
   offPeakRate;
-  
-  const rapidRate = 0.79;
 
-  const excessMilesA = Math.max(
-  0,
-  journeyDistance - effectiveRangeA
-);
-
-const excessMilesB = Math.max(
-  0,
-  journeyDistance - effectiveRangeB
-);
-const recommendedChargePctA = 60;
-const recommendedChargePctB = 60;
-
-const topUpKwhA =
-  stopCountA > 0
-    ? batteryA * (recommendedChargePctA / 100)
-    : 0;
-const topUpKwhB =
-  stopCountB > 0
-    ? batteryB * (recommendedChargePctB / 100)
-    : 0;
-const rapidChargeCostB =
-  topUpKwhB * rapidRate;
-  const rapidChargeCostA =
-  topUpKwhA * rapidRate;
-
-  const recommendedChargePct = 70;
-
-  const topUpAmount =
-  batteryA * 0.6;
-// Vehicle A
-
-
-
-
-
-const chargingStopCostA =
-  topUpKwhA * rapidRate;
+// =========================================================================
+// TOTAL JOURNEY COST
+// =========================================================================
 
 const totalJourneyCostA =
-  journeyCostA + chargingStopCostA;
-
-// Vehicle B
-
-
-
-
-
-const chargingStopCostB =
-  topUpKwhB * rapidRate;
+  journeyCostA +
+  chargingStopCostA;
 
 const totalJourneyCostB =
-  journeyCostB + chargingStopCostB;
+  journeyCostB +
+  chargingStopCostB;
+
+  const displayedArrivalPctA =
+  noStopA
+    ? arrivalPctA
+    : targetArrivalPct;
+
+const displayedArrivalPctB =
+  noStopB
+    ? arrivalPctB
+    : targetArrivalPct;
+
+// =========================================================================
+// JOURNEY SCORE
+// =========================================================================
+const bothCanComfortablyCompleteJourney =
+  comfortableRangeA > journeyDistance &&
+  comfortableRangeB > journeyDistance;
+
+let scoreA = 0;
+let scoreB = 0;
+
+// Fewer charging stops wins
+if (stopCountA < stopCountB) scoreA += 5;
+if (stopCountB < stopCountA) scoreB += 5;
+
+// Lower journey cost wins
+if (totalJourneyCostA < totalJourneyCostB) scoreA += 3;
+if (totalJourneyCostB < totalJourneyCostA) scoreB += 3;
+
+// Greater effective range wins
+if (!bothCanComfortablyCompleteJourney) {
+
+  if (effectiveRangeA > effectiveRangeB)
+    scoreA += 2;
+
+  if (effectiveRangeB > effectiveRangeA)
+    scoreB += 2;
+
+}
+
+// Higher arrival battery wins
+if (arrivalPctA > arrivalPctB) scoreA += 1;
+if (arrivalPctB > arrivalPctA) scoreB += 1;
+
+const journeyWinner =
+  scoreA > scoreB
+    ? dataA
+    : dataB;
+
+const journeyWinnerSlug =
+  scoreA > scoreB
+
+const energyUsedA =
+  journeyDistance / efficiencyA;
+
+const energyUsedB =
+  journeyDistance / efficiencyB;
+
+  const scoreDifference =
+  Math.abs(scoreA - scoreB);
+
+const isDraw =
+  scoreDifference <= 1;
+
+  
+
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -264,7 +440,7 @@ const totalJourneyCostB =
 
   <div className="text-sm text-cyan-200">
     Calculations based on <strong>{cheapestTariffName} </strong>
-    at {cheapestTariff.nightRate}p/kWh.
+    at {cheapestTariff.nightRate}p/kWh Off Peak rate.
   </div>
   </div>
 
@@ -275,8 +451,12 @@ const totalJourneyCostB =
 
             <div className="grid grid-cols-3 bg-slate-800 font-semibold">
               <div className="p-4">Metric</div>
-              <div className="p-4">{vehicleA}</div>
-              <div className="p-4">{vehicleB}</div>
+              <div className="p-4 text-cyan-400">
+  {dataA.make} {dataA.model}
+</div>
+              <div className="p-4 text-green-400">
+  {dataB.make} {dataB.model}
+</div>
             </div>
 
             <div className="grid grid-cols-3 border-t border-slate-800">
@@ -312,7 +492,7 @@ const totalJourneyCostB =
 
               <div
                 className={`p-4 ${
-                  efficiencyB > effectiveRangeA ? "text-green-400" : ""
+                  efficiencyB > efficiencyA ? "text-green-400" : ""
                 }`}
               >
                 {efficiencyB} mi/kWh
@@ -384,85 +564,132 @@ const totalJourneyCostB =
         </div>
 
         {/* Example Journey */}
+{/* Journey Settings */}
 
-<div className="mb-6">
+<div className="mb-6 grid gap-6 md:grid-cols-3">
 
-  <label className="mb-2 block text-sm text-slate-400">
-    Journey Distance
-  </label>
-
-  <select
-    value={journeyDistance}
-    onChange={(e) =>
-      setJourneyDistance(Number(e.target.value))
-    }
-    className="rounded-lg bg-slate-800 p-3"
-  >
-    <option value={50}>50 miles</option>
-    <option value={100}>100 miles</option>
-    <option value={200}>200 miles</option>
-    <option value={300}>300 miles</option>
-    <option value={400}>400 miles</option>
-    <option value={500}>500 miles</option>
-  </select>
-
-  <div className="mt-4 flex items-center gap-3">
-
-    <input
-      type="checkbox"
-      id="towing"
-      checked={towing}
-      onChange={(e) => setTowing(e.target.checked)}
-      className="h-4 w-4"
-    />
-
-    <label htmlFor="towing">
-      Caravan / Trailer Towing
+  <div>
+    <label className="mb-2 block text-sm text-slate-400">
+      Journey Distance
     </label>
 
+    <select
+      value={journeyDistance}
+      onChange={(e) =>
+        setJourneyDistance(
+          Number(e.target.value)
+        )
+      }
+      className="w-full rounded-lg bg-slate-800 p-3"
+    >
+      <option value={50}>50 miles</option>
+      <option value={100}>100 miles</option>
+      <option value={200}>200 miles</option>
+      <option value={300}>300 miles</option>
+      <option value={400}>400 miles</option>
+      <option value={500}>500 miles</option>
+    </select>
+  </div>
+
+  <div>
+    <label className="mb-2 block text-sm text-slate-400">
+      Arrival Reserve
+    </label>
+
+    <select
+      value={targetArrivalPct}
+      onChange={(e) =>
+        setTargetArrivalPct(
+          Number(e.target.value)
+        )
+      }
+      className="w-full rounded-lg bg-slate-800 p-3"
+    >
+      <option value={10}>10%</option>
+      <option value={15}>15%</option>
+      <option value={20}>20%</option>
+      <option value={25}>25%</option>
+      <option value={30}>30%</option>
+    </select>
+  </div>
+
+  <div>
+    <label className="mb-2 block text-sm text-slate-400">
+      Journey Conditions
+    </label>
+
+    <label className="flex h-[50px] cursor-pointer items-center gap-3 rounded-lg bg-slate-800 px-4">
+      <input
+        type="checkbox"
+        checked={towing}
+        onChange={(e) =>
+          setTowing(e.target.checked)
+        }
+        className="h-4 w-4"
+      />
+
+      <span>
+        Caravan / Trailer Towing
+      </span>
+    </label>
   </div>
 
 </div>
-
 <div className="mb-10 rounded-2xl bg-gradient-to-r from-cyan-600/20 to-green-600/20 p-8">
 
   <h2 className="mb-2 text-2xl font-bold">
-    Example {journeyDistance} Mile Journey
+    Journey Analysis
   </h2>
 
   <p className="mb-6 text-sm text-slate-400">
-    {towing
-      ? "🏕️ Towing mode active (estimated 40% range reduction)"
-      : "🚗 Normal driving conditions"}
-  </p>
+  {towing
+    ? `🏕️ Towing mode • Start SOC 100% • Target arrival reserve ${targetArrivalPct}% • Destination charging unavailable`
+    : `🚗 Normal driving • Start SOC 100% • Target arrival reserve ${targetArrivalPct}% • Destination charging unavailable`
+  }
+</p>
+  
+  {/* Vehicle A */}
 
-  <div className="grid gap-6 md:grid-cols-2">
-
-    {/* Vehicle A */}
+  
+<div className="grid gap-6 md:grid-cols-2">
+  <div className={`rounded-2xl bg-slate-900/50 p-5 border ${
+  !isDraw &&
+  journeyWinner.slug === dataA.slug
+    ? "border-amber-400 shadow-lg shadow-amber-500/20"
+    : "border-cyan-500"
+}`}>
+  <div className="mb-4 text-lg font-semibold text-cyan-400">
+    {dataA.make} {dataA.model} {dataA.variant} {!isDraw &&
+  journeyWinner.slug === dataA.slug && (
+    <span className="ml-2 rounded-full bg-amber-500/20 px-2 py-1 text-xs text-amber-300">
+      Journey Winner
+    </span>
+)}
+  </div>
+    
 <ul className="space-y-3 text-slate-300">
 
   <li>
     {noStopA
-      ? "✅ Can complete journey without charging"
+      ? `✅ Can complete journey while maintaining a ${targetArrivalPct}% reserve`
       : `⚡ ${stopCountA} charging stop${stopCountA > 1 ? "s" : ""} required`}
   </li>
 
   <li>
-    🔋 Arrive with {arrivalPctA.toFixed(0)}%
-  </li>
-
+  🔋 Estimated arrival battery:
+  {displayedArrivalPctA.toFixed(0)}%
+</li>
+<li>
+  ⚡ Energy used:
+  {energyUsedA.toFixed(1)} kWh
+</li>
   <li>
     📏 Effective range {effectiveRangeA} miles
   </li>
 
   {!noStopA && (
     <>
-      <li>
-        🔌 Suggested rapid charge:
-        {" "}
-        {recommendedChargePctA}%
-      </li>
-
+      
       <li>
         ⚡ Top-up amount:
         {" "}
@@ -482,31 +709,46 @@ const totalJourneyCostB =
   </li>
 
 </ul>
+</div>
 
     {/* Vehicle B */}
+    <div className={`rounded-2xl bg-slate-900/50 p-5 border ${
+  !isDraw &&
+  journeyWinner.slug === dataB.slug
+    ? "border-amber-400 shadow-lg shadow-amber-500/20"
+    : "border-cyan-500"
+}`}>
+  <div className="mb-4 text-lg font-semibold text-cyan-400">
+    {dataB.make} {dataB.model} {dataB.variant} {!isDraw &&
+  journeyWinner.slug === dataB.slug && (
+    <span className="ml-2 rounded-full bg-amber-500/20 px-2 py-1 text-xs text-amber-300">
+      Journey Winner
+    </span>
+)}
+  </div>
 <ul className="space-y-3 text-slate-300">
 
   <li>
     {noStopB
-      ? "✅ Can complete journey without charging"
+      ? `✅ Can complete journey while maintaining a ${targetArrivalPct}% reserve`
       : `⚡ ${stopCountB} charging stop${stopCountB > 1 ? "s" : ""} required`}
   </li>
 
   <li>
-    🔋 Arrive with {arrivalPctB.toFixed(0)}%
-  </li>
-
+  🔋 Estimated arrival battery:
+  {displayedArrivalPctB.toFixed(0)}%
+</li>
+<li>
+  ⚡ Energy used:
+  {energyUsedB.toFixed(1)} kWh
+</li>
   <li>
     📏 Effective range {effectiveRangeB} miles
   </li>
 
   {!noStopB && (
     <>
-      <li>
-        🔌 Suggested rapid charge:
-        {" "}
-        {recommendedChargePctB}%
-      </li>
+      
 
       <li>
         ⚡ Top-up amount:
@@ -527,39 +769,116 @@ const totalJourneyCostB =
   </li>
 
 </ul>
-
+</div>
+</div>
         {/* Winner */}
-        <div className="rounded-2xl border border-green-500 bg-green-500/10 p-8 text-center">
+{isDraw ? (
 
-          <div className="mb-2 text-xl text-green-400">
-  Long Distance Winner
+<div className="mt-6">
+  <div className="rounded-2xl border border-amber-500 bg-amber-500/10 p-8 text-center">
+
+    <div className="mb-2 text-xl text-amber-400">
+      🏁 Too Close To Call
+    </div>
+
+    <h2 className="mb-3 text-3xl font-bold">
+      Both Vehicles Are Well Suited To This Journey
+    </h2>
+
+    <p className="mb-4 text-slate-300">
+      For this journey configuration, neither
+      vehicle has a meaningful advantage.
+    </p>
+
+    <div className="flex flex-wrap justify-center gap-2 text-sm">
+
+      <span className="rounded-full bg-slate-800 px-3 py-1">
+        Similar Journey Cost
+      </span>
+
+      <span className="rounded-full bg-slate-800 px-3 py-1">
+        Similar Charging Requirements
+      </span>
+
+      <span className="rounded-full bg-slate-800 px-3 py-1">
+        Similar Journey Performance
+      </span>
+
+    </div>
+
+    <div className="mt-6 text-slate-400">
+      Consider other ownership factors such as
+      practicality, towing capability, boot space,
+      efficiency and price.
+    </div>
+
+  </div>
 </div>
+) : (
 
-<h2 className="mb-2 text-4xl font-bold">
-  {winnerVehicle.make}{" "}
-  {winnerVehicle.model}{" "}
-  {winnerVehicle.variant}
-</h2>
+  <div className="mt-6">
+  <div className="rounded-2xl border border-green-500 bg-green-500/10 p-8 text-center">
 
-<p className="mb-4 text-slate-300">
-  Based on overall range and long-distance usability.
-</p>
+    <div className="mb-2 text-xl text-green-400">
+      Best Vehicle For This Journey
+    </div>
 
-<div className="flex justify-center gap-6 text-sm text-slate-400">
-  <span>{winnerVehicle.rangeReal} mi range</span>
-  <span>{winnerVehicle.efficiency} mi/kWh</span>
-  <span>{winnerVehicle.bodyType}</span>
+    <h2 className="mb-2 text-3xl font-bold">
+      {journeyWinner.make}{" "}
+      {journeyWinner.model}{" "}
+      {journeyWinner.variant}
+    </h2>
+
+    <p className="mb-4 text-slate-300">
+      Based on charging stops,
+      journey cost, effective range
+      and arrival battery.
+    </p>
+
+    <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm">
+
+      {stopCountA !== stopCountB && (
+        <span className="rounded-full bg-slate-800 px-3 py-1">
+          Fewer Stops
+        </span>
+      )}
+
+      {totalJourneyCostA !== totalJourneyCostB && (
+        <span className="rounded-full bg-slate-800 px-3 py-1">
+          Lower Cost
+        </span>
+      )}
+
+      {effectiveRangeA !== effectiveRangeB && (
+        <span className="rounded-full bg-slate-800 px-3 py-1">
+          Greater Range
+        </span>
+      )}
+
+    </div>
+
+    <div className="mt-4 flex justify-center gap-6 text-sm text-slate-400">
+      <span>{journeyWinner.rangeReal} mi range</span>
+      <span>{journeyWinner.efficiency} mi/kWh</span>
+      <span>{journeyWinner.bodyType}</span>
+    </div>
+
+    <Link
+      href={`/vehicles/${journeyWinner.slug}?source=compare`}
+      className="mt-5 inline-block text-cyan-400 hover:text-cyan-300"
+    >
+      View Vehicle Profile →
+    </Link>
+
+  </div>
 </div>
+)}
 
-<Link
-  href={`/vehicles/${winnerVehicle.slug}?source=compare`}
-  className="mt-5 inline-block text-cyan-400 hover:text-cyan-300"
->
-  View Vehicle Profile →
-</Link>
+
 
 
         </div>
+
 <div className="mt-6 text-center">
 
   <Link
@@ -570,8 +889,7 @@ const totalJourneyCostB =
   </Link>
 
 </div>
-      </div>
-      </div>
+      
 <SiteFooter />
       </div>
     </main>

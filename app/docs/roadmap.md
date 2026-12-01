@@ -168,3 +168,18 @@ These are intentionally lower priority.
 - Insurance comparisons
 - Home charger recommendations
 - Fleet and business tools
+
+## Compare Page Improvements
+
+### Mobile Journey Example Redesign
+
+Issue:
+Journey example results blend together on mobile devices.
+
+Planned fix:
+- Split results into separate vehicle cards
+- Reuse vehicle comparison colours
+- Add vehicle names above each result block
+- Maintain winner card below comparison
+
+Priority: High

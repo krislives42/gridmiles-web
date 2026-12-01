@@ -19,7 +19,7 @@ export const mgVehicles: Vehicle[] = [
     rangeWltp: 441,
     rangeReal: 350,
 
-    efficiency: 5.9,
+    efficiency: 4.7,
 
     acCharge: 11,
     dcCharge: 300,

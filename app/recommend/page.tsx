@@ -16,9 +16,36 @@ export default function RecommendPage() {
     useState(12000);
 
   const [towing, setTowing] = useState(false);
+const vehicleTypes = [
+  "Any",
+  ...new Set(
+    vehicles
+      .map((v) => v.bodyType)
+      .filter(Boolean)
+  ),
+];
+
+const [maxBudget, setMaxBudget] =
+  useState(50000);
+
+const filteredVehicles = vehicles.filter(
+  (vehicle) =>
+    vehicleType === "Any" ||
+    vehicle.bodyType === vehicleType
+);
+const [maxPrice, setMaxPrice] =
+  useState(50000);
 
   const recommendations = useMemo(() => {
-const scored = vehicles.map((vehicle) => {
+const scored = vehicles
+  .filter(
+    (vehicle) =>
+      (vehicleType === "Any" ||
+        vehicle.bodyType === vehicleType) &&
+      (vehicle.price ?? 999999) <= maxPrice
+  )
+  .map((vehicle) => {
+    
   let score = 0;
 
   const range = vehicle.rangeReal ?? 0;
@@ -85,14 +112,107 @@ const scored = vehicles.map((vehicle) => {
       .sort((a, b) => b.score - a.score)
       .slice(0, 3);
   }, [
-    vehicleType,
-    mainUse,
-    annualMileage,
-    towing,
-  ]);
+  vehicleType,
+  mainUse,
+  annualMileage,
+  towing,
+  maxPrice,
+]);
 
-  const winner = recommendations[0];
+const winner = recommendations[0];
 
+const reasons = new Set<string>();
+
+if (winner) {
+
+  // User preference matches
+
+  if (
+    vehicleType !== "Any" &&
+    winner.vehicle.bodyType === vehicleType
+  ) {
+    reasons.add(
+      "Matches your preferred vehicle type"
+    );
+  }
+
+  if (
+    mainUse === "Daily Commute" &&
+    (winner.vehicle.efficiency ?? 0) >= 4
+  ) {
+    reasons.add(
+      "Efficient for daily driving"
+    );
+  }
+
+  if (
+    mainUse === "Family Car" &&
+    (winner.vehicle.bootSpace ?? 0) >= 450
+  ) {
+    reasons.add(
+      "Practical luggage capacity"
+    );
+  }
+
+  if (
+    mainUse === "Towing Caravan" &&
+    (winner.vehicle.towLimit ?? 0) >= 1500
+  ) {
+    reasons.add(
+      "Strong towing capability"
+    );
+  }
+
+  if (
+    towing &&
+    (winner.vehicle.towLimit ?? 0) >= 1500
+  ) {
+    reasons.add(
+      "Suitable for caravan towing"
+    );
+  }
+
+  // Vehicle strengths
+
+  if (
+    (winner.vehicle.rangeReal ?? 0) >= 300
+  ) {
+    reasons.add(
+      "Excellent driving range"
+    );
+  }
+
+  if (
+    (winner.vehicle.efficiency ?? 0) >= 4
+  ) {
+    reasons.add(
+      "Strong energy efficiency"
+    );
+  }
+
+  if (
+    (winner.vehicle.bootSpace ?? 0) >= 500
+  ) {
+    reasons.add(
+      "Large luggage capacity"
+    );
+  }
+
+  if (
+    winner.vehicle.bodyType === "Convertible"
+  ) {
+    reasons.add(
+      "Open-top driving experience"
+    );
+  }
+
+  if (reasons.size === 0) {
+    reasons.add(
+      "Recommended based on your selected preferences"
+    );
+  }
+
+}
   return (
     <main className="min-h-screen bg-slate-950 text-white">
       <div className="mx-auto max-w-6xl px-6 py-12">
@@ -125,17 +245,18 @@ const scored = vehicles.map((vehicle) => {
               </label>
 
               <select
-                value={vehicleType}
-                onChange={(e) =>
-                  setVehicleType(e.target.value)
-                }
-                className="w-full rounded-lg bg-slate-800 p-3"
-              >
-                <option>Any</option>
-                <option>SUV</option>
-                <option>Saloon</option>
-                <option>Hatchback</option>
-              </select>
+  value={vehicleType}
+  onChange={(e) =>
+    setVehicleType(e.target.value)
+  }
+  className="w-full rounded-lg bg-slate-800 p-3"
+>
+  {vehicleTypes.map((type) => (
+    <option key={type}>
+      {type}
+    </option>
+  ))}
+</select>
             </div>
 
             <div>
@@ -174,7 +295,29 @@ const scored = vehicles.map((vehicle) => {
                 className="w-full rounded-lg bg-slate-800 p-3"
               />
             </div>
+<div>
+  <label className="mb-2 block text-sm text-slate-400">
+    Maximum Budget
+  </label>
 
+  <input
+    type="range"
+    min="20000"
+    max="100000"
+    step="2500"
+    value={maxPrice}
+    onChange={(e) =>
+      setMaxPrice(
+        Number(e.target.value)
+      )
+    }
+    className="w-full"
+  />
+
+  <div className="mt-2 text-sm text-cyan-400">
+    Up to £{maxPrice.toLocaleString()}
+  </div>
+</div>
             <div className="flex items-end">
 
               <label className="flex items-center gap-3">
@@ -197,6 +340,12 @@ const scored = vehicles.map((vehicle) => {
         </div>
 
         {/* Winner */}
+
+        {/* Winner */}
+
+{winner ? (
+
+  <div className="mb-8 rounded-2xl border border-green-500 bg-green-500/10 p-8">
 
         <div className="mb-8 rounded-2xl border border-green-500 bg-green-500/10 p-8">
 
@@ -272,23 +421,39 @@ const scored = vehicles.map((vehicle) => {
             </h3>
 
             <ul className="space-y-2 text-slate-300">
-              <li>✅ Excellent driving range</li>
-              <li>✅ Strong efficiency rating</li>
-              <li>✅ Suitable for long-distance travel</li>
-              <li>✅ Competitive charging costs</li>
-              {towing && (
-                <li>
-                  ✅ Good choice for towing journeys
-                </li>
-              )}
-            </ul>
+  {[...reasons].map((reason) => (
+    <li key={reason}>
+      ✅ {reason}
+    </li>
+  ))}
+</ul>
 
           </div>
 
         </div>
 
-        {/* Alternatives */}
+         </div>
 
+) : (
+
+  <div className="mb-8 rounded-2xl border border-amber-500 bg-amber-500/10 p-8 text-center">
+
+    <h2 className="mb-4 text-3xl font-bold">
+      No Matching Vehicles Found
+    </h2>
+
+    <p className="text-slate-300">
+      No vehicles currently match your selected budget and requirements.
+      </p>
+<p>Try increasing your budget, selecting a different vehicle type, or broadening your filters.</p>
+    
+
+  </div>
+
+)}
+
+        {/* Alternatives */}
+{recommendations.length > 1 && (
         <div className="mb-8">
 
           <h2 className="mb-6 text-2xl font-bold">
@@ -338,7 +503,7 @@ const scored = vehicles.map((vehicle) => {
           </div>
 
         </div>
-
+)}
         {/* Next Step */}
 
         <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/10 p-8 text-center">

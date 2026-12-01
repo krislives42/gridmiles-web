@@ -38,42 +38,50 @@ export default function WhatsNewPage() {
   </div>
 
   <h2 className="mb-4 text-3xl font-bold">
-    113 Vehicles, 29 Manufacturers & Community Efficiency Data
+    113 Vehicles, 29 Manufacturers & Smarter EV Planning
   </h2>
 
   <p className="mb-4 text-slate-300">
-    GridMiles has reached a major milestone with over 100 electric
-    vehicles now available across 29 manufacturers. The EV Calculator
-    has also received one of its biggest upgrades so far, making vehicle
-    selection faster while introducing support for community-submitted
-    efficiency data.
+    GridMiles has reached a major milestone with 113 electric vehicles
+    across 29 manufacturers, while introducing smarter journey analysis,
+    more personalised recommendations and community-powered efficiency data.
   </p>
 
   <div className="mb-6 rounded-xl border border-slate-800 bg-slate-950/50 p-5">
     <div className="grid gap-4 md:grid-cols-4">
       <div>
-        <div className="text-2xl font-bold text-green-400">113</div>
-        <div className="text-sm text-slate-400">Vehicles</div>
-      </div>
-
-      <div>
-        <div className="text-2xl font-bold text-green-400">29</div>
-        <div className="text-sm text-slate-400">Manufacturers</div>
-      </div>
-
-      <div>
-        <div className="text-2xl font-bold text-green-400">New</div>
+        <div className="text-2xl font-bold text-green-400">
+          113
+        </div>
         <div className="text-sm text-slate-400">
-          Manufacturer Selection
+          Vehicles
         </div>
       </div>
 
       <div>
         <div className="text-2xl font-bold text-green-400">
-          Community
+          29
         </div>
         <div className="text-sm text-slate-400">
-          Efficiency Dataset
+          Manufacturers
+        </div>
+      </div>
+
+      <div>
+        <div className="text-2xl font-bold text-green-400">
+          New
+        </div>
+        <div className="text-sm text-slate-400">
+          Journey Analysis
+        </div>
+      </div>
+
+      <div>
+        <div className="text-2xl font-bold text-green-400">
+          Smart
+        </div>
+        <div className="text-sm text-slate-400">
+          Recommendations
         </div>
       </div>
     </div>
@@ -82,6 +90,9 @@ export default function WhatsNewPage() {
   <ul className="mb-4 space-y-2 text-slate-300">
     <li>
       • Expanded the vehicle database to 113 EVs across 29 manufacturers
+    </li>
+    <li>
+      • Added support for XPENG, Smart, Genesis, Lexus, Nissan, Subaru, Omoda and more
     </li>
     <li>
       • Added manufacturer and model selection to the EV Calculator
@@ -93,24 +104,40 @@ export default function WhatsNewPage() {
       • Introduced anonymous community efficiency sharing
     </li>
     <li>
-      • Created the first GridMiles real-world efficiency dataset
+      • Created the first GridMiles community efficiency dataset
     </li>
     <li>
-      • Added support for XPENG, Smart, Genesis, Lexus, Nissan, Subaru, Omoda and more
+      • Added journey distance analysis to the EV comparison tool
     </li>
     <li>
-      • Improved calculator layout and input experience
+      • Added arrival battery reserve planning
     </li>
     <li>
-      • Standardised controls and vehicle selection across the platform
+      • Added caravan and trailer towing scenarios
+    </li>
+    <li>
+      • Added charging stop calculations and energy usage estimates
+    </li>
+    <li>
+      • Introduced Journey Winner scoring and draw support
+    </li>
+    <li>
+      • Added budget filtering and smarter vehicle matching to the recommendation engine
+    </li>
+    <li>
+      • Added dynamic recommendation explanations based on vehicle strengths and user requirements
+    </li>
+    <li>
+      • Improved consistency across Vehicle Hub, Calculator, Compare and Recommend tools
     </li>
   </ul>
 
   <p className="text-slate-400">
-    This update marks the beginning of GridMiles community-powered
-    ownership data. Drivers can now contribute real-world efficiency
-    figures directly from the calculator, helping build future EV
-    insights beyond manufacturer specifications.
+    GridMiles is evolving beyond a simple EV calculator into an EV ownership
+    platform. Drivers can now research over 100 electric vehicles, compare
+    real-world journeys, explore towing scenarios, receive personalised
+    recommendations and contribute community efficiency data to help shape
+    future ownership insights.
   </p>
 
   <div className="mt-6">
