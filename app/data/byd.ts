@@ -2,6 +2,84 @@ import { Vehicle } from "../types/vehicle";
 
 export const bydVehicles: Vehicle[] = [
   {
+  slug: "byd-dolphin-comfort",
+  make: "BYD",
+  model: "Dolphin",
+  variant: "Comfort",
+
+  bodyType: "Hatchback",
+
+  price: 30995,
+
+  batterySize: 60.4,
+
+  rangeWltp: 265,
+  rangeReal: 225,
+
+  efficiency: 3.7,
+
+  acCharge: 11,
+  dcCharge: 88,
+
+  powerBhp: 204,
+  torqueNm: 310,
+
+  driveType: "FWD",
+
+  towLimit: null,
+
+  bootSpace: 345,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 7.0,
+
+  vehicleLength: 4290,
+  vehicleWidth: 1770,
+  vehicleHeight: 1570,
+},
+{
+  slug: "byd-dolphin-design",
+  make: "BYD",
+  model: "Dolphin",
+  variant: "Design",
+
+  bodyType: "Hatchback",
+
+  price: 36495,
+
+  batterySize: 60.4,
+
+  rangeWltp: 265,
+  rangeReal: 225,
+
+  efficiency: 3.7,
+
+  acCharge: 11,
+  dcCharge: 88,
+
+  powerBhp: 204,
+  torqueNm: 310,
+
+  driveType: "FWD",
+
+  towLimit: null,
+
+  bootSpace: 345,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 7.0,
+
+  vehicleLength: 4290,
+  vehicleWidth: 1770,
+  vehicleHeight: 1570,
+},
+  {
     slug: "byd-seal-design",
     make: "BYD",
     model: "Seal",

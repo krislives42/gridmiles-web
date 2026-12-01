@@ -80,7 +80,45 @@ export const volvoVehicles: Vehicle[] = [
     vehicleWidth: 1873,
     vehicleHeight: 1651,
   },
+{
+  slug: "volvo-ex40-twin-motor",
+  make: "Volvo",
+  model: "EX40",
+  variant: "Twin Motor",
 
+  bodyType: "SUV",
+
+  price: 48610,
+
+  batterySize: 82,
+
+  rangeWltp: 332,
+  rangeReal: 280,
+
+  efficiency: 3.4,
+
+  acCharge: 11,
+  dcCharge: 200,
+
+  powerBhp: 408,
+  torqueNm: 670,
+
+  driveType: "AWD",
+
+  towLimit: 1800,
+
+  bootSpace: 410,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 4.8,
+
+  vehicleLength: 4440,
+  vehicleWidth: 1873,
+  vehicleHeight: 1651,
+},
   {
     slug: "volvo-ex90-twin-motor",
     make: "Volvo",

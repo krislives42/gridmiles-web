@@ -121,6 +121,84 @@ export const bmwVehicles: Vehicle[] = [
   vehicleHeight: 1695,
 },
 {
+  slug: "bmw-ix1-xdrive30",
+  make: "BMW",
+  model: "iX1",
+  variant: "xDrive30",
+
+  bodyType: "SUV",
+
+  price: 52025,
+
+  batterySize: 64.7,
+
+  rangeWltp: 272,
+  rangeReal: 230,
+
+  efficiency: 3.6,
+
+  acCharge: 11,
+  dcCharge: 130,
+
+  powerBhp: 313,
+  torqueNm: 494,
+
+  driveType: "AWD",
+
+  towLimit: 1200,
+
+  bootSpace: 490,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 5.6,
+
+  vehicleLength: 4500,
+  vehicleWidth: 1845,
+  vehicleHeight: 1642,
+},
+{
+  slug: "bmw-ix2-xdrive30",
+  make: "BMW",
+  model: "iX2",
+  variant: "xDrive30",
+
+  bodyType: "SUV",
+
+  price: 54455,
+
+  batterySize: 64.7,
+
+  rangeWltp: 266,
+  rangeReal: 225,
+
+  efficiency: 3.5,
+
+  acCharge: 11,
+  dcCharge: 130,
+
+  powerBhp: 313,
+  torqueNm: 494,
+
+  driveType: "AWD",
+
+  towLimit: 1200,
+
+  bootSpace: 525,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 5.6,
+
+  vehicleLength: 4554,
+  vehicleWidth: 1845,
+  vehicleHeight: 1560,
+},
+{
   slug: "bmw-i5-edrive40",
   make: "BMW",
   model: "i5",

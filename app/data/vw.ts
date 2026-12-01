@@ -200,4 +200,82 @@ export const volkswagenVehicles: Vehicle[] = [
     vehicleWidth: 1862,
     vehicleHeight: 1536,
   },
+  {
+  slug: "volkswagen-id7-tourer-gtx",
+  make: "Volkswagen",
+  model: "ID.7 Tourer",
+  variant: "GTX",
+
+  bodyType: "Estate",
+
+  price: 63995,
+
+  batterySize: 86,
+
+  rangeWltp: 359,
+  rangeReal: 305,
+
+  efficiency: 3.9,
+
+  acCharge: 11,
+  dcCharge: 200,
+
+  powerBhp: 340,
+  torqueNm: 679,
+
+  driveType: "AWD",
+
+  towLimit: 1400,
+
+  bootSpace: 605,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 5.5,
+
+  vehicleLength: 4961,
+  vehicleWidth: 1862,
+  vehicleHeight: 1551,
+},
+  {
+  slug: "volkswagen-id-buzz-pro",
+  make: "Volkswagen",
+  model: "ID. Buzz",
+  variant: "Pro",
+
+  bodyType: "MPV",
+
+  price: 59995,
+
+  batterySize: 86,
+
+  rangeWltp: 291,
+  rangeReal: 245,
+
+  efficiency: 2.9,
+
+  acCharge: 11,
+  dcCharge: 200,
+
+  powerBhp: 286,
+  torqueNm: 560,
+
+  driveType: "RWD",
+
+  towLimit: 1000,
+
+  bootSpace: 1121,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 7.4,
+
+  vehicleLength: 4712,
+  vehicleWidth: 1985,
+  vehicleHeight: 1937,
+},
 ];

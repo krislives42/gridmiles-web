@@ -15,6 +15,26 @@ import { fordVehicles } from "./ford";
 import { peugeotVehicles } from "./peugeot";
 import { volkswagenVehicles } from "./vw";
 
+import { xpengVehicles } from "./xpeng";
+import { smartVehicles } from "./smart";
+
+import { leapmotorVehicles } from "./leapmotor";
+import { porscheVehicles } from "./porsche";
+import { miniVehicles } from "./mini";
+import { genesisVehicles } from "./genesis";
+import { cupraVehicles } from "./cupra";
+
+import { lexusVehicles } from "./lexus";
+
+import { hondaVehicles } from "./honda";
+import { toyotaVehicles } from "./toyota";
+
+import { nissanVehicles } from "./nissan";
+import { vauxhallVehicles } from "./vauxhall";
+import { subaruVehicles } from "./subaru";
+import { omodaVehicles } from "./omoda";
+
+
 export const vehicles = [
   ...mgVehicles,
   ...bydVehicles,
@@ -32,4 +52,23 @@ export const vehicles = [
   ...fordVehicles,
   ...peugeotVehicles,
   ...volkswagenVehicles,
+
+  ...xpengVehicles,
+  ...smartVehicles,
+
+  ...leapmotorVehicles,
+  ...porscheVehicles,
+  ...miniVehicles,
+  ...genesisVehicles,
+  ...cupraVehicles,
+
+  ...lexusVehicles,
+
+  ...hondaVehicles,
+  ...toyotaVehicles,
+
+  ...nissanVehicles,
+  ...vauxhallVehicles,
+  ...subaruVehicles,
+  ...omodaVehicles,
 ];

@@ -160,4 +160,44 @@ export const polestarVehicles: Vehicle[] = [
     vehicleWidth: 2008,
     vehicleHeight: 1534,
   },
+  {
+  slug: "polestar-4-long-range-single-motor",
+  make: "Polestar",
+  model: "4",
+  variant: "Long Range Single Motor",
+
+  bodyType: "SUV",
+
+  price: 59990,
+
+  batterySize: 100,
+
+  rangeWltp: 385,
+  rangeReal: 335,
+
+  efficiency: 3.4,
+
+  acCharge: 11,
+  dcCharge: 200,
+
+  powerBhp: 272,
+  torqueNm: 343,
+
+  driveType: "RWD",
+
+  towLimit: 1500,
+
+  bootSpace: 526,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 7.1,
+
+  vehicleLength: 4840,
+  vehicleWidth: 2008,
+  vehicleHeight: 1534,
+},
+
 ];

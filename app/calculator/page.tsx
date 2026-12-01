@@ -1,105 +1,217 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { vehicles } from "@/app/data";
-import { Vehicle } from "@/app/types/vehicle";
 import { tariffs, TariffName } from "../lib/tariffs";
 import TariffCard from "../components/TariffCard";
 import Link from "next/link";
 import SiteFooter from "../components/layouts/SiteFooter";
+import { supabase } from "@/app/lib/supabase";
+
 
 export default function CalculatorPage() {
-const [selectedVehicleSlug, setSelectedVehicleSlug] =
-  useState("tesla-model-y-rwd");
 
-const [selectedTariff, setSelectedTariff] =
-  useState<TariffName>("E.ON Next Drive");
+  // =========================================================================
+  // VEHICLE SELECTION
+  // =========================================================================
 
-const tariff = tariffs[selectedTariff];
-
-  const [annualMiles, setAnnualMiles] = useState(12000);
-  const [customDayRate, setCustomDayRate] =
-  useState(31);
-
-const [customNightRate, setCustomNightRate] =
-  useState(7);
-
-const dayRate =
-  selectedTariff === "Custom"
-    ? customDayRate
-    : tariff.dayRate;
-
-const nightRate =
-  selectedTariff === "Custom"
-    ? customNightRate
-    : tariff.nightRate;
-const [publicRate, setPublicRate] = useState(79);
-
-const [homePercentage, setHomePercentage] = useState(90);
-const [overnightPercentage, setOvernightPercentage] = useState(90);
+  const [selectedVehicleSlug, setSelectedVehicleSlug] =
+    useState("byd-dolphin-comfort");
 
   const vehicle = vehicles.find(
-  (v) => v.slug === selectedVehicleSlug
-);
+    (v) => v.slug === selectedVehicleSlug
+  );
 
-if (!vehicle) {
-  return null;
-}
+  if (!vehicle) {
+    return null;
+  }
 
+  const manufacturers = [
+  ...new Set(
+    vehicles.map((v) => v.make)
+  ),
+].sort();
+
+const [selectedManufacturer, setSelectedManufacturer] =
+  useState("BYD");
+
+  const manufacturerVehicles =
+  vehicles
+    .filter(
+      (v) =>
+        v.make === selectedManufacturer
+    )
+    .sort((a, b) =>
+      `${a.model} ${a.variant}`.localeCompare(
+        `${b.model} ${b.variant}`
+      )
+    );
+
+    useEffect(() => {
+  const firstVehicle =
+    manufacturerVehicles[0];
+
+  if (firstVehicle) {
+    setSelectedVehicleSlug(
+      firstVehicle.slug
+    );
+  }
+}, [selectedManufacturer]);
+
+  // =========================================================================
+  // USER INPUTS
+  // =========================================================================
+
+  const [annualMiles, setAnnualMiles] = useState("9000");
+
+  const [publicRate, setPublicRate] = useState(79);
+
+  const [homePercentage, setHomePercentage] =
+    useState(90);
+
+  const [overnightPercentage, setOvernightPercentage] =
+    useState(90);
+
+  // =========================================================================
+  // TARIFFS
+  // =========================================================================
+
+  const [selectedTariff, setSelectedTariff] =
+    useState<TariffName>("E.ON Next Drive");
+
+  const [customDayRate, setCustomDayRate] =
+    useState(31);
+
+  const [customNightRate, setCustomNightRate] =
+    useState(7);
+
+  const tariff = tariffs[selectedTariff];
+
+  const dayRate =
+    selectedTariff === "Custom"
+      ? customDayRate
+      : tariff.dayRate;
+
+  const nightRate =
+    selectedTariff === "Custom"
+      ? customNightRate
+      : tariff.nightRate;
+  // =========================================================================
+// EFFICIENCY
+// =========================================================================
+
+const [useCustomEfficiency, setUseCustomEfficiency] =
+  useState(false);
+
+const [customEfficiency, setCustomEfficiency] =
+  useState("4");
+
+const effectiveEfficiency =
+  useCustomEfficiency
+    ? Math.max(
+        0.1,
+        Number(customEfficiency) || 4
+      )
+    : (vehicle.efficiency ?? 4);
+    
+  
+
+  const submitEfficiency = async () => {
+  const { error } = await supabase
+    .from("efficiency_submissions")
+    .insert([
+      {
+        vehicle_slug: vehicle.slug,
+        efficiency: effectiveEfficiency,
+        share_enabled: true,
+      },
+    ]);
+
+  if (!error) {
+    setEfficiencyShared(true);
+  }
+};
+
+useEffect(() => {
+  setEfficiencyShared(false);
+}, [
+  selectedVehicleSlug,
+  customEfficiency,
+]);
+
+const [efficiencyShared, setEfficiencyShared] =
+  useState(false);
+
+    // =========================================================================
+  // CORE CALCULATIONS
+  // =========================================================================
+
+  const miles = Number(annualMiles) || 0;
 
   const annualKWh =
-  annualMiles / (vehicle.efficiency ?? 4);
+  miles / effectiveEfficiency;  
 
-const homeKWh =
-  annualKWh * (homePercentage / 100);
+  const homeKWh =
+    annualKWh * (homePercentage / 100);
 
-const publicKWh =
-  annualKWh - homeKWh;
+  const publicKWh =
+    annualKWh - homeKWh;
 
-const overnightKWh =
-  homeKWh * (overnightPercentage / 100);
+  const overnightKWh =
+    homeKWh * (overnightPercentage / 100);
 
-const daytimeKWh =
-  homeKWh - overnightKWh;
+  const daytimeKWh =
+    homeKWh - overnightKWh;
 
-const overnightCost =
-  overnightKWh * (nightRate / 100);
+    // =========================================================================
+  // COST CALCULATIONS
+  // =========================================================================
 
-const daytimeCost =
-  daytimeKWh * (dayRate / 100);
+  const overnightCost =
+    overnightKWh * (nightRate / 100);
 
-const publicCost =
-  publicKWh * (publicRate / 100);
+  const daytimeCost =
+    daytimeKWh * (dayRate / 100);
 
-const annualCost =
-  overnightCost +
-  daytimeCost +
-  publicCost;
+  const publicCost =
+    publicKWh * (publicRate / 100);
 
-const costPerMile =
-  annualCost / annualMiles;
+  const annualCost =
+    overnightCost +
+    daytimeCost +
+    publicCost;
 
-const petrolEquivalent =
-  ((annualMiles / 45) * 4.546) * 1.42;
+  const costPerMile =
+  miles > 0
+    ? annualCost / miles
+    : 0;
+      
+  const petrolEquivalent =
+  ((miles / 45) * 4.546) * 1.42; 
+
+// =========================================================================
+// SAVINGS
+// =========================================================================
 
 const annualSaving =
   petrolEquivalent - annualCost;
-const overnightShare =
-  (homePercentage * overnightPercentage) / 100;
 
-const daytimeShare =
-  homePercentage - overnightShare;
 
-const publicShare =
-  100 - homePercentage;
+  // =========================================================================
+// TARIFF RECOMMENDATIONS
+// =========================================================================
 
 const cheapestTariffEntry =
   Object.entries(tariffs)
     .filter(([name]) => name !== "Custom")
-    .sort(([, a], [, b]) => a.nightRate - b.nightRate)[0];
+    .sort(
+      ([, a], [, b]) =>
+        a.nightRate - b.nightRate
+    )[0];
 
 const [cheapestTariffName, cheapestTariff] =
   cheapestTariffEntry;
+
 const recommendedOvernightCost =
   overnightKWh *
   (cheapestTariff.nightRate / 100);
@@ -121,6 +233,20 @@ const tariffSaving = Math.max(
   0,
   annualCost - recommendedAnnualCost
 );
+
+// =========================================================================
+// CHARGING SPLIT
+// =========================================================================
+
+const overnightShare =
+  (homePercentage * overnightPercentage) / 100;
+
+const daytimeShare =
+  homePercentage - overnightShare;
+
+const publicShare =
+  100 - homePercentage;  
+
 
 
   return (
@@ -152,29 +278,61 @@ const tariffSaving = Math.max(
         {/* Calculator */}
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
           <div className="grid gap-6 md:grid-cols-2">
+            
             {/* Vehicle */}
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Vehicle
-              </label>
-
+ <div className="space-y-4">
+              <div>
+    <label className="mb-2 block text-sm font-medium">
+      Manufacturer
+    </label>
+          <select
+          
+  value={selectedManufacturer}
+  onChange={(e) =>
+    setSelectedManufacturer(
+      e.target.value
+    )
+  }
+  className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
+>
+  {manufacturers.map((make) => (
+    <option
+      key={make}
+      value={make}
+    >
+      {make}
+    </option>
+  ))}
+</select>
+</div>
+<div>
+    <label className="mb-2 block text-sm font-medium">
+      Model
+    </label>
               <select
                 value={selectedVehicleSlug}
                 onChange={(e) =>
   setSelectedVehicleSlug(e.target.value)
 }
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-white"
+                className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
               >
-                {vehicles.map((vehicle) => (
+                {[...manufacturerVehicles]
+  .sort((a, b) =>
+    `${a.model} ${a.variant}`.localeCompare(
+      `${b.model} ${b.variant}`
+    )
+  )
+  .map((vehicle) => (
   <option
-    key={vehicle.slug}
-    value={vehicle.slug}
-  >
-    {vehicle.make} {vehicle.model} {vehicle.variant}
-  </option>
+  key={vehicle.slug}
+  value={vehicle.slug}
+>
+  {vehicle.model} {vehicle.variant}
+</option>
 ))}
                
               </select>
+            </div>
 <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950 p-4">
   <div className="text-sm text-slate-400">
     Vehicle Information
@@ -182,14 +340,20 @@ const tariffSaving = Math.max(
 
   <div className="mt-2 grid grid-cols-5 gap-3 text-sm">
     <div>
-      <div className="text-slate-500">
-        Efficiency
-      </div>
+  <div className="text-slate-500">
+    Efficiency
+  </div>
 
-      <div>
-        {vehicle.efficiency ?? "N/A"} mi/kWh
-      </div>
-    </div>
+  <div>
+    {effectiveEfficiency.toFixed(1)} mi/kWh
+  </div>
+
+  {useCustomEfficiency && (
+  <span className="inline-flex rounded-full bg-cyan-500/10 px-2 py-1 text-xs text-cyan-400">
+  Custom
+</span>
+)}
+</div>
 
     <div>
       <div className="text-slate-500">
@@ -233,6 +397,99 @@ const tariffSaving = Math.max(
 </div>
   
   </div>
+<div className="mt-4 rounded-xl bg-slate-900 p-4">
+  <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-slate-900 p-4">
+    <input
+  type="checkbox"
+  checked={useCustomEfficiency}
+  onChange={(e) => {
+  const checked = e.target.checked;
+
+  setUseCustomEfficiency(checked);
+
+}}
+  className="h-4 w-4 rounded border-slate-600 bg-slate-900"
+/>
+
+    <span>
+      Use custom efficiency
+    </span>
+  </label>
+
+  {useCustomEfficiency && (
+  <div className="mt-3">
+    <div className="mt-3 flex items-center gap-3">
+  <input
+  type="number"
+  step="0.1"
+  value={customEfficiency}
+  onChange={(e) =>
+    setCustomEfficiency(
+      e.target.value
+    )
+  }
+  className="w-24 rounded-xl border border-slate-700 bg-slate-950 p-3 text-white"
+/>
+
+  <span className="text-sm text-slate-400">
+    mi/kWh
+  </span>
+
+  
+</div>
+
+    <div className="mt-4 border-t border-slate-800 pt-4">
+  {!efficiencyShared ? (
+    <>
+      <div className="font-medium">
+        Share this result with the GridMiles community?
+      </div>
+
+      <p className="mt-2 text-sm text-slate-400">
+        Help build a real-world database of EV
+        efficiency, including motorway, winter and
+        towing performance.
+      </p>
+
+      <p className="mt-2 text-xs text-slate-500">
+        No personal information is stored.
+      </p>
+
+      <button
+        onClick={submitEfficiency}
+        className="mt-4 cursor-pointer rounded-xl bg-cyan-600 px-4 py-2 text-sm font-medium text-white 
+        transition duration-200 hover:bg-cyan-500 hover:shadow-lg hover:shadow-cyan-500/20"
+      >
+        Share My Efficiency
+      </button>
+    </>
+  ) : (
+    <div className="rounded-xl border border-green-500/25 bg-green-500/10 p-4">
+      <div className="font-medium text-green-400">
+        ✅ Thank you for contributing
+      </div>
+
+      <p className="mt-2 text-sm text-slate-300">
+        <strong>
+          {vehicle.make} {vehicle.model} {vehicle.variant}
+        </strong>
+        {" "}
+        efficiency recorded at{" "}
+        <strong>
+          {effectiveEfficiency.toFixed(1)} mi/kWh
+        </strong>.
+      </p>
+
+      <p className="mt-2 text-sm text-slate-400">
+        Your contribution has been added to the
+        GridMiles community dataset.
+      </p>
+    </div>
+  )}
+</div>
+</div>
+)}
+</div>
 
   <Link
     href={`/vehicles/${vehicle.slug}`}
@@ -244,22 +501,39 @@ const tariffSaving = Math.max(
 
             </div>
 
-            {/* Annual Mileage */}
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Annual Mileage
-              </label>
+            {/* Annual Mileage + Public Rate */}
+<div className="space-y-4">
 
-              <input
-                type="number"
-                value={annualMiles}
-                onChange={(e) =>
-                  setAnnualMiles(Number(e.target.value))
-                }
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-white"
-              />
-            </div>
-            {/*Current tariff */}
+  <div>
+    <label className="mb-2 block text-sm font-medium">
+      Annual Mileage
+    </label>
+
+    <input
+      type="number"
+      value={annualMiles}
+      onChange={(e) => setAnnualMiles(e.target.value)}
+      className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
+    />
+  </div>
+
+  <div>
+    <label className="mb-2 block text-sm font-medium">
+      Public Charging Cost (p/kWh)
+    </label>
+
+    <input
+      type="number"
+      value={publicRate}
+      onChange={(e) =>
+        setPublicRate(Number(e.target.value))
+      }
+      className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
+    />
+  </div>
+
+</div>
+
 <TariffCard
   selectedTariff={selectedTariff}
   setSelectedTariff={setSelectedTariff}
@@ -268,25 +542,9 @@ const tariffSaving = Math.max(
   customNightRate={customNightRate}
   setCustomNightRate={setCustomNightRate}
 />
-
-            
             </div>
 
-            {/* Public Rate */}
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Public Charging Rate (p/kWh)
-              </label>
-
-              <input
-                type="number"
-                value={publicRate}
-                onChange={(e) =>
-                  setPublicRate(Number(e.target.value))
-                }
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-white"
-              />
-            </div>
+           
           </div>
 
           {/* Home Charging Slider */}

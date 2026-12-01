@@ -189,7 +189,13 @@ const totalJourneyCostB =
               onChange={(e) => setVehicleA(e.target.value)}
               className="w-full rounded-lg bg-slate-800 p-3"
             >
-              {vehicleOptions.map((vehicle) => (
+              {[...vehicleOptions]
+  .sort((a, b) =>
+    `${a.make} ${a.model} ${a.variant}`.localeCompare(
+      `${b.make} ${b.model} ${b.variant}`
+    )
+  )
+  .map((vehicle) => (
   <option
     key={vehicle.slug}
     value={vehicle.slug}
@@ -210,7 +216,13 @@ const totalJourneyCostB =
               onChange={(e) => setVehicleB(e.target.value)}
               className="w-full rounded-lg bg-slate-800 p-3"
             >
-              {vehicleOptions.map((vehicle) => (
+              {[...vehicleOptions]
+  .sort((a, b) =>
+    `${a.make} ${a.model} ${a.variant}`.localeCompare(
+      `${b.make} ${b.model} ${b.variant}`
+    )
+  )
+  .map((vehicle) => (
   <option
     key={vehicle.slug}
     value={vehicle.slug}

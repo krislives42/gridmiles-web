@@ -120,4 +120,43 @@ export const peugeotVehicles: Vehicle[] = [
     vehicleWidth: 1895,
     vehicleHeight: 1694,
   },
+  {
+  slug: "peugeot-e408-long-range",
+  make: "Peugeot",
+  model: "E-408",
+  variant: "Long Range",
+
+  bodyType: "SUV",
+
+  price: 46995,
+
+  batterySize: 58.2,
+
+  rangeWltp: 281,
+  rangeReal: 240,
+
+  efficiency: 4.1,
+
+  acCharge: 11,
+  dcCharge: 120,
+
+  powerBhp: 210,
+  torqueNm: 345,
+
+  driveType: "FWD",
+
+  towLimit: 1200,
+
+  bootSpace: 536,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 7.3,
+
+  vehicleLength: 4687,
+  vehicleWidth: 1848,
+  vehicleHeight: 1478,
+},
 ];

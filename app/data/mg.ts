@@ -281,5 +281,83 @@ export const mgVehicles: Vehicle[] = [
   vehicleWidth: 1836,
   vehicleHeight: 1516,
 },
+{
+  slug: "mg-cyberster-trophy",
+  make: "MG",
+  model: "Cyberster",
+  variant: "Trophy",
+
+  bodyType: "Convertible",
+
+  price: 54995,
+
+  batterySize: 77,
+
+  rangeWltp: 316,
+  rangeReal: 265,
+
+  efficiency: 3.4,
+
+  acCharge: 11,
+  dcCharge: 144,
+
+  powerBhp: 340,
+  torqueNm: 475,
+
+  driveType: "RWD",
+
+  towLimit: null,
+
+  bootSpace: 249,
+
+  seats: 2,
+
+  year: 2025,
+
+  acceleration062: 5.0,
+
+  vehicleLength: 4535,
+  vehicleWidth: 1913,
+  vehicleHeight: 1329,
+},
+{
+  slug: "mg-cyberster-gt",
+  make: "MG",
+  model: "Cyberster",
+  variant: "GT",
+
+  bodyType: "Convertible",
+
+  price: 59995,
+
+  batterySize: 77,
+
+  rangeWltp: 276,
+  rangeReal: 235,
+
+  efficiency: 3.0,
+
+  acCharge: 11,
+  dcCharge: 144,
+
+  powerBhp: 503,
+  torqueNm: 725,
+
+  driveType: "AWD",
+
+  towLimit: null,
+
+  bootSpace: 249,
+
+  seats: 2,
+
+  year: 2025,
+
+  acceleration062: 3.2,
+
+  vehicleLength: 4535,
+  vehicleWidth: 1913,
+  vehicleHeight: 1329,
+},
 
 ];

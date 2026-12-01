@@ -13,6 +13,7 @@ export interface Vehicle {
   | "Coupe"
   | "MPV"
   | "Pickup"
+  | "Convertible"
   | null;
 
   price: number | null;

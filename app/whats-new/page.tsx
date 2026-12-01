@@ -31,6 +31,98 @@ export default function WhatsNewPage() {
           </div>
 
           <div className="space-y-8">
+
+<section className="rounded-2xl border border-green-500/25 bg-green-500/10 p-8">
+  <div className="mb-3 text-sm font-semibold text-green-400">
+    DECEMBER 2026
+  </div>
+
+  <h2 className="mb-4 text-3xl font-bold">
+    113 Vehicles, 29 Manufacturers & Community Efficiency Data
+  </h2>
+
+  <p className="mb-4 text-slate-300">
+    GridMiles has reached a major milestone with over 100 electric
+    vehicles now available across 29 manufacturers. The EV Calculator
+    has also received one of its biggest upgrades so far, making vehicle
+    selection faster while introducing support for community-submitted
+    efficiency data.
+  </p>
+
+  <div className="mb-6 rounded-xl border border-slate-800 bg-slate-950/50 p-5">
+    <div className="grid gap-4 md:grid-cols-4">
+      <div>
+        <div className="text-2xl font-bold text-green-400">113</div>
+        <div className="text-sm text-slate-400">Vehicles</div>
+      </div>
+
+      <div>
+        <div className="text-2xl font-bold text-green-400">29</div>
+        <div className="text-sm text-slate-400">Manufacturers</div>
+      </div>
+
+      <div>
+        <div className="text-2xl font-bold text-green-400">New</div>
+        <div className="text-sm text-slate-400">
+          Manufacturer Selection
+        </div>
+      </div>
+
+      <div>
+        <div className="text-2xl font-bold text-green-400">
+          Community
+        </div>
+        <div className="text-sm text-slate-400">
+          Efficiency Dataset
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ul className="mb-4 space-y-2 text-slate-300">
+    <li>
+      • Expanded the vehicle database to 113 EVs across 29 manufacturers
+    </li>
+    <li>
+      • Added manufacturer and model selection to the EV Calculator
+    </li>
+    <li>
+      • Added custom efficiency inputs for real-world range and cost calculations
+    </li>
+    <li>
+      • Introduced anonymous community efficiency sharing
+    </li>
+    <li>
+      • Created the first GridMiles real-world efficiency dataset
+    </li>
+    <li>
+      • Added support for XPENG, Smart, Genesis, Lexus, Nissan, Subaru, Omoda and more
+    </li>
+    <li>
+      • Improved calculator layout and input experience
+    </li>
+    <li>
+      • Standardised controls and vehicle selection across the platform
+    </li>
+  </ul>
+
+  <p className="text-slate-400">
+    This update marks the beginning of GridMiles community-powered
+    ownership data. Drivers can now contribute real-world efficiency
+    figures directly from the calculator, helping build future EV
+    insights beyond manufacturer specifications.
+  </p>
+
+  <div className="mt-6">
+    <Link
+      href="/feedback"
+      className="inline-flex text-green-400 hover:text-green-300"
+    >
+      Help shape the next update →
+    </Link>
+  </div>
+</section>
+
             <section className="rounded-2xl border border-cyan-500/25 bg-cyan-500/10 p-8">
   <div className="mb-3 text-sm font-semibold text-cyan-400">
     NOVEMBER 2026

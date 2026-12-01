@@ -120,6 +120,46 @@ export const teslaVehicles: Vehicle[] = [
   vehicleHeight: 1441,
 },
 {
+  slug: "tesla-model-3-performance",
+  make: "Tesla",
+  model: "Model 3",
+  variant: "Performance",
+
+  bodyType: "Saloon",
+
+  price: 59990,
+
+  batterySize: 79,
+
+  rangeWltp: 328,
+  rangeReal: 285,
+
+  efficiency: 3.6,
+
+  acCharge: 11,
+
+  dcCharge: 250,
+
+  powerBhp: 460,
+  torqueNm: 723,
+
+  driveType: "AWD",
+
+  towLimit: 1000,
+
+  bootSpace: 594,
+
+  seats: 5,
+
+  year: 2025,
+
+  acceleration062: 3.1,
+
+  vehicleLength: 4720,
+  vehicleWidth: 1848,
+  vehicleHeight: 1441,
+},
+{
   slug: "tesla-model-y-long-range-awd",
   make: "Tesla",
   model: "Model Y",
