@@ -387,7 +387,7 @@ towing limits and detailed specifications.
           <div className="grid gap-4 md:grid-cols-4">
 
             <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-              🚗 EV Comparison Tools
+              ⭐ Best EV Rankings
             </div>
 
             <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
