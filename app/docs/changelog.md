@@ -2,6 +2,20 @@
 
 All notable changes to GridMiles will be documented here.
 
+## 2026-12-02
+
+### Added
+
+🏗️ Platform & SEO Improvements
+- Added dedicated manufacturer pages for all EV brands in the GridMiles database.
+- Introduced manufacturer-to-vehicle and vehicle-to-manufacturer navigation.
+- Improved site-wide SEO metadata across key tools and vehicle profiles.
+- Added dynamic metadata generation for vehicle pages.
+- Introduced a unified GridMiles header and navigation experience.
+- Standardised branding and page layouts across Vehicle Hub, Compare, Calculator and Find My EV.
+- Improved internal linking and overall site architecture.
+- Refreshed homepage structure to better guide users through GridMiles tools and features.
+
 ---
 ## 2026-12-01
 

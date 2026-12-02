@@ -65,31 +65,22 @@ export default function FeedbackPage() {
 
   return (
     <SiteLayout>
-      <div className="mx-auto max-w-4xl">
-        <Link
-          href="/"
-          className="mb-6 inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-cyan-400"
-        >
-          ← Back to Home
-        </Link>
+  <div className="space-y-12">
 
-        <div className="mb-10">
-          <div className="mb-3 text-sm font-semibold tracking-widest text-cyan-400">
-            GRIDMILES
-          </div>
+    <div className="mb-8">
+      <h1 className="mb-4 text-5xl font-bold">
+        Help Shape GridMiles
+      </h1>
 
-          <h1 className="mb-4 text-5xl font-bold">
-            Help Shape GridMiles
-          </h1>
-
-          <p className="max-w-3xl text-slate-400">
-            GridMiles is actively evolving. If you've
+      <p className="max-w-3xl text-slate-400">
+         GridMiles is actively evolving. If you've
             found a bug, noticed incorrect vehicle
             data, have an idea for a new feature, or
             simply want to share feedback, we'd love
             to hear from you.
-          </p>
-        </div>
+      </p>
+    </div>
+
         <div className="mb-8 rounded-2xl border border-cyan-500/25 bg-cyan-500/10 p-6">
   <p className="text-slate-300">
     Recently added:

@@ -29,11 +29,46 @@ export async function generateMetadata({
     return {};
   }
 
-  return {
-    title: `${vehicle.make} ${vehicle.model} ${vehicle.variant} | GridMiles`,
-    description: `Real-world range, charging speeds, towing capacity, dimensions and specifications for the ${vehicle.make} ${vehicle.model} ${vehicle.variant}.`,
-  };
+  const vehicleName =
+    `${vehicle.make} ${vehicle.model} ${vehicle.variant}`.trim();
 
+  return {
+    title: `${vehicleName} Review, Range & Charging Data | GridMiles`,
+
+    description: `Explore the ${vehicleName} including real-world range of ${
+      vehicle.rangeReal ?? "N/A"
+    } miles, a ${
+      vehicle.batterySize ?? "N/A"
+    } kWh battery, charging performance, efficiency, towing capacity and detailed specifications.`,
+
+    keywords: [
+      vehicle.make,
+      vehicle.model,
+      vehicleName,
+      `${vehicleName} range`,
+      `${vehicleName} charging`,
+      `${vehicleName} specifications`,
+      `${vehicleName} review`,
+      `${vehicleName} towing`,
+      "electric vehicle",
+      "EV comparison",
+      "EV ownership",
+      "GridMiles",
+    ],
+
+    openGraph: {
+      title: `${vehicleName} Review, Range & Charging Data | GridMiles`,
+      description: `Real-world range, charging speeds, efficiency, towing capacity and specifications for the ${vehicleName}.`,
+      url: `https://gridmiles.co.uk/vehicles/${vehicle.slug}`,
+      siteName: "GridMiles",
+      locale: "en_GB",
+      type: "article",
+    },
+
+    alternates: {
+      canonical: `https://gridmiles.co.uk/vehicles/${vehicle.slug}`,
+    },
+  };
 }
 
 export default async function VehiclePage({
@@ -74,7 +109,14 @@ Math.abs((v.price ?? 0) - (vehicle.price ?? 0)) < 15000
             {" / "}
             <span>Vehicles</span>
             {" / "}
-            <span>{vehicle.make}</span>
+            <span>
+  <Link
+    href={`/manufacturers/${vehicle.make.toLowerCase()}`}
+    className="text-cyan-400 hover:text-cyan-300"
+  >
+    {vehicle.make}
+  </Link>
+</span>
             {" / "}
             <span>{vehicle.model}</span>
           </nav>
@@ -88,7 +130,14 @@ Math.abs((v.price ?? 0) - (vehicle.price ?? 0)) < 15000
                 <h1 className="text-4xl lg:text-5xl font-bold mb-4">
   {vehicle.make} {vehicle.model} {vehicle.variant}
 </h1>
-
+<p>
+<Link
+  href={`/manufacturers/${vehicle.make.toLowerCase()}`}
+  className="inline-block mb-4 text-cyan-400 hover:text-cyan-300"
+>
+  View all {vehicle.make} vehicles →
+</Link>
+</p>
                 <div className="flex flex-wrap gap-3">
                   <Badge>{vehicle.bodyType}</Badge>
                   <Badge>{vehicle.driveType}</Badge>
