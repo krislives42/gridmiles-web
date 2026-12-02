@@ -61,7 +61,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.3,
     },
   ];
-
+const manufacturerRoutes = [
+  ...new Set(
+    vehicles.map((v) => v.make.toLowerCase())
+  ),
+].map((make) => ({
+  url: `${baseUrl}/manufacturers/${make}`,
+  lastModified: new Date(),
+  changeFrequency: "weekly" as const,
+  priority: 0.85,
+}));
   const vehicleRoutes = vehicles.map((vehicle) => ({
     url: `${baseUrl}/vehicles/${vehicle.slug}`,
     lastModified: new Date(),
@@ -70,10 +79,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   return [
-    ...staticRoutes.map((route) => ({
-      ...route,
-      lastModified: new Date(),
-    })),
-    ...vehicleRoutes,
-  ];
+  ...staticRoutes.map((route) => ({
+    ...route,
+    lastModified: new Date(),
+  })),
+  ...manufacturerRoutes,
+  ...vehicleRoutes,
+];
 }
