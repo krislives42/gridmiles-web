@@ -10,6 +10,7 @@ export const volkswagenVehicles: Vehicle[] = [
     bodyType: "Hatchback",
 
     price: 35995,
+    estimatedUsedPrice: 23995,
 
     batterySize: 77,
 
@@ -50,6 +51,7 @@ export const volkswagenVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 45995,
+    estimatedUsedPrice: 30995,
 
     batterySize: 77,
 
@@ -90,6 +92,7 @@ export const volkswagenVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 48995,
+    estimatedUsedPrice: 32995,
 
     batterySize: 77,
 
@@ -130,6 +133,7 @@ export const volkswagenVehicles: Vehicle[] = [
     bodyType: "Saloon",
 
     price: 55995,
+    estimatedUsedPrice: 39995,
 
     batterySize: 77,
 
@@ -170,6 +174,7 @@ export const volkswagenVehicles: Vehicle[] = [
     bodyType: "Estate",
 
     price: 57995,
+    estimatedUsedPrice: 41995,
 
     batterySize: 77,
 
@@ -200,82 +205,86 @@ export const volkswagenVehicles: Vehicle[] = [
     vehicleWidth: 1862,
     vehicleHeight: 1536,
   },
+
   {
-  slug: "volkswagen-id7-tourer-gtx",
-  make: "Volkswagen",
-  model: "ID.7 Tourer",
-  variant: "GTX",
+    slug: "volkswagen-id7-tourer-gtx",
+    make: "Volkswagen",
+    model: "ID.7 Tourer",
+    variant: "GTX",
 
-  bodyType: "Estate",
+    bodyType: "Estate",
 
-  price: 63995,
+    price: 63995,
+    estimatedUsedPrice: 47995,
 
-  batterySize: 86,
+    batterySize: 86,
 
-  rangeWltp: 359,
-  rangeReal: 305,
+    rangeWltp: 359,
+    rangeReal: 305,
 
-  efficiency: 3.9,
+    efficiency: 3.9,
 
-  acCharge: 11,
-  dcCharge: 200,
+    acCharge: 11,
+    dcCharge: 200,
 
-  powerBhp: 340,
-  torqueNm: 679,
+    powerBhp: 340,
+    torqueNm: 679,
 
-  driveType: "AWD",
+    driveType: "AWD",
 
-  towLimit: 1400,
+    towLimit: 1400,
 
-  bootSpace: 605,
+    bootSpace: 605,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 5.5,
+    acceleration062: 5.5,
 
-  vehicleLength: 4961,
-  vehicleWidth: 1862,
-  vehicleHeight: 1551,
-},
+    vehicleLength: 4961,
+    vehicleWidth: 1862,
+    vehicleHeight: 1551,
+  },
+
   {
-  slug: "volkswagen-id-buzz-pro",
-  make: "Volkswagen",
-  model: "ID. Buzz",
-  variant: "Pro",
+    slug: "volkswagen-id-buzz-pro",
+    make: "Volkswagen",
+    model: "ID. Buzz",
+    variant: "Pro",
 
-  bodyType: "MPV",
+    bodyType: "MPV",
 
-  price: 59995,
+    price: 59995,
+    estimatedUsedPrice: 45995,
 
-  batterySize: 86,
+    batterySize: 86,
 
-  rangeWltp: 291,
-  rangeReal: 245,
+    rangeWltp: 291,
+    rangeReal: 245,
 
-  efficiency: 2.9,
+    efficiency: 2.9,
 
-  acCharge: 11,
-  dcCharge: 200,
+    acCharge: 11,
+    dcCharge: 200,
 
-  powerBhp: 286,
-  torqueNm: 560,
+    powerBhp: 286,
+    torqueNm: 560,
 
-  driveType: "RWD",
+    driveType: "RWD",
 
-  towLimit: 1000,
+    towLimit: 1000,
 
-  bootSpace: 1121,
+    bootSpace: 1121,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 7.4,
+    acceleration062: 7.4,
 
-  vehicleLength: 4712,
-  vehicleWidth: 1985,
-  vehicleHeight: 1937,
-},
+    vehicleLength: 4712,
+    vehicleWidth: 1985,
+    vehicleHeight: 1937,
+  },
 ];

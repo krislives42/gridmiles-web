@@ -1,44 +1,44 @@
 import { Vehicle } from "../types/vehicle";
 
 export const hondaVehicles: Vehicle[] = [
-    {
-  slug: "honda-eny1-advance",
-  make: "Honda",
-  model: "e:Ny1",
-  variant: "Advance",
+  {
+    slug: "honda-eny1-advance",
+    make: "Honda",
+    model: "e:Ny1",
+    variant: "Advance",
 
-  bodyType: "SUV",
+    bodyType: "SUV",
 
-  price: 39995,
+    price: 39995,
+    estimatedUsedPrice: 24995,
 
-  batterySize: 68.8,
+    batterySize: 68.8,
 
-  rangeWltp: 256,
-  rangeReal: 220,
+    rangeWltp: 256,
+    rangeReal: 220,
 
-  efficiency: 3.2,
+    efficiency: 3.2,
 
-  acCharge: 11,
-  dcCharge: 78,
+    acCharge: 11,
+    dcCharge: 78,
 
-  powerBhp: 204,
-  torqueNm: 310,
+    powerBhp: 204,
+    torqueNm: 310,
 
-  driveType: "FWD",
+    driveType: "FWD",
 
-  towLimit: null,
+    towLimit: null,
 
-  bootSpace: 344,
+    bootSpace: 344,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 7.6,
+    acceleration062: 7.6,
 
-  vehicleLength: 4387,
-  vehicleWidth: 1790,
-  vehicleHeight: 1584,
-},
-
+    vehicleLength: 4387,
+    vehicleWidth: 1790,
+    vehicleHeight: 1584,
+  },
 ];

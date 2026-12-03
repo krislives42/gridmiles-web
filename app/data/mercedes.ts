@@ -10,6 +10,7 @@ export const mercedesVehicles: Vehicle[] = [
     bodyType: "Saloon",
 
     price: 45500,
+    estimatedUsedPrice: 32995,
 
     batterySize: 85,
 
@@ -50,6 +51,7 @@ export const mercedesVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 49000,
+    estimatedUsedPrice: 35995,
 
     batterySize: 85,
 
@@ -90,6 +92,7 @@ export const mercedesVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 53000,
+    estimatedUsedPrice: 38995,
 
     batterySize: 85,
 
@@ -120,43 +123,45 @@ export const mercedesVehicles: Vehicle[] = [
     vehicleWidth: 1850,
     vehicleHeight: 1660,
   },
+
   {
-  slug: "mercedes-cla-350-4matic",
-  make: "Mercedes-Benz",
-  model: "CLA",
-  variant: "350 4MATIC",
+    slug: "mercedes-cla-350-4matic",
+    make: "Mercedes-Benz",
+    model: "CLA",
+    variant: "350 4MATIC",
 
-  bodyType: "Saloon",
+    bodyType: "Saloon",
 
-  price: 54500,
+    price: 54500,
+    estimatedUsedPrice: 39995,
 
-  batterySize: 85,
+    batterySize: 85,
 
-  rangeWltp: 479,
-  rangeReal: 390,
+    rangeWltp: 479,
+    rangeReal: 390,
 
-  efficiency: 4.6,
+    efficiency: 4.6,
 
-  acCharge: 11,
-  dcCharge: 320,
+    acCharge: 11,
+    dcCharge: 320,
 
-  powerBhp: 349,
-  torqueNm: 515,
+    powerBhp: 349,
+    torqueNm: 515,
 
-  driveType: "AWD",
+    driveType: "AWD",
 
-  towLimit: 1800,
+    towLimit: 1800,
 
-  bootSpace: 405,
+    bootSpace: 405,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 4.9,
+    acceleration062: 4.9,
 
-  vehicleLength: 4723,
-  vehicleWidth: 1855,
-  vehicleHeight: 1468,
-},
+    vehicleLength: 4723,
+    vehicleWidth: 1855,
+    vehicleHeight: 1468,
+  },
 ];

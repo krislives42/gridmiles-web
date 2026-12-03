@@ -1,83 +1,85 @@
 import { Vehicle } from "../types/vehicle";
 
 export const lexusVehicles: Vehicle[] = [
-    
-    {
-  slug: "lexus-rz-450e-takumi",
-  make: "Lexus",
-  model: "RZ",
-  variant: "450e Takumi",
+  {
+    slug: "lexus-rz-450e-takumi",
+    make: "Lexus",
+    model: "RZ",
+    variant: "450e Takumi",
 
-  bodyType: "SUV",
+    bodyType: "SUV",
 
-  price: 67995,
+    price: 67995,
+    estimatedUsedPrice: 42995,
 
-  batterySize: 71.4,
+    batterySize: 71.4,
 
-  rangeWltp: 272,
-  rangeReal: 230,
+    rangeWltp: 272,
+    rangeReal: 230,
 
-  efficiency: 3.2,
+    efficiency: 3.2,
 
-  acCharge: 11,
-  dcCharge: 150,
+    acCharge: 11,
+    dcCharge: 150,
 
-  powerBhp: 313,
-  torqueNm: 435,
+    powerBhp: 313,
+    torqueNm: 435,
 
-  driveType: "AWD",
+    driveType: "AWD",
 
-  towLimit: 750,
+    towLimit: 750,
 
-  bootSpace: 522,
+    bootSpace: 522,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 5.6,
+    acceleration062: 5.6,
 
-  vehicleLength: 4805,
-  vehicleWidth: 1895,
-  vehicleHeight: 1635,
-},
-{
-  slug: "lexus-rz-300e-premium",
-  make: "Lexus",
-  model: "RZ",
-  variant: "300e Premium",
+    vehicleLength: 4805,
+    vehicleWidth: 1895,
+    vehicleHeight: 1635,
+  },
 
-  bodyType: "SUV",
+  {
+    slug: "lexus-rz-300e-premium",
+    make: "Lexus",
+    model: "RZ",
+    variant: "300e Premium",
 
-  price: 55995,
+    bodyType: "SUV",
 
-  batterySize: 71.4,
+    price: 55995,
+    estimatedUsedPrice: 34995,
 
-  rangeWltp: 298,
-  rangeReal: 250,
+    batterySize: 71.4,
 
-  efficiency: 3.5,
+    rangeWltp: 298,
+    rangeReal: 250,
 
-  acCharge: 11,
-  dcCharge: 150,
+    efficiency: 3.5,
 
-  powerBhp: 204,
-  torqueNm: 266,
+    acCharge: 11,
+    dcCharge: 150,
 
-  driveType: "FWD",
+    powerBhp: 204,
+    torqueNm: 266,
 
-  towLimit: 750,
+    driveType: "FWD",
 
-  bootSpace: 522,
+    towLimit: 750,
 
-  seats: 5,
+    bootSpace: 522,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 8.0,
+    year: 2025,
 
-  vehicleLength: 4805,
-  vehicleWidth: 1895,
-  vehicleHeight: 1635,
-},
+    acceleration062: 8.0,
+
+    vehicleLength: 4805,
+    vehicleWidth: 1895,
+    vehicleHeight: 1635,
+  },
 ];

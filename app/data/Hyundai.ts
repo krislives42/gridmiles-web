@@ -10,6 +10,7 @@ export const hyundaiVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 43495,
+    estimatedUsedPrice: 28995,
 
     batterySize: 84,
 
@@ -50,6 +51,7 @@ export const hyundaiVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 65995,
+    estimatedUsedPrice: 52995,
 
     batterySize: 84,
 
@@ -80,163 +82,170 @@ export const hyundaiVehicles: Vehicle[] = [
     vehicleWidth: 1940,
     vehicleHeight: 1585,
   },
+
   {
-  slug: "hyundai-ioniq-5-ultimate-awd",
-  make: "Hyundai",
-  model: "IONIQ 5",
-  variant: "Ultimate AWD",
+    slug: "hyundai-ioniq-5-ultimate-awd",
+    make: "Hyundai",
+    model: "IONIQ 5",
+    variant: "Ultimate AWD",
 
-  bodyType: "SUV",
+    bodyType: "SUV",
 
-  price: 53995,
+    price: 53995,
+    estimatedUsedPrice: 37995,
 
-  batterySize: 84,
+    batterySize: 84,
 
-  rangeWltp: 336,
-  rangeReal: 285,
+    rangeWltp: 336,
+    rangeReal: 285,
 
-  efficiency: 3.4,
+    efficiency: 3.4,
 
-  acCharge: 11,
-  dcCharge: 260,
+    acCharge: 11,
+    dcCharge: 260,
 
-  powerBhp: 325,
-  torqueNm: 605,
+    powerBhp: 325,
+    torqueNm: 605,
 
-  driveType: "AWD",
+    driveType: "AWD",
 
-  towLimit: 1600,
+    towLimit: 1600,
 
-  bootSpace: 520,
+    bootSpace: 520,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 5.3,
+    acceleration062: 5.3,
 
-  vehicleLength: 4655,
-  vehicleWidth: 1890,
-  vehicleHeight: 1605,
-},
-{
-  slug: "hyundai-ioniq-6-premium",
-  make: "Hyundai",
-  model: "IONIQ 6",
-  variant: "Premium",
+    vehicleLength: 4655,
+    vehicleWidth: 1890,
+    vehicleHeight: 1605,
+  },
 
-  bodyType: "Saloon",
+  {
+    slug: "hyundai-ioniq-6-premium",
+    make: "Hyundai",
+    model: "IONIQ 6",
+    variant: "Premium",
 
-  price: 47995,
+    bodyType: "Saloon",
 
-  batterySize: 77.4,
+    price: 47995,
+    estimatedUsedPrice: 31995,
 
-  rangeWltp: 382,
-  rangeReal: 325,
+    batterySize: 77.4,
 
-  efficiency: 4.2,
+    rangeWltp: 382,
+    rangeReal: 325,
 
-  acCharge: 11,
+    efficiency: 4.2,
 
-  dcCharge: 233,
+    acCharge: 11,
+    dcCharge: 233,
 
-  powerBhp: 228,
-  torqueNm: 350,
+    powerBhp: 228,
+    torqueNm: 350,
 
-  driveType: "RWD",
+    driveType: "RWD",
 
-  towLimit: 1500,
+    towLimit: 1500,
 
-  bootSpace: 401,
+    bootSpace: 401,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 7.4,
+    acceleration062: 7.4,
 
-  vehicleLength: 4855,
-  vehicleWidth: 1880,
-  vehicleHeight: 1495,
-},
-{
-  slug: "hyundai-ioniq-6-awd",
-  make: "Hyundai",
-  model: "IONIQ 6",
-  variant: "Ultimate AWD",
+    vehicleLength: 4855,
+    vehicleWidth: 1880,
+    vehicleHeight: 1495,
+  },
 
-  bodyType: "Saloon",
+  {
+    slug: "hyundai-ioniq-6-awd",
+    make: "Hyundai",
+    model: "IONIQ 6",
+    variant: "Ultimate AWD",
 
-  price: 54995,
+    bodyType: "Saloon",
 
-  batterySize: 77.4,
+    price: 54995,
+    estimatedUsedPrice: 38995,
 
-  rangeWltp: 362,
-  rangeReal: 305,
+    batterySize: 77.4,
 
-  efficiency: 3.9,
+    rangeWltp: 362,
+    rangeReal: 305,
 
-  acCharge: 11,
+    efficiency: 3.9,
 
-  dcCharge: 233,
+    acCharge: 11,
 
-  powerBhp: 321,
-  torqueNm: 605,
+    dcCharge: 233,
 
-  driveType: "AWD",
+    powerBhp: 321,
+    torqueNm: 605,
 
-  towLimit: 1500,
+    driveType: "AWD",
 
-  bootSpace: 401,
+    towLimit: 1500,
 
-  seats: 5,
+    bootSpace: 401,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 5.1,
+    year: 2025,
 
-  vehicleLength: 4855,
-  vehicleWidth: 1880,
-  vehicleHeight: 1495,
-},
-{
-  slug: "hyundai-ioniq-9-awd",
-  make: "Hyundai",
-  model: "IONIQ 9",
-  variant: "AWD",
+    acceleration062: 5.1,
 
-  bodyType: "SUV",
+    vehicleLength: 4855,
+    vehicleWidth: 1880,
+    vehicleHeight: 1495,
+  },
 
-  price: 74995,
+  {
+    slug: "hyundai-ioniq-9-awd",
+    make: "Hyundai",
+    model: "IONIQ 9",
+    variant: "AWD",
 
-  batterySize: 110.3,
+    bodyType: "SUV",
 
-  rangeWltp: 385,
-  rangeReal: 320,
+    price: 74995,
+    estimatedUsedPrice: 57995,
 
-  efficiency: 3.0,
+    batterySize: 110.3,
 
-  acCharge: 11,
+    rangeWltp: 385,
+    rangeReal: 320,
 
-  dcCharge: 235,
+    efficiency: 3.0,
 
-  powerBhp: 308,
-  torqueNm: 605,
+    acCharge: 11,
 
-  driveType: "AWD",
+    dcCharge: 235,
 
-  towLimit: 2500,
+    powerBhp: 308,
+    torqueNm: 605,
 
-  bootSpace: 620,
+    driveType: "AWD",
 
-  seats: 7,
+    towLimit: 2500,
 
-  year: 2025,
+    bootSpace: 620,
 
-  acceleration062: 6.7,
+    seats: 7,
 
-  vehicleLength: 5060,
-  vehicleWidth: 1980,
-  vehicleHeight: 1790,
-},
+    year: 2025,
+
+    acceleration062: 6.7,
+
+    vehicleLength: 5060,
+    vehicleWidth: 1980,
+    vehicleHeight: 1790,
+  },
 ];

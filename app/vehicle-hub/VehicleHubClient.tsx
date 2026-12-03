@@ -411,16 +411,24 @@ const matchesTow =
       </div>
 
       <div className="flex items-center justify-between mt-6">
-        <span className="font-semibold">
-          {vehicle.price
-            ? `£${vehicle.price.toLocaleString()}`
-            : "Price TBC"}
-        </span>
+  <div>
+    <p className="font-semibold">
+      {vehicle.price
+        ? `£${vehicle.price.toLocaleString()}`
+        : "Price TBC"}
+    </p>
 
-        <span className="text-cyan-400 text-sm">
-          View Vehicle →
-        </span>
-      </div>
+    {vehicle.estimatedUsedPrice && (
+      <p className="text-xs text-slate-400">
+        Est. Used £{vehicle.estimatedUsedPrice.toLocaleString()}
+      </p>
+    )}
+  </div>
+
+  <span className="text-cyan-400 text-sm">
+    View Vehicle →
+  </span>
+</div>
     </Link>
   ))}
 

@@ -10,6 +10,7 @@ export const polestarVehicles: Vehicle[] = [
     bodyType: "Saloon",
 
     price: 44950,
+    estimatedUsedPrice: 24995,
 
     batterySize: 82,
 
@@ -50,6 +51,7 @@ export const polestarVehicles: Vehicle[] = [
     bodyType: "Saloon",
 
     price: 52950,
+    estimatedUsedPrice: 31995,
 
     batterySize: 82,
 
@@ -90,6 +92,7 @@ export const polestarVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 79900,
+    estimatedUsedPrice: 54995,
 
     batterySize: 111,
 
@@ -130,6 +133,7 @@ export const polestarVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 69950,
+    estimatedUsedPrice: 49995,
 
     batterySize: 100,
 
@@ -160,44 +164,45 @@ export const polestarVehicles: Vehicle[] = [
     vehicleWidth: 2008,
     vehicleHeight: 1534,
   },
+
   {
-  slug: "polestar-4-long-range-single-motor",
-  make: "Polestar",
-  model: "4",
-  variant: "Long Range Single Motor",
+    slug: "polestar-4-long-range-single-motor",
+    make: "Polestar",
+    model: "4",
+    variant: "Long Range Single Motor",
 
-  bodyType: "SUV",
+    bodyType: "SUV",
 
-  price: 59990,
+    price: 59990,
+    estimatedUsedPrice: 42995,
 
-  batterySize: 100,
+    batterySize: 100,
 
-  rangeWltp: 385,
-  rangeReal: 335,
+    rangeWltp: 385,
+    rangeReal: 335,
 
-  efficiency: 3.4,
+    efficiency: 3.4,
 
-  acCharge: 11,
-  dcCharge: 200,
+    acCharge: 11,
+    dcCharge: 200,
 
-  powerBhp: 272,
-  torqueNm: 343,
+    powerBhp: 272,
+    torqueNm: 343,
 
-  driveType: "RWD",
+    driveType: "RWD",
 
-  towLimit: 1500,
+    towLimit: 1500,
 
-  bootSpace: 526,
+    bootSpace: 526,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 7.1,
+    acceleration062: 7.1,
 
-  vehicleLength: 4840,
-  vehicleWidth: 2008,
-  vehicleHeight: 1534,
-},
-
+    vehicleLength: 4840,
+    vehicleWidth: 2008,
+    vehicleHeight: 1534,
+  },
 ];

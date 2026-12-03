@@ -1,121 +1,126 @@
 import { Vehicle } from "../types/vehicle";
 
 export const miniVehicles: Vehicle[] = [
-{
-  slug: "mini-cooper-se",
-  make: "MINI",
-  model: "Cooper",
-  variant: "SE",
+  {
+    slug: "mini-cooper-se",
+    make: "MINI",
+    model: "Cooper",
+    variant: "SE",
 
-  bodyType: "Hatchback",
+    bodyType: "Hatchback",
 
-  price: 34000,
+    price: 34000,
+    estimatedUsedPrice: 22995,
 
-  batterySize: 54.2,
+    batterySize: 54.2,
 
-  rangeWltp: 250,
-  rangeReal: 210,
+    rangeWltp: 250,
+    rangeReal: 210,
 
-  efficiency: 3.9,
+    efficiency: 3.9,
 
-  acCharge: 11,
-  dcCharge: 95,
+    acCharge: 11,
+    dcCharge: 95,
 
-  powerBhp: 218,
-  torqueNm: 330,
+    powerBhp: 218,
+    torqueNm: 330,
 
-  driveType: "FWD",
+    driveType: "FWD",
 
-  towLimit: null,
+    towLimit: null,
 
-  bootSpace: 210,
+    bootSpace: 210,
 
-  seats: 4,
+    seats: 4,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 6.7,
+    acceleration062: 6.7,
 
-  vehicleLength: 3858,
-  vehicleWidth: 1756,
-  vehicleHeight: 1460,
-},{
-  slug: "mini-countryman-se-all4",
-  make: "MINI",
-  model: "Countryman",
-  variant: "SE ALL4",
+    vehicleLength: 3858,
+    vehicleWidth: 1756,
+    vehicleHeight: 1460,
+  },
 
-  bodyType: "SUV",
+  {
+    slug: "mini-countryman-se-all4",
+    make: "MINI",
+    model: "Countryman",
+    variant: "SE ALL4",
 
-  price: 42720,
+    bodyType: "SUV",
 
-  batterySize: 66.5,
+    price: 42720,
+    estimatedUsedPrice: 29995,
 
-  rangeWltp: 268,
-  rangeReal: 225,
+    batterySize: 66.5,
 
-  efficiency: 3.4,
+    rangeWltp: 268,
+    rangeReal: 225,
 
-  acCharge: 11,
-  dcCharge: 130,
+    efficiency: 3.4,
 
-  powerBhp: 313,
-  torqueNm: 494,
+    acCharge: 11,
+    dcCharge: 130,
 
-  driveType: "AWD",
+    powerBhp: 313,
+    torqueNm: 494,
 
-  towLimit: 1200,
+    driveType: "AWD",
 
-  bootSpace: 460,
+    towLimit: 1200,
 
-  seats: 5,
+    bootSpace: 460,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 5.6,
+    year: 2025,
 
-  vehicleLength: 4444,
-  vehicleWidth: 1843,
-  vehicleHeight: 1635,
-},
-{
-  slug: "mini-aceman-se",
-  make: "MINI",
-  model: "Aceman",
-  variant: "SE",
+    acceleration062: 5.6,
 
-  bodyType: "SUV",
+    vehicleLength: 4444,
+    vehicleWidth: 1843,
+    vehicleHeight: 1635,
+  },
 
-  price: 32995,
+  {
+    slug: "mini-aceman-se",
+    make: "MINI",
+    model: "Aceman",
+    variant: "SE",
 
-  batterySize: 54.2,
+    bodyType: "SUV",
 
-  rangeWltp: 252,
-  rangeReal: 215,
+    price: 32995,
+    estimatedUsedPrice: 21995,
 
-  efficiency: 4.0,
+    batterySize: 54.2,
 
-  acCharge: 11,
-  dcCharge: 95,
+    rangeWltp: 252,
+    rangeReal: 215,
 
-  powerBhp: 218,
-  torqueNm: 330,
+    efficiency: 4.0,
 
-  driveType: "FWD",
+    acCharge: 11,
+    dcCharge: 95,
 
-  towLimit: null,
+    powerBhp: 218,
+    torqueNm: 330,
 
-  bootSpace: 300,
+    driveType: "FWD",
 
-  seats: 5,
+    towLimit: null,
 
-  year: 2025,
+    bootSpace: 300,
 
-  acceleration062: 7.1,
+    seats: 5,
 
-  vehicleLength: 4079,
-  vehicleWidth: 1754,
-  vehicleHeight: 1514,
-},
+    year: 2025,
 
+    acceleration062: 7.1,
+
+    vehicleLength: 4079,
+    vehicleWidth: 1754,
+    vehicleHeight: 1514,
+  },
 ];

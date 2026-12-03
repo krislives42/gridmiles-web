@@ -10,6 +10,7 @@ export const fordVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 45995,
+    estimatedUsedPrice: 29995,
 
     batterySize: 77,
 
@@ -50,6 +51,7 @@ export const fordVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 52995,
+    estimatedUsedPrice: 36995,
 
     batterySize: 79,
 
@@ -90,6 +92,7 @@ export const fordVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 48995,
+    estimatedUsedPrice: 32995,
 
     batterySize: 77,
 
@@ -130,6 +133,7 @@ export const fordVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 55995,
+    estimatedUsedPrice: 38995,
 
     batterySize: 79,
 

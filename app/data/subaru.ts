@@ -1,45 +1,44 @@
 import { Vehicle } from "../types/vehicle";
 
 export const subaruVehicles: Vehicle[] = [
-    
-    {
-  slug: "subaru-solterra-touring-awd",
-  make: "Subaru",
-  model: "Solterra",
-  variant: "Touring AWD",
+  {
+    slug: "subaru-solterra-touring-awd",
+    make: "Subaru",
+    model: "Solterra",
+    variant: "Touring AWD",
 
-  bodyType: "SUV",
+    bodyType: "SUV",
 
-  price: 52995,
+    price: 52995,
+    estimatedUsedPrice: 31995,
 
-  batterySize: 73.1,
+    batterySize: 73.1,
 
-  rangeWltp: 289,
-  rangeReal: 245,
+    rangeWltp: 289,
+    rangeReal: 245,
 
-  efficiency: 3.3,
+    efficiency: 3.3,
 
-  acCharge: 11,
-  dcCharge: 150,
+    acCharge: 11,
+    dcCharge: 150,
 
-  powerBhp: 218,
-  torqueNm: 337,
+    powerBhp: 218,
+    torqueNm: 337,
 
-  driveType: "AWD",
+    driveType: "AWD",
 
-  towLimit: 1500,
+    towLimit: 1500,
 
-  bootSpace: 452,
+    bootSpace: 452,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 6.9,
+    acceleration062: 6.9,
 
-  vehicleLength: 4690,
-  vehicleWidth: 1860,
-  vehicleHeight: 1650,
-},
-
+    vehicleLength: 4690,
+    vehicleWidth: 1860,
+    vehicleHeight: 1650,
+  },
 ];

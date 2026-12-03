@@ -1,162 +1,167 @@
 import { Vehicle } from "../types/vehicle";
 
 export const smartVehicles: Vehicle[] = [
+  {
+    slug: "smart-1-premium",
+    make: "Smart",
+    model: "#1",
+    variant: "Premium",
 
-{
-  slug: "smart-1-premium",
-  make: "Smart",
-  model: "#1",
-  variant: "Premium",
+    bodyType: "SUV",
 
-  bodyType: "SUV",
+    price: 39650,
+    estimatedUsedPrice: 25995,
 
-  price: 39650,
+    batterySize: 66,
 
-  batterySize: 66,
+    rangeWltp: 273,
+    rangeReal: 235,
 
-  rangeWltp: 273,
-  rangeReal: 235,
+    efficiency: 3.6,
 
-  efficiency: 3.6,
+    acCharge: 22,
+    dcCharge: 150,
 
-  acCharge: 22,
-  dcCharge: 150,
+    powerBhp: 272,
+    torqueNm: 343,
 
-  powerBhp: 272,
-  torqueNm: 343,
+    driveType: "RWD",
 
-  driveType: "RWD",
+    towLimit: 1600,
 
-  towLimit: 1600,
+    bootSpace: 313,
 
-  bootSpace: 313,
+    seats: 5,
 
-  seats: 5,
+    year: 2025,
 
-  year: 2025,
+    acceleration062: 6.7,
 
-  acceleration062: 6.7,
+    vehicleLength: 4270,
+    vehicleWidth: 1822,
+    vehicleHeight: 1636,
+  },
 
-  vehicleLength: 4270,
-  vehicleWidth: 1822,
-  vehicleHeight: 1636,
-},
-{
-  slug: "smart-1-brabus",
-  make: "Smart",
-  model: "#1",
-  variant: "Brabus",
+  {
+    slug: "smart-1-brabus",
+    make: "Smart",
+    model: "#1",
+    variant: "Brabus",
 
-  bodyType: "SUV",
+    bodyType: "SUV",
 
-  price: 44950,
+    price: 44950,
+    estimatedUsedPrice: 31995,
 
-  batterySize: 66,
+    batterySize: 66,
 
-  rangeWltp: 248,
-  rangeReal: 215,
+    rangeWltp: 248,
+    rangeReal: 215,
 
-  efficiency: 3.3,
+    efficiency: 3.3,
 
-  acCharge: 22,
-  dcCharge: 150,
+    acCharge: 22,
+    dcCharge: 150,
 
-  powerBhp: 428,
-  torqueNm: 543,
+    powerBhp: 428,
+    torqueNm: 543,
 
-  driveType: "AWD",
+    driveType: "AWD",
 
-  towLimit: 1600,
+    towLimit: 1600,
 
-  bootSpace: 313,
+    bootSpace: 313,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 3.9,
+    acceleration062: 3.9,
 
-  vehicleLength: 4300,
-  vehicleWidth: 1822,
-  vehicleHeight: 1636,
-},
-{
-  slug: "smart-3-premium",
-  make: "Smart",
-  model: "#3",
-  variant: "Premium",
+    vehicleLength: 4300,
+    vehicleWidth: 1822,
+    vehicleHeight: 1636,
+  },
 
-  bodyType: "SUV",
+  {
+    slug: "smart-3-premium",
+    make: "Smart",
+    model: "#3",
+    variant: "Premium",
 
-  price: 42950,
+    bodyType: "SUV",
 
-  batterySize: 66,
+    price: 42950,
+    estimatedUsedPrice: 28995,
 
-  rangeWltp: 283,
-  rangeReal: 245,
+    batterySize: 66,
 
-  efficiency: 3.8,
+    rangeWltp: 283,
+    rangeReal: 245,
 
-  acCharge: 22,
-  dcCharge: 150,
+    efficiency: 3.8,
 
-  powerBhp: 272,
-  torqueNm: 343,
+    acCharge: 22,
+    dcCharge: 150,
 
-  driveType: "RWD",
+    powerBhp: 272,
+    torqueNm: 343,
 
-  towLimit: 1600,
+    driveType: "RWD",
 
-  bootSpace: 370,
+    towLimit: 1600,
 
-  seats: 5,
+    bootSpace: 370,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 5.8,
+    year: 2025,
 
-  vehicleLength: 4400,
-  vehicleWidth: 1844,
-  vehicleHeight: 1556,
-},
-{
-  slug: "smart-3-brabus",
-  make: "Smart",
-  model: "#3",
-  variant: "Brabus",
+    acceleration062: 5.8,
 
-  bodyType: "SUV",
+    vehicleLength: 4400,
+    vehicleWidth: 1844,
+    vehicleHeight: 1556,
+  },
 
-  price: 46950,
+  {
+    slug: "smart-3-brabus",
+    make: "Smart",
+    model: "#3",
+    variant: "Brabus",
 
-  batterySize: 66,
+    bodyType: "SUV",
 
-  rangeWltp: 258,
-  rangeReal: 225,
+    price: 46950,
+    estimatedUsedPrice: 33995,
 
-  efficiency: 3.4,
+    batterySize: 66,
 
-  acCharge: 22,
-  dcCharge: 150,
+    rangeWltp: 258,
+    rangeReal: 225,
 
-  powerBhp: 428,
-  torqueNm: 543,
+    efficiency: 3.4,
 
-  driveType: "AWD",
+    acCharge: 22,
+    dcCharge: 150,
 
-  towLimit: 1600,
+    powerBhp: 428,
+    torqueNm: 543,
 
-  bootSpace: 370,
+    driveType: "AWD",
 
-  seats: 5,
+    towLimit: 1600,
 
-  year: 2025,
+    bootSpace: 370,
 
-  acceleration062: 3.7,
+    seats: 5,
 
-  vehicleLength: 4400,
-  vehicleWidth: 1844,
-  vehicleHeight: 1556,
-},
+    year: 2025,
 
+    acceleration062: 3.7,
+
+    vehicleLength: 4400,
+    vehicleWidth: 1844,
+    vehicleHeight: 1556,
+  },
 ];

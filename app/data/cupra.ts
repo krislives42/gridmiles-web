@@ -1,83 +1,85 @@
 import { Vehicle } from "../types/vehicle";
 
 export const cupraVehicles: Vehicle[] = [
-{
-  slug: "cupra-born-v3-e-boost",
-  make: "Cupra",
-  model: "Born",
-  variant: "V3 e-Boost",
+  {
+    slug: "cupra-born-v3-e-boost",
+    make: "Cupra",
+    model: "Born",
+    variant: "V3 e-Boost",
 
-  bodyType: "Hatchback",
+    bodyType: "Hatchback",
 
-  price: 42995,
+    price: 42995,
+    estimatedUsedPrice: 26995,
 
-  batterySize: 79,
+    batterySize: 79,
 
-  rangeWltp: 342,
-  rangeReal: 285,
+    rangeWltp: 342,
+    rangeReal: 285,
 
-  efficiency: 3.6,
+    efficiency: 3.6,
 
-  acCharge: 11,
-  dcCharge: 185,
+    acCharge: 11,
+    dcCharge: 185,
 
-  powerBhp: 326,
-  torqueNm: 545,
+    powerBhp: 326,
+    torqueNm: 545,
 
-  driveType: "RWD",
+    driveType: "RWD",
 
-  towLimit: null,
+    towLimit: null,
 
-  bootSpace: 385,
+    bootSpace: 385,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 5.6,
+    acceleration062: 5.6,
 
-  vehicleLength: 4324,
-  vehicleWidth: 1809,
-  vehicleHeight: 1540,
-},
-{
-  slug: "cupra-tavascan-vz",
-  make: "Cupra",
-  model: "Tavascan",
-  variant: "VZ",
+    vehicleLength: 4324,
+    vehicleWidth: 1809,
+    vehicleHeight: 1540,
+  },
 
-  bodyType: "SUV",
+  {
+    slug: "cupra-tavascan-vz",
+    make: "Cupra",
+    model: "Tavascan",
+    variant: "VZ",
 
-  price: 53995,
+    bodyType: "SUV",
 
-  batterySize: 77,
+    price: 53995,
+    estimatedUsedPrice: 36995,
 
-  rangeWltp: 321,
-  rangeReal: 270,
+    batterySize: 77,
 
-  efficiency: 3.5,
+    rangeWltp: 321,
+    rangeReal: 270,
 
-  acCharge: 11,
-  dcCharge: 135,
+    efficiency: 3.5,
 
-  powerBhp: 340,
-  torqueNm: 679,
+    acCharge: 11,
+    dcCharge: 135,
 
-  driveType: "AWD",
+    powerBhp: 340,
+    torqueNm: 679,
 
-  towLimit: 1200,
+    driveType: "AWD",
 
-  bootSpace: 540,
+    towLimit: 1200,
 
-  seats: 5,
+    bootSpace: 540,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 5.6,
+    year: 2025,
 
-  vehicleLength: 4644,
-  vehicleWidth: 1861,
-  vehicleHeight: 1597,
-},
+    acceleration062: 5.6,
 
+    vehicleLength: 4644,
+    vehicleWidth: 1861,
+    vehicleHeight: 1597,
+  },
 ];

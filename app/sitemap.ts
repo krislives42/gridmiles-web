@@ -60,6 +60,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly" as const,
       priority: 0.3,
     },
+    {
+  url: `${baseUrl}/guide`,
+  changeFrequency: "weekly" as const,
+  priority: 0.85,
+},
+{
+  url: `${baseUrl}/guide/best-electric-cars-for-towing`,
+  changeFrequency: "weekly" as const,
+  priority: 0.8,
+},
+{
+  url: `${baseUrl}/guide/electric-cars-with-200-mile-range`,
+  changeFrequency: "weekly" as const,
+  priority: 0.8,
+},
+{
+  url: `${baseUrl}/guide/cheapest-electric-cars-to-run`,
+  changeFrequency: "weekly" as const,
+  priority: 0.8,
+},
   ];
 const manufacturerRoutes = [
   ...new Set(

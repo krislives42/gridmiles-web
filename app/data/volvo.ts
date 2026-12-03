@@ -10,6 +10,7 @@ export const volvoVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 42255,
+    estimatedUsedPrice: 28995,
 
     batterySize: 69,
 
@@ -50,6 +51,7 @@ export const volvoVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 46560,
+    estimatedUsedPrice: 32995,
 
     batterySize: 82,
 
@@ -80,45 +82,48 @@ export const volvoVehicles: Vehicle[] = [
     vehicleWidth: 1873,
     vehicleHeight: 1651,
   },
-{
-  slug: "volvo-ex40-twin-motor",
-  make: "Volvo",
-  model: "EX40",
-  variant: "Twin Motor",
 
-  bodyType: "SUV",
+  {
+    slug: "volvo-ex40-twin-motor",
+    make: "Volvo",
+    model: "EX40",
+    variant: "Twin Motor",
 
-  price: 48610,
+    bodyType: "SUV",
 
-  batterySize: 82,
+    price: 48610,
+    estimatedUsedPrice: 34995,
 
-  rangeWltp: 332,
-  rangeReal: 280,
+    batterySize: 82,
 
-  efficiency: 3.4,
+    rangeWltp: 332,
+    rangeReal: 280,
 
-  acCharge: 11,
-  dcCharge: 200,
+    efficiency: 3.4,
 
-  powerBhp: 408,
-  torqueNm: 670,
+    acCharge: 11,
+    dcCharge: 200,
 
-  driveType: "AWD",
+    powerBhp: 408,
+    torqueNm: 670,
 
-  towLimit: 1800,
+    driveType: "AWD",
 
-  bootSpace: 410,
+    towLimit: 1800,
 
-  seats: 5,
+    bootSpace: 410,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 4.8,
+    year: 2025,
 
-  vehicleLength: 4440,
-  vehicleWidth: 1873,
-  vehicleHeight: 1651,
-},
+    acceleration062: 4.8,
+
+    vehicleLength: 4440,
+    vehicleWidth: 1873,
+    vehicleHeight: 1651,
+  },
+
   {
     slug: "volvo-ex90-twin-motor",
     make: "Volvo",
@@ -128,6 +133,7 @@ export const volvoVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 96900,
+    estimatedUsedPrice: 74995,
 
     batterySize: 111,
 
@@ -168,6 +174,7 @@ export const volvoVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 100555,
+    estimatedUsedPrice: 78995,
 
     batterySize: 111,
 

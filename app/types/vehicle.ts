@@ -17,6 +17,7 @@ export interface Vehicle {
   | null;
 
   price: number | null;
+  estimatedUsedPrice: number | null;
 
   batterySize: number | null;
 

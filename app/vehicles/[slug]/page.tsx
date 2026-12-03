@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import BackLink from "@/app/components/BackLink";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import SiteFooter from "@/app/components/layouts/SiteFooter";
-import { Suspense } from "react";
 
 import { vehicles } from "@/app/data";
 import { Vehicle } from "@/app/types/vehicle";
+
+import { Suspense } from "react";
+
 export function generateStaticParams() {
   return vehicles.map((vehicle) => ({
     slug: vehicle.slug,
@@ -71,10 +73,12 @@ export async function generateMetadata({
   };
 }
 
+
 export default async function VehiclePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ source?: string }>;
 }) {
   const { slug } = await params;
 
@@ -97,29 +101,14 @@ Math.abs((v.price ?? 0) - (vehicle.price ?? 0)) < 15000
     <>
       <SiteLayout>
         <div className="space-y-8">
-          {/* Breadcrumb */}
-<Suspense fallback={null}>
-  <BackLink />
+         <div>
+ <Suspense fallback={null}>
+  <BackLink
+    make={vehicle.make}
+    model={vehicle.model}
+  />
 </Suspense>
-
-          <nav className="text-sm text-slate-400">
-            <Link href="/" className="hover:text-blue-400">
-              Home
-            </Link>
-            {" / "}
-            <span>Vehicles</span>
-            {" / "}
-            <span>
-  <Link
-    href={`/manufacturers/${vehicle.make.toLowerCase()}`}
-    className="text-cyan-400 hover:text-cyan-300"
-  >
-    {vehicle.make}
-  </Link>
-</span>
-            {" / "}
-            <span>{vehicle.model}</span>
-          </nav>
+</div>
 
           {/* Hero */}
 
@@ -375,6 +364,10 @@ function SpecTable({
 }) {
   const specs = [
     ["Price", formatPrice(vehicle.price)],
+    ["Estimated Used Price", vehicle.estimatedUsedPrice
+    ? `£${vehicle.estimatedUsedPrice.toLocaleString()}`
+    : "N/A",
+],
     ["Body Type", vehicle.bodyType ?? "N/A"],
     ["Drive Type", vehicle.driveType ?? "N/A"],
 

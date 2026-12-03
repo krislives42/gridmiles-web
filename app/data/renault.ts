@@ -10,6 +10,7 @@ export const renaultVehicles: Vehicle[] = [
     bodyType: "Hatchback",
 
     price: 28995,
+    estimatedUsedPrice: 18995,
 
     batterySize: 52,
 
@@ -50,6 +51,7 @@ export const renaultVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 40995,
+    estimatedUsedPrice: 27995,
 
     batterySize: 87,
 
@@ -90,6 +92,7 @@ export const renaultVehicles: Vehicle[] = [
     bodyType: "Hatchback",
 
     price: 36995,
+    estimatedUsedPrice: 24995,
 
     batterySize: 60,
 

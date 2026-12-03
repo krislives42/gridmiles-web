@@ -28,41 +28,48 @@ export default function SiteLayout({
 </Link>
 
             <nav className="flex flex-wrap items-center gap-5 text-sm">
-              <Link
-                href="/vehicle-hub"
-                className="text-slate-300 transition hover:text-cyan-400"
-              >
-                Vehicle Hub
-              </Link>
+  <Link
+    href="/vehicle-hub"
+    className="text-slate-300 transition hover:text-cyan-400"
+  >
+    Vehicle Hub
+  </Link>
 
-              <Link
-                href="/compare"
-                className="text-slate-300 transition hover:text-cyan-400"
-              >
-                Compare
-              </Link>
+  <Link
+    href="/compare"
+    className="text-slate-300 transition hover:text-cyan-400"
+  >
+    Compare EVs
+  </Link>
 
-              <Link
-                href="/calculator"
-                className="text-slate-300 transition hover:text-cyan-400"
-              >
-                Calculator
-              </Link>
+  <Link
+    href="/calculator"
+    className="text-slate-300 transition hover:text-cyan-400"
+  >
+    Calculator
+  </Link>
 
-              <Link
-                href="/recommend"
-                className="text-slate-300 transition hover:text-cyan-400"
-              >
-                Find My EV
-              </Link>
+  <Link
+    href="/recommend"
+    className="text-slate-300 transition hover:text-cyan-400"
+  >
+    Find My EV
+  </Link>
 
-              <Link
-                href="/feedback"
-                className="rounded-lg bg-cyan-600 px-3 py-2 text-white transition hover:bg-cyan-700"
-              >
-                Feedback
-              </Link>
-            </nav>
+  <Link
+    href="/guide"
+    className="text-slate-300 transition hover:text-cyan-400"
+  >
+    Guides
+  </Link>
+
+  <Link
+    href="/feedback"
+    className="rounded-lg bg-cyan-600 px-3 py-2 text-white transition hover:bg-cyan-700"
+  >
+    Feedback
+  </Link>
+</nav>
 
           </div>
         </header>

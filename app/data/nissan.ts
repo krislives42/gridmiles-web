@@ -1,122 +1,126 @@
 import { Vehicle } from "../types/vehicle";
 
 export const nissanVehicles: Vehicle[] = [
-    {
-  slug: "nissan-ariya-advance",
-  make: "Nissan",
-  model: "Ariya",
-  variant: "Advance",
+  {
+    slug: "nissan-ariya-advance",
+    make: "Nissan",
+    model: "Ariya",
+    variant: "Advance",
 
-  bodyType: "SUV",
+    bodyType: "SUV",
 
-  price: 43995,
+    price: 43995,
+    estimatedUsedPrice: 27995,
 
-  batterySize: 63,
+    batterySize: 63,
 
-  rangeWltp: 250,
-  rangeReal: 215,
+    rangeWltp: 250,
+    rangeReal: 215,
 
-  efficiency: 3.9,
+    efficiency: 3.9,
 
-  acCharge: 22,
-  dcCharge: 130,
+    acCharge: 22,
+    dcCharge: 130,
 
-  powerBhp: 217,
-  torqueNm: 300,
+    powerBhp: 217,
+    torqueNm: 300,
 
-  driveType: "FWD",
+    driveType: "FWD",
 
-  towLimit: 750,
+    towLimit: 750,
 
-  bootSpace: 468,
+    bootSpace: 468,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 7.5,
+    acceleration062: 7.5,
 
-  vehicleLength: 4595,
-  vehicleWidth: 1850,
-  vehicleHeight: 1660,
-},
-{
-  slug: "nissan-ariya-evolve-awd",
-  make: "Nissan",
-  model: "Ariya",
-  variant: "Evolve AWD",
+    vehicleLength: 4595,
+    vehicleWidth: 1850,
+    vehicleHeight: 1660,
+  },
 
-  bodyType: "SUV",
+  {
+    slug: "nissan-ariya-evolve-awd",
+    make: "Nissan",
+    model: "Ariya",
+    variant: "Evolve AWD",
 
-  price: 54995,
+    bodyType: "SUV",
 
-  batterySize: 87,
+    price: 54995,
+    estimatedUsedPrice: 34995,
 
-  rangeWltp: 322,
-  rangeReal: 275,
+    batterySize: 87,
 
-  efficiency: 3.6,
+    rangeWltp: 322,
+    rangeReal: 275,
 
-  acCharge: 22,
-  dcCharge: 130,
+    efficiency: 3.6,
 
-  powerBhp: 306,
-  torqueNm: 600,
+    acCharge: 22,
+    dcCharge: 130,
 
-  driveType: "AWD",
+    powerBhp: 306,
+    torqueNm: 600,
 
-  towLimit: 1500,
+    driveType: "AWD",
 
-  bootSpace: 415,
+    towLimit: 1500,
 
-  seats: 5,
+    bootSpace: 415,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 5.7,
+    year: 2025,
 
-  vehicleLength: 4595,
-  vehicleWidth: 1850,
-  vehicleHeight: 1660,
-},
-{
-  slug: "nissan-leaf-eplus",
-  make: "Nissan",
-  model: "Leaf",
-  variant: "e+",
+    acceleration062: 5.7,
 
-  bodyType: "Hatchback",
+    vehicleLength: 4595,
+    vehicleWidth: 1850,
+    vehicleHeight: 1660,
+  },
 
-  price: 37995,
+  {
+    slug: "nissan-leaf-eplus",
+    make: "Nissan",
+    model: "Leaf",
+    variant: "e+",
 
-  batterySize: 62,
+    bodyType: "Hatchback",
 
-  rangeWltp: 239,
-  rangeReal: 200,
+    price: 37995,
+    estimatedUsedPrice: 19995,
 
-  efficiency: 3.8,
+    batterySize: 62,
 
-  acCharge: 6.6,
-  dcCharge: 100,
+    rangeWltp: 239,
+    rangeReal: 200,
 
-  powerBhp: 217,
-  torqueNm: 340,
+    efficiency: 3.8,
 
-  driveType: "FWD",
+    acCharge: 6.6,
+    dcCharge: 100,
 
-  towLimit: null,
+    powerBhp: 217,
+    torqueNm: 340,
 
-  bootSpace: 435,
+    driveType: "FWD",
 
-  seats: 5,
+    towLimit: null,
 
-  year: 2025,
+    bootSpace: 435,
 
-  acceleration062: 6.9,
+    seats: 5,
 
-  vehicleLength: 4490,
-  vehicleWidth: 1788,
-  vehicleHeight: 1540,
-},
+    year: 2025,
 
+    acceleration062: 6.9,
+
+    vehicleLength: 4490,
+    vehicleWidth: 1788,
+    vehicleHeight: 1540,
+  },
 ];

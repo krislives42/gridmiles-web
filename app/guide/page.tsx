@@ -1,0 +1,136 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import SiteFooter from "../components/layouts/SiteFooter";
+import SiteLayout from "@/app/components/layouts/SiteLayout";
+
+
+export const metadata: Metadata = {
+  title: "EV Buying & Ownership Guides | GridMiles",
+  description:
+    "Explore EV ownership guides covering towing, range, charging costs and vehicle comparisons. Independent electric vehicle research from GridMiles.",
+};
+
+const guides = [
+  {
+    title: "Best Electric Cars for Towing",
+    description:
+      "Compare towing capacity, real-world range and efficiency to find the best EV for caravans, trailers and towing duties.",
+    href: "/guide/best-electric-cars-for-towing",
+    icon: "🏕️",
+  },
+  {
+    title: "Electric Cars With Over 200 Miles Range",
+    description:
+      "Explore EVs capable of delivering more than 200 miles of real-world driving range.",
+    href: "/guide/electric-cars-with-200-mile-range",
+    icon: "🔋",
+  },
+  {
+    title: "Cheapest Electric Cars to Run",
+    description:
+      "Discover the most efficient electric vehicles and compare likely running costs.",
+    href: "/guide/cheapest-electric-cars-to-run",
+    icon: "💷",
+  },
+];
+
+export default function GuidesPage() {
+  return (
+    <SiteLayout>
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="mb-12">
+        <p className="text-cyan-400 text-sm font-medium uppercase tracking-wider">
+          GridMiles Guides
+        </p>
+
+        <h1 className="text-4xl lg:text-5xl font-bold mt-2 mb-4">
+          Electric Vehicle Buying & Ownership Guides
+        </h1>
+
+        <p className="text-slate-300 text-lg max-w-3xl">
+          Independent guides designed to help UK drivers research electric
+          vehicles, compare ownership costs and find the right EV for their
+          lifestyle.
+        </p>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {guides.map((guide) => (
+          <Link
+            key={guide.href}
+            href={guide.href}
+            className="group rounded-3xl border border-slate-800 bg-slate-900 p-6 transition-all hover:border-cyan-500 hover:-translate-y-1"
+          >
+            <div className="text-4xl mb-4">{guide.icon}</div>
+
+            <h2 className="text-xl font-bold mb-3 group-hover:text-cyan-400 transition">
+              {guide.title}
+            </h2>
+
+            <p className="text-slate-400 mb-6">
+              {guide.description}
+            </p>
+
+            <span className="text-cyan-400 font-medium">
+              Read Guide →
+            </span>
+          </Link>
+        ))}
+      </div>
+
+      <section className="mt-16 rounded-3xl border border-slate-800 bg-slate-900 p-8">
+        <h2 className="text-2xl font-bold mb-4">
+          Why Use GridMiles?
+        </h2>
+
+        <div className="space-y-4 text-slate-300">
+          <p>
+            GridMiles is designed to provide independent EV research and
+            comparison tools for UK drivers. Our guides use the same vehicle
+            data powering the Vehicle Hub, Compare EVs and Find My EV tools.
+          </p>
+
+          <p>
+            Whether you're looking for a long-range EV, comparing ownership
+            costs or researching towing capabilities, our guides help you find
+            vehicles that match your requirements.
+          </p>
+        </div>
+      </section>
+
+      <div className="mt-12 flex flex-wrap gap-3">
+        <Link
+          href="/vehicle-hub"
+          className="rounded-xl border border-slate-700 px-4 py-2 hover:bg-slate-800"
+        >
+          Vehicle Hub
+        </Link>
+
+        <Link
+          href="/compare"
+          className="rounded-xl border border-slate-700 px-4 py-2 hover:bg-slate-800"
+        >
+          Compare EVs
+        </Link>
+
+        <Link
+          href="/recommend"
+          className="rounded-xl border border-slate-700 px-4 py-2 hover:bg-slate-800"
+        >
+          Find My EV
+        </Link>
+
+        <Link
+          href="/calculator"
+          className="rounded-xl border border-slate-700 px-4 py-2 hover:bg-slate-800"
+        >
+          Cost Calculator
+        </Link>
+      </div>
+      <SiteFooter />
+      
+    </div>
+    </SiteLayout>
+  );
+}

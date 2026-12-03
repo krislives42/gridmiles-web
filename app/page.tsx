@@ -2,7 +2,6 @@ import Link from "next/link";
 import SiteFooter from "./components/layouts/SiteFooter";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 
-import Clarity from '@microsoft/clarity';
 import { vehicles } from "@/app/data";
 import { tariffs } from "@/app/lib/tariffs";
 import type { Metadata } from "next";

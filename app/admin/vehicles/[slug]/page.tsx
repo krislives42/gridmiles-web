@@ -1,0 +1,295 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { createClient } from "@supabase/supabase-js";
+
+import { supabase } from "@/app/lib/supabase/client";
+
+import SiteFooter from "@/app/components/layouts/SiteFooter";
+import SiteLayout from "@/app/components/layouts/SiteLayout";
+
+
+interface Vehicle {
+  id: string;
+  slug: string;
+  make: string;
+  model: string;
+  variant: string;
+
+  price: number | null;
+  estimated_used_price: number | null;
+
+  range_real: number | null;
+  range_wltp: number | null;
+
+  battery_size: number | null;
+
+  efficiency: number | null;
+
+  dc_charge: number | null;
+  ac_charge: number | null;
+
+  tow_limit: number | null;
+}
+
+export default function VehicleEditPage() {
+  const { slug } = useParams();
+  const router = useRouter();
+
+  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    loadVehicle();
+  }, []);
+
+  async function loadVehicle() {
+    const { data, error } = await supabase
+      .from("vehicles")
+      .select("*")
+      .eq("slug", slug)
+      .single();
+
+    if (error) {
+      console.error(error);
+      return;
+    }
+
+    setVehicle(data);
+    setLoading(false);
+  }
+
+  async function saveVehicle() {
+    if (!vehicle) return;
+
+    setSaving(true);
+    setMessage("");
+
+    const { data, error } = await supabase
+  .from("vehicles")
+  .update({
+    price: vehicle.price,
+    estimated_used_price: vehicle.estimated_used_price,
+    range_real: vehicle.range_real,
+    range_wltp: vehicle.range_wltp,
+    battery_size: vehicle.battery_size,
+    efficiency: vehicle.efficiency,
+    ac_charge: vehicle.ac_charge,
+    dc_charge: vehicle.dc_charge,
+    tow_limit: vehicle.tow_limit,
+  })
+  .eq("slug", vehicle.slug)
+  .select("*");
+
+console.log("Slug:", vehicle.slug);
+console.log("Updated:", data);
+console.log("Error:", error);
+
+console.log("UPDATED:", data);
+console.log("ERROR:", error);
+
+    console.log("SAVE ERROR:", error);
+
+if (error) {
+  setMessage(error.message);
+} else {
+  setMessage("Vehicle updated successfully.");
+}
+
+    setSaving(false);
+  }
+
+  if (loading) {
+    return (
+      <SiteLayout>
+        Loading...
+        <SiteFooter />
+      </SiteLayout>
+    );
+  }
+
+  if (!vehicle) {
+    return (
+      <SiteLayout>
+        Vehicle not found.
+      <SiteFooter />
+      </SiteLayout>
+    );
+  }
+
+  return (
+    <SiteLayout>
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <h1 className="text-4xl font-bold">
+            {vehicle.make} {vehicle.model}
+          </h1>
+
+          <p className="text-slate-400">
+            {vehicle.variant}
+          </p>
+        </div>
+
+        <button
+          onClick={() =>
+            router.push("/admin/vehicles")
+          }
+          className="rounded-xl border border-slate-700 px-4 py-2 hover:bg-slate-800"
+        >
+          Back
+        </button>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2">
+
+        <Field
+          label="Price"
+          value={vehicle.price}
+          onChange={(value) =>
+            setVehicle({
+              ...vehicle,
+              price: Number(value),
+            })
+          }
+        />
+
+        <Field
+          label="Estimated Used Price"
+          value={vehicle.estimated_used_price}
+          onChange={(value) =>
+            setVehicle({
+              ...vehicle,
+              estimated_used_price:
+                Number(value),
+            })
+          }
+        />
+
+        <Field
+          label="WLTP Range"
+          value={vehicle.range_wltp}
+          onChange={(value) =>
+            setVehicle({
+              ...vehicle,
+              range_wltp: Number(value),
+            })
+          }
+        />
+
+        <Field
+          label="Real Range"
+          value={vehicle.range_real}
+          onChange={(value) =>
+            setVehicle({
+              ...vehicle,
+              range_real: Number(value),
+            })
+          }
+        />
+
+        <Field
+          label="Battery Size"
+          value={vehicle.battery_size}
+          onChange={(value) =>
+            setVehicle({
+              ...vehicle,
+              battery_size: Number(value),
+            })
+          }
+        />
+
+        <Field
+          label="Efficiency"
+          value={vehicle.efficiency}
+          onChange={(value) =>
+            setVehicle({
+              ...vehicle,
+              efficiency: Number(value),
+            })
+          }
+        />
+
+        <Field
+          label="AC Charge"
+          value={vehicle.ac_charge}
+          onChange={(value) =>
+            setVehicle({
+              ...vehicle,
+              ac_charge: Number(value),
+            })
+          }
+        />
+
+        <Field
+          label="DC Charge"
+          value={vehicle.dc_charge}
+          onChange={(value) =>
+            setVehicle({
+              ...vehicle,
+              dc_charge: Number(value),
+            })
+          }
+        />
+
+        <Field
+          label="Tow Limit"
+          value={vehicle.tow_limit}
+          onChange={(value) =>
+            setVehicle({
+              ...vehicle,
+              tow_limit: Number(value),
+            })
+          }
+        />
+
+      </div>
+
+      <div className="mt-10 flex gap-4">
+        <button
+          onClick={saveVehicle}
+          disabled={saving}
+          className="rounded-xl bg-cyan-600 px-6 py-3 font-medium hover:bg-cyan-700 disabled:opacity-50"
+        >
+          {saving ? "Saving..." : "Save Changes"}
+        </button>
+
+        {message && (
+          <div className="flex items-center text-sm text-emerald-400">
+            {message}
+          </div>
+        )}
+      </div>
+    <SiteFooter />
+      </SiteLayout>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number | null;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div>
+      <label className="mb-2 block text-sm text-slate-400">
+        {label}
+      </label>
+
+      <input
+        type="number"
+        value={value ?? ""}
+        onChange={(e) =>
+          onChange(e.target.value)
+        }
+        className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3"
+      />
+    </div>
+  );
+}

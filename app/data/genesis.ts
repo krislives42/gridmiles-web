@@ -1,199 +1,208 @@
 import { Vehicle } from "../types/vehicle";
 
 export const genesisVehicles: Vehicle[] = [
-{
-  slug: "genesis-gv60-premium-awd",
-  make: "Genesis",
-  model: "GV60",
-  variant: "Premium AWD",
+  {
+    slug: "genesis-gv60-premium-awd",
+    make: "Genesis",
+    model: "GV60",
+    variant: "Premium AWD",
 
-  bodyType: "SUV",
+    bodyType: "SUV",
 
-  price: 54565,
+    price: 54565,
+    estimatedUsedPrice: 34995,
 
-  batterySize: 84,
+    batterySize: 84,
 
-  rangeWltp: 321,
-  rangeReal: 270,
+    rangeWltp: 321,
+    rangeReal: 270,
 
-  efficiency: 3.5,
+    efficiency: 3.5,
 
-  acCharge: 11,
-  dcCharge: 233,
+    acCharge: 11,
+    dcCharge: 233,
 
-  powerBhp: 318,
-  torqueNm: 605,
+    powerBhp: 318,
+    torqueNm: 605,
 
-  driveType: "AWD",
+    driveType: "AWD",
 
-  towLimit: 1600,
+    towLimit: 1600,
 
-  bootSpace: 432,
+    bootSpace: 432,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 5.0,
+    acceleration062: 5.0,
 
-  vehicleLength: 4515,
-  vehicleWidth: 1890,
-  vehicleHeight: 1580,
-},
-{
-  slug: "genesis-gv60-performance-awd",
-  make: "Genesis",
-  model: "GV60",
-  variant: "Performance AWD",
+    vehicleLength: 4515,
+    vehicleWidth: 1890,
+    vehicleHeight: 1580,
+  },
 
-  bodyType: "SUV",
+  {
+    slug: "genesis-gv60-performance-awd",
+    make: "Genesis",
+    model: "GV60",
+    variant: "Performance AWD",
 
-  price: 67915,
+    bodyType: "SUV",
 
-  batterySize: 84,
+    price: 67915,
+    estimatedUsedPrice: 42995,
 
-  rangeWltp: 289,
-  rangeReal: 245,
+    batterySize: 84,
 
-  efficiency: 3.1,
+    rangeWltp: 289,
+    rangeReal: 245,
 
-  acCharge: 11,
-  dcCharge: 233,
+    efficiency: 3.1,
 
-  powerBhp: 490,
-  torqueNm: 700,
+    acCharge: 11,
+    dcCharge: 233,
 
-  driveType: "AWD",
+    powerBhp: 490,
+    torqueNm: 700,
 
-  towLimit: 1600,
+    driveType: "AWD",
 
-  bootSpace: 432,
+    towLimit: 1600,
 
-  seats: 5,
+    bootSpace: 432,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 4.0,
+    year: 2025,
 
-  vehicleLength: 4515,
-  vehicleWidth: 1890,
-  vehicleHeight: 1580,
-},
-{
-  slug: "genesis-gv60-premium-rwd",
-  make: "Genesis",
-  model: "GV60",
-  variant: "Premium RWD",
+    acceleration062: 4.0,
 
-  bodyType: "SUV",
+    vehicleLength: 4515,
+    vehicleWidth: 1890,
+    vehicleHeight: 1580,
+  },
 
-  price: 50415,
+  {
+    slug: "genesis-gv60-premium-rwd",
+    make: "Genesis",
+    model: "GV60",
+    variant: "Premium RWD",
 
-  batterySize: 84,
+    bodyType: "SUV",
 
-  rangeWltp: 321,
-  rangeReal: 275,
+    price: 50415,
+    estimatedUsedPrice: 32995,
 
-  efficiency: 3.5,
+    batterySize: 84,
 
-  acCharge: 11,
-  dcCharge: 233,
+    rangeWltp: 321,
+    rangeReal: 275,
 
-  powerBhp: 229,
-  torqueNm: 350,
+    efficiency: 3.5,
 
-  driveType: "RWD",
+    acCharge: 11,
+    dcCharge: 233,
 
-  towLimit: 1600,
+    powerBhp: 229,
+    torqueNm: 350,
 
-  bootSpace: 432,
+    driveType: "RWD",
 
-  seats: 5,
+    towLimit: 1600,
 
-  year: 2025,
+    bootSpace: 432,
 
-  acceleration062: 7.8,
+    seats: 5,
 
-  vehicleLength: 4515,
-  vehicleWidth: 1890,
-  vehicleHeight: 1580,
-},
-{
-  slug: "genesis-electrified-g80-luxury-awd",
-  make: "Genesis",
-  model: "Electrified G80",
-  variant: "Luxury AWD",
+    year: 2025,
 
-  bodyType: "Saloon",
+    acceleration062: 7.8,
 
-  price: 75615,
+    vehicleLength: 4515,
+    vehicleWidth: 1890,
+    vehicleHeight: 1580,
+  },
 
-  batterySize: 87.2,
+  {
+    slug: "genesis-electrified-g80-luxury-awd",
+    make: "Genesis",
+    model: "Electrified G80",
+    variant: "Luxury AWD",
 
-  rangeWltp: 323,
-  rangeReal: 275,
+    bodyType: "Saloon",
 
-  efficiency: 3.5,
+    price: 75615,
+    estimatedUsedPrice: 47995,
 
-  acCharge: 11,
-  dcCharge: 187,
+    batterySize: 87.2,
 
-  powerBhp: 365,
-  torqueNm: 700,
+    rangeWltp: 323,
+    rangeReal: 275,
 
-  driveType: "AWD",
+    efficiency: 3.5,
 
-  towLimit: 1800,
+    acCharge: 11,
+    dcCharge: 187,
 
-  bootSpace: 354,
+    powerBhp: 365,
+    torqueNm: 700,
 
-  seats: 5,
+    driveType: "AWD",
 
-  year: 2025,
+    towLimit: 1800,
 
-  acceleration062: 4.9,
+    bootSpace: 354,
 
-  vehicleLength: 5005,
-  vehicleWidth: 1925,
-  vehicleHeight: 1475,
-},
-{
-  slug: "genesis-gv70-electrified-awd",
-  make: "Genesis",
-  model: "GV70",
-  variant: "Electrified AWD",
+    seats: 5,
 
-  bodyType: "SUV",
+    year: 2025,
 
-  price: 65415,
+    acceleration062: 4.9,
 
-  batterySize: 84,
+    vehicleLength: 5005,
+    vehicleWidth: 1925,
+    vehicleHeight: 1475,
+  },
 
-  rangeWltp: 298,
-  rangeReal: 255,
+  {
+    slug: "genesis-gv70-electrified-awd",
+    make: "Genesis",
+    model: "GV70",
+    variant: "Electrified AWD",
 
-  efficiency: 3.3,
+    bodyType: "SUV",
 
-  acCharge: 11,
-  dcCharge: 233,
+    price: 65415,
+    estimatedUsedPrice: 41995,
 
-  powerBhp: 490,
-  torqueNm: 700,
+    batterySize: 84,
 
-  driveType: "AWD",
+    rangeWltp: 298,
+    rangeReal: 255,
 
-  towLimit: 1800,
+    efficiency: 3.3,
 
-  bootSpace: 503,
+    acCharge: 11,
+    dcCharge: 233,
 
-  seats: 5,
+    powerBhp: 490,
+    torqueNm: 700,
 
-  year: 2025,
+    driveType: "AWD",
 
-  acceleration062: 4.2,
+    towLimit: 1800,
 
-  vehicleLength: 4715,
-  vehicleWidth: 1910,
-  vehicleHeight: 1630,
-},
+    bootSpace: 503,
+
+    seats: 5,
+
+    year: 2025,
+
+    acceleration062: 4.2,
+
+    vehicleLength: 4715,
+    vehicleWidth: 1910,
+    vehicleHeight: 1630,
+  },
 ];

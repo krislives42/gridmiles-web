@@ -1,82 +1,85 @@
 import { Vehicle } from "../types/vehicle";
 
 export const toyotaVehicles: Vehicle[] = [
-{
-  slug: "toyota-bz4x-vision-awd",
-  make: "Toyota",
-  model: "bZ4X",
-  variant: "Vision AWD",
+  {
+    slug: "toyota-bz4x-vision-awd",
+    make: "Toyota",
+    model: "bZ4X",
+    variant: "Vision AWD",
 
-  bodyType: "SUV",
+    bodyType: "SUV",
 
-  price: 49995,
+    price: 49995,
+    estimatedUsedPrice: 31995,
 
-  batterySize: 73.1,
+    batterySize: 73.1,
 
-  rangeWltp: 286,
-  rangeReal: 240,
+    rangeWltp: 286,
+    rangeReal: 240,
 
-  efficiency: 3.3,
+    efficiency: 3.3,
 
-  acCharge: 11,
-  dcCharge: 150,
+    acCharge: 11,
+    dcCharge: 150,
 
-  powerBhp: 218,
-  torqueNm: 337,
+    powerBhp: 218,
+    torqueNm: 337,
 
-  driveType: "AWD",
+    driveType: "AWD",
 
-  towLimit: 1500,
+    towLimit: 1500,
 
-  bootSpace: 452,
+    bootSpace: 452,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 6.9,
+    acceleration062: 6.9,
 
-  vehicleLength: 4690,
-  vehicleWidth: 1860,
-  vehicleHeight: 1650,
-},
-{
-  slug: "toyota-bz4x-motion",
-  make: "Toyota",
-  model: "bZ4X",
-  variant: "Motion",
+    vehicleLength: 4690,
+    vehicleWidth: 1860,
+    vehicleHeight: 1650,
+  },
 
-  bodyType: "SUV",
+  {
+    slug: "toyota-bz4x-motion",
+    make: "Toyota",
+    model: "bZ4X",
+    variant: "Motion",
 
-  price: 42995,
+    bodyType: "SUV",
 
-  batterySize: 73.1,
+    price: 42995,
+    estimatedUsedPrice: 27995,
 
-  rangeWltp: 317,
-  rangeReal: 265,
+    batterySize: 73.1,
 
-  efficiency: 3.6,
+    rangeWltp: 317,
+    rangeReal: 265,
 
-  acCharge: 11,
-  dcCharge: 150,
+    efficiency: 3.6,
 
-  powerBhp: 204,
-  torqueNm: 266,
+    acCharge: 11,
+    dcCharge: 150,
 
-  driveType: "FWD",
+    powerBhp: 204,
+    torqueNm: 266,
 
-  towLimit: 750,
+    driveType: "FWD",
 
-  bootSpace: 452,
+    towLimit: 750,
 
-  seats: 5,
+    bootSpace: 452,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 7.5,
+    year: 2025,
 
-  vehicleLength: 4690,
-  vehicleWidth: 1860,
-  vehicleHeight: 1650,
-},
+    acceleration062: 7.5,
+
+    vehicleLength: 4690,
+    vehicleWidth: 1860,
+    vehicleHeight: 1650,
+  },
 ];

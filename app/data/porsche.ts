@@ -1,200 +1,208 @@
 import { Vehicle } from "../types/vehicle";
 
 export const porscheVehicles: Vehicle[] = [
-{
-  slug: "porsche-macan-electric",
-  make: "Porsche",
-  model: "Macan Electric",
-  variant: "Electric",
+  {
+    slug: "porsche-macan-electric",
+    make: "Porsche",
+    model: "Macan Electric",
+    variant: "Electric",
 
-  bodyType: "SUV",
+    bodyType: "SUV",
 
-  price: 69700,
+    price: 69700,
+    estimatedUsedPrice: 57995,
 
-  batterySize: 100,
+    batterySize: 100,
 
-  rangeWltp: 398,
-  rangeReal: 335,
+    rangeWltp: 398,
+    rangeReal: 335,
 
-  efficiency: 3.4,
+    efficiency: 3.4,
 
-  acCharge: 11,
-  dcCharge: 270,
+    acCharge: 11,
+    dcCharge: 270,
 
-  powerBhp: 360,
-  torqueNm: 563,
+    powerBhp: 360,
+    torqueNm: 563,
 
-  driveType: "RWD",
+    driveType: "RWD",
 
-  towLimit: 2000,
+    towLimit: 2000,
 
-  bootSpace: 540,
+    bootSpace: 540,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 5.7,
+    acceleration062: 5.7,
 
-  vehicleLength: 4784,
-  vehicleWidth: 1938,
-  vehicleHeight: 1623,
-},
-{
-  slug: "porsche-macan-4",
-  make: "Porsche",
-  model: "Macan",
-  variant: "4",
+    vehicleLength: 4784,
+    vehicleWidth: 1938,
+    vehicleHeight: 1623,
+  },
 
-  bodyType: "SUV",
+  {
+    slug: "porsche-macan-4",
+    make: "Porsche",
+    model: "Macan",
+    variant: "4",
 
-  price: 72600,
+    bodyType: "SUV",
 
-  batterySize: 100,
+    price: 72600,
+    estimatedUsedPrice: 60995,
 
-  rangeWltp: 381,
-  rangeReal: 320,
+    batterySize: 100,
 
-  efficiency: 3.2,
+    rangeWltp: 381,
+    rangeReal: 320,
 
-  acCharge: 11,
-  dcCharge: 270,
+    efficiency: 3.2,
 
-  powerBhp: 408,
-  torqueNm: 650,
+    acCharge: 11,
+    dcCharge: 270,
 
-  driveType: "AWD",
+    powerBhp: 408,
+    torqueNm: 650,
 
-  towLimit: 2000,
+    driveType: "AWD",
 
-  bootSpace: 540,
+    towLimit: 2000,
 
-  seats: 5,
+    bootSpace: 540,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 5.2,
+    year: 2025,
 
-  vehicleLength: 4784,
-  vehicleWidth: 1938,
-  vehicleHeight: 1623,
-},
-{
-  slug: "porsche-taycan-rwd",
-  make: "Porsche",
-  model: "Taycan",
-  variant: "RWD",
+    acceleration062: 5.2,
 
-  bodyType: "Saloon",
+    vehicleLength: 4784,
+    vehicleWidth: 1938,
+    vehicleHeight: 1623,
+  },
 
-  price: 86700,
+  {
+    slug: "porsche-taycan-rwd",
+    make: "Porsche",
+    model: "Taycan",
+    variant: "RWD",
 
-  batterySize: 105,
+    bodyType: "Saloon",
 
-  rangeWltp: 421,
-  rangeReal: 355,
+    price: 86700,
+    estimatedUsedPrice: 69995,
 
-  efficiency: 4.0,
+    batterySize: 105,
 
-  acCharge: 11,
-  dcCharge: 320,
+    rangeWltp: 421,
+    rangeReal: 355,
 
-  powerBhp: 408,
-  torqueNm: 410,
+    efficiency: 4.0,
 
-  driveType: "RWD",
+    acCharge: 11,
+    dcCharge: 320,
 
-  towLimit: null,
+    powerBhp: 408,
+    torqueNm: 410,
 
-  bootSpace: 407,
+    driveType: "RWD",
 
-  seats: 4,
+    towLimit: null,
 
-  year: 2025,
+    bootSpace: 407,
 
-  acceleration062: 4.8,
+    seats: 4,
 
-  vehicleLength: 4963,
-  vehicleWidth: 1966,
-  vehicleHeight: 1381,
-},
-{
-  slug: "porsche-taycan-4s",
-  make: "Porsche",
-  model: "Taycan",
-  variant: "4S",
+    year: 2025,
 
-  bodyType: "Saloon",
+    acceleration062: 4.8,
 
-  price: 95600,
+    vehicleLength: 4963,
+    vehicleWidth: 1966,
+    vehicleHeight: 1381,
+  },
 
-  batterySize: 105,
+  {
+    slug: "porsche-taycan-4s",
+    make: "Porsche",
+    model: "Taycan",
+    variant: "4S",
 
-  rangeWltp: 399,
-  rangeReal: 335,
+    bodyType: "Saloon",
 
-  efficiency: 3.8,
+    price: 95600,
+    estimatedUsedPrice: 77995,
 
-  acCharge: 11,
-  dcCharge: 320,
+    batterySize: 105,
 
-  powerBhp: 544,
-  torqueNm: 695,
+    rangeWltp: 399,
+    rangeReal: 335,
 
-  driveType: "AWD",
+    efficiency: 3.8,
 
-  towLimit: null,
+    acCharge: 11,
+    dcCharge: 320,
 
-  bootSpace: 407,
+    powerBhp: 544,
+    torqueNm: 695,
 
-  seats: 4,
+    driveType: "AWD",
 
-  year: 2025,
+    towLimit: null,
 
-  acceleration062: 3.7,
+    bootSpace: 407,
 
-  vehicleLength: 4963,
-  vehicleWidth: 1966,
-  vehicleHeight: 1381,
-},
-{
-  slug: "porsche-macan-turbo",
-  make: "Porsche",
-  model: "Macan",
-  variant: "Turbo",
+    seats: 4,
 
-  bodyType: "SUV",
+    year: 2025,
 
-  price: 95600,
+    acceleration062: 3.7,
 
-  batterySize: 100,
+    vehicleLength: 4963,
+    vehicleWidth: 1966,
+    vehicleHeight: 1381,
+  },
 
-  rangeWltp: 366,
-  rangeReal: 305,
+  {
+    slug: "porsche-macan-turbo",
+    make: "Porsche",
+    model: "Macan",
+    variant: "Turbo",
 
-  efficiency: 3.1,
+    bodyType: "SUV",
 
-  acCharge: 11,
-  dcCharge: 270,
+    price: 95600,
+    estimatedUsedPrice: 79995,
 
-  powerBhp: 639,
-  torqueNm: 1130,
+    batterySize: 100,
 
-  driveType: "AWD",
+    rangeWltp: 366,
+    rangeReal: 305,
 
-  towLimit: 2000,
+    efficiency: 3.1,
 
-  bootSpace: 540,
+    acCharge: 11,
+    dcCharge: 270,
 
-  seats: 5,
+    powerBhp: 639,
+    torqueNm: 1130,
 
-  year: 2025,
+    driveType: "AWD",
 
-  acceleration062: 3.3,
+    towLimit: 2000,
 
-  vehicleLength: 4784,
-  vehicleWidth: 1938,
-  vehicleHeight: 1623,
-},
+    bootSpace: 540,
 
+    seats: 5,
+
+    year: 2025,
+
+    acceleration062: 3.3,
+
+    vehicleLength: 4784,
+    vehicleWidth: 1938,
+    vehicleHeight: 1623,
+  },
 ];

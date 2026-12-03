@@ -13,6 +13,7 @@ export const mgVehicles: Vehicle[] = [
     year: 2025,
 
     price: 39450,
+    estimatedUsedPrice: 27995,
 
     batterySize: 75,
 
@@ -54,6 +55,7 @@ export const mgVehicles: Vehicle[] = [
     year: 2025,
 
     price: 48495,
+    estimatedUsedPrice: 34995,
 
     batterySize: 100,
 
@@ -95,6 +97,7 @@ export const mgVehicles: Vehicle[] = [
     year: 2025,
 
     price: 48495,
+    estimatedUsedPrice: 34995,
 
     batterySize: 96.5,
 
@@ -136,6 +139,7 @@ export const mgVehicles: Vehicle[] = [
     year: 2025,
 
     price: 51495,
+    estimatedUsedPrice: 37995,
 
     batterySize: 96.5,
 
@@ -164,200 +168,209 @@ export const mgVehicles: Vehicle[] = [
     vehicleWidth: 1988,
     vehicleHeight: 1669,
   },
+
   {
-  slug: "mg-s5-ev-trophy-long-range",
-  make: "MG",
-  model: "S5 EV",
-  variant: "Trophy Long Range",
+    slug: "mg-s5-ev-trophy-long-range",
+    make: "MG",
+    model: "S5 EV",
+    variant: "Trophy Long Range",
 
-  bodyType: "SUV",
+    bodyType: "SUV",
 
-  year: 2025,
+    year: 2025,
 
-  price: 33995,
+    price: 33995,
+    estimatedUsedPrice: 23995,
 
-  batterySize: 64,
+    batterySize: 64,
 
-  rangeWltp: 298,
-  rangeReal: 250,
+    rangeWltp: 298,
+    rangeReal: 250,
 
-  efficiency: 3.9,
+    efficiency: 3.9,
 
-  acCharge: 11,
-  dcCharge: 139,
+    acCharge: 11,
+    dcCharge: 139,
 
-  powerBhp: 231,
-  torqueNm: 350,
+    powerBhp: 231,
+    torqueNm: 350,
 
-  driveType: "RWD",
+    driveType: "RWD",
 
-  towLimit: 1500,
+    towLimit: 1500,
 
-  bootSpace: 453,
+    bootSpace: 453,
 
-  seats: 5,
+    seats: 5,
 
-  acceleration062: 6.3,
+    acceleration062: 6.3,
 
-  vehicleLength: 4476,
-  vehicleWidth: 1849,
-  vehicleHeight: 1621,
-},
-{
-  slug: "mg4-extended-range",
-  make: "MG",
-  model: "MG4",
-  variant: "Extended Range",
+    vehicleLength: 4476,
+    vehicleWidth: 1849,
+    vehicleHeight: 1621,
+  },
 
-  bodyType: "Hatchback",
+  {
+    slug: "mg4-extended-range",
+    make: "MG",
+    model: "MG4",
+    variant: "Extended Range",
 
-  year: 2025,
+    bodyType: "Hatchback",
 
-  price: 33295,
+    year: 2025,
 
-  batterySize: 77,
+    price: 33295,
+    estimatedUsedPrice: 22995,
 
-  rangeWltp: 323,
-  rangeReal: 270,
+    batterySize: 77,
 
-  efficiency: 4.1,
+    rangeWltp: 323,
+    rangeReal: 270,
 
-  acCharge: 11,
-  dcCharge: 144,
+    efficiency: 4.1,
 
-  powerBhp: 245,
-  torqueNm: 350,
+    acCharge: 11,
+    dcCharge: 144,
 
-  driveType: "RWD",
+    powerBhp: 245,
+    torqueNm: 350,
 
-  towLimit: 500,
+    driveType: "RWD",
 
-  bootSpace: 363,
+    towLimit: 500,
 
-  seats: 5,
+    bootSpace: 363,
 
-  acceleration062: 6.5,
+    seats: 5,
 
-  vehicleLength: 4287,
-  vehicleWidth: 1836,
-  vehicleHeight: 1504,
-},
-{
-  slug: "mg4-xpower",
-  make: "MG",
-  model: "MG4",
-  variant: "XPower",
+    acceleration062: 6.5,
 
-  bodyType: "Hatchback",
+    vehicleLength: 4287,
+    vehicleWidth: 1836,
+    vehicleHeight: 1504,
+  },
 
-  year: 2025,
+  {
+    slug: "mg4-xpower",
+    make: "MG",
+    model: "MG4",
+    variant: "XPower",
 
-  price: 36995,
+    bodyType: "Hatchback",
 
-  batterySize: 64,
+    year: 2025,
 
-  rangeWltp: 239,
-  rangeReal: 210,
+    price: 36995,
+    estimatedUsedPrice: 26995,
 
-  efficiency: 3.3,
+    batterySize: 64,
 
-  acCharge: 11,
-  dcCharge: 144,
+    rangeWltp: 239,
+    rangeReal: 210,
 
-  powerBhp: 429,
-  torqueNm: 600,
+    efficiency: 3.3,
 
-  driveType: "AWD",
+    acCharge: 11,
+    dcCharge: 144,
 
-  towLimit: 500,
+    powerBhp: 429,
+    torqueNm: 600,
 
-  bootSpace: 363,
+    driveType: "AWD",
 
-  seats: 5,
+    towLimit: 500,
 
-  acceleration062: 3.8,
+    bootSpace: 363,
 
-  vehicleLength: 4287,
-  vehicleWidth: 1836,
-  vehicleHeight: 1516,
-},
-{
-  slug: "mg-cyberster-trophy",
-  make: "MG",
-  model: "Cyberster",
-  variant: "Trophy",
+    seats: 5,
 
-  bodyType: "Convertible",
+    acceleration062: 3.8,
 
-  price: 54995,
+    vehicleLength: 4287,
+    vehicleWidth: 1836,
+    vehicleHeight: 1516,
+  },
 
-  batterySize: 77,
+  {
+    slug: "mg-cyberster-trophy",
+    make: "MG",
+    model: "Cyberster",
+    variant: "Trophy",
 
-  rangeWltp: 316,
-  rangeReal: 265,
+    bodyType: "Convertible",
 
-  efficiency: 3.4,
+    price: 54995,
+    estimatedUsedPrice: 39995,
 
-  acCharge: 11,
-  dcCharge: 144,
+    batterySize: 77,
 
-  powerBhp: 340,
-  torqueNm: 475,
+    rangeWltp: 316,
+    rangeReal: 265,
 
-  driveType: "RWD",
+    efficiency: 3.4,
 
-  towLimit: null,
+    acCharge: 11,
+    dcCharge: 144,
 
-  bootSpace: 249,
+    powerBhp: 340,
+    torqueNm: 475,
 
-  seats: 2,
+    driveType: "RWD",
 
-  year: 2025,
+    towLimit: null,
 
-  acceleration062: 5.0,
+    bootSpace: 249,
 
-  vehicleLength: 4535,
-  vehicleWidth: 1913,
-  vehicleHeight: 1329,
-},
-{
-  slug: "mg-cyberster-gt",
-  make: "MG",
-  model: "Cyberster",
-  variant: "GT",
+    seats: 2,
 
-  bodyType: "Convertible",
+    year: 2025,
 
-  price: 59995,
+    acceleration062: 5.0,
 
-  batterySize: 77,
+    vehicleLength: 4535,
+    vehicleWidth: 1913,
+    vehicleHeight: 1329,
+  },
 
-  rangeWltp: 276,
-  rangeReal: 235,
+  {
+    slug: "mg-cyberster-gt",
+    make: "MG",
+    model: "Cyberster",
+    variant: "GT",
 
-  efficiency: 3.0,
+    bodyType: "Convertible",
 
-  acCharge: 11,
-  dcCharge: 144,
+    price: 59995,
+    estimatedUsedPrice: 44995,
 
-  powerBhp: 503,
-  torqueNm: 725,
+    batterySize: 77,
 
-  driveType: "AWD",
+    rangeWltp: 276,
+    rangeReal: 235,
 
-  towLimit: null,
+    efficiency: 3.0,
 
-  bootSpace: 249,
+    acCharge: 11,
+    dcCharge: 144,
 
-  seats: 2,
+    powerBhp: 503,
+    torqueNm: 725,
 
-  year: 2025,
+    driveType: "AWD",
 
-  acceleration062: 3.2,
+    towLimit: null,
 
-  vehicleLength: 4535,
-  vehicleWidth: 1913,
-  vehicleHeight: 1329,
-},
+    bootSpace: 249,
 
+    seats: 2,
+
+    year: 2025,
+
+    acceleration062: 3.2,
+
+    vehicleLength: 4535,
+    vehicleWidth: 1913,
+    vehicleHeight: 1329,
+  },
 ];

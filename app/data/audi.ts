@@ -2,83 +2,87 @@ import { Vehicle } from "../types/vehicle";
 
 export const audiVehicles: Vehicle[] = [
   {
-  slug: "audi-a6-e-tron-performance",
-  make: "Audi",
-  model: "A6 e-tron",
-  variant: "Performance",
+    slug: "audi-a6-e-tron-performance",
+    make: "Audi",
+    model: "A6 e-tron",
+    variant: "Performance",
 
-  bodyType: "Saloon",
+    bodyType: "Saloon",
 
-  price: 69950,
+    price: 69950,
+    estimatedUsedPrice: 49995,
 
-  batterySize: 100,
+    batterySize: 100,
 
-  rangeWltp: 463,
-  rangeReal: 390,
+    rangeWltp: 463,
+    rangeReal: 390,
 
-  efficiency: 4.6,
+    efficiency: 4.6,
 
-  acCharge: 11,
-  dcCharge: 270,
+    acCharge: 11,
+    dcCharge: 270,
 
-  powerBhp: 381,
-  torqueNm: 565,
+    powerBhp: 381,
+    torqueNm: 565,
 
-  driveType: "RWD",
+    driveType: "RWD",
 
-  towLimit: 2100,
+    towLimit: 2100,
 
-  bootSpace: 502,
+    bootSpace: 502,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 5.4,
+    acceleration062: 5.4,
 
-  vehicleLength: 4928,
-  vehicleWidth: 1923,
-  vehicleHeight: 1487,
-},
-{
-  slug: "audi-a6-e-tron-avant-performance",
-  make: "Audi",
-  model: "A6 e-tron Avant",
-  variant: "Performance",
+    vehicleLength: 4928,
+    vehicleWidth: 1923,
+    vehicleHeight: 1487,
+  },
 
-  bodyType: "Estate",
+  {
+    slug: "audi-a6-e-tron-avant-performance",
+    make: "Audi",
+    model: "A6 e-tron Avant",
+    variant: "Performance",
 
-  price: 71950,
+    bodyType: "Estate",
 
-  batterySize: 100,
+    price: 71950,
+    estimatedUsedPrice: 51995,
 
-  rangeWltp: 437,
-  rangeReal: 370,
+    batterySize: 100,
 
-  efficiency: 4.4,
+    rangeWltp: 437,
+    rangeReal: 370,
 
-  acCharge: 11,
-  dcCharge: 270,
+    efficiency: 4.4,
 
-  powerBhp: 381,
-  torqueNm: 565,
+    acCharge: 11,
+    dcCharge: 270,
 
-  driveType: "RWD",
+    powerBhp: 381,
+    torqueNm: 565,
 
-  towLimit: 2100,
+    driveType: "RWD",
 
-  bootSpace: 502,
+    towLimit: 2100,
 
-  seats: 5,
+    bootSpace: 502,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 5.4,
+    year: 2025,
 
-  vehicleLength: 4928,
-  vehicleWidth: 1923,
-  vehicleHeight: 1527,
-},
+    acceleration062: 5.4,
+
+    vehicleLength: 4928,
+    vehicleWidth: 1923,
+    vehicleHeight: 1527,
+  },
+
   {
     slug: "audi-q4-e-tron-45",
     make: "Audi",
@@ -88,6 +92,7 @@ export const audiVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 51500,
+    estimatedUsedPrice: 32995,
 
     batterySize: 82,
 
@@ -128,6 +133,7 @@ export const audiVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 68975,
+    estimatedUsedPrice: 49995,
 
     batterySize: 100,
 
@@ -168,6 +174,7 @@ export const audiVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 92950,
+    estimatedUsedPrice: 69995,
 
     batterySize: 100,
 

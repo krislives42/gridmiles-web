@@ -35,6 +35,9 @@ import { subaruVehicles } from "./subaru";
 import { omodaVehicles } from "./omoda";
 
 
+import { mazdaVehicles } from "./mazda";
+
+
 export const vehicles = [
   ...mgVehicles,
   ...bydVehicles,
@@ -71,4 +74,5 @@ export const vehicles = [
   ...vauxhallVehicles,
   ...subaruVehicles,
   ...omodaVehicles,
+  ...mazdaVehicles,
 ];

@@ -1,161 +1,167 @@
 import { Vehicle } from "../types/vehicle";
 
 export const vauxhallVehicles: Vehicle[] = [
-    
-    {
-  slug: "vauxhall-astra-electric-ultimate",
-  make: "Vauxhall",
-  model: "Astra Electric",
-  variant: "Ultimate",
+  {
+    slug: "vauxhall-astra-electric-ultimate",
+    make: "Vauxhall",
+    model: "Astra Electric",
+    variant: "Ultimate",
 
-  bodyType: "Hatchback",
+    bodyType: "Hatchback",
 
-  price: 38995,
+    price: 38995,
+    estimatedUsedPrice: 23995,
 
-  batterySize: 54,
+    batterySize: 54,
 
-  rangeWltp: 258,
-  rangeReal: 220,
+    rangeWltp: 258,
+    rangeReal: 220,
 
-  efficiency: 4.1,
+    efficiency: 4.1,
 
-  acCharge: 11,
-  dcCharge: 100,
+    acCharge: 11,
+    dcCharge: 100,
 
-  powerBhp: 156,
-  torqueNm: 270,
+    powerBhp: 156,
+    torqueNm: 270,
 
-  driveType: "FWD",
+    driveType: "FWD",
 
-  towLimit: null,
+    towLimit: null,
 
-  bootSpace: 352,
+    bootSpace: 352,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 9.2,
+    acceleration062: 9.2,
 
-  vehicleLength: 4374,
-  vehicleWidth: 1860,
-  vehicleHeight: 1441,
-},
-{
-  slug: "vauxhall-grandland-electric-ultimate",
-  make: "Vauxhall",
-  model: "Grandland Electric",
-  variant: "Ultimate",
+    vehicleLength: 4374,
+    vehicleWidth: 1860,
+    vehicleHeight: 1441,
+  },
 
-  bodyType: "SUV",
+  {
+    slug: "vauxhall-grandland-electric-ultimate",
+    make: "Vauxhall",
+    model: "Grandland Electric",
+    variant: "Ultimate",
 
-  price: 44995,
+    bodyType: "SUV",
 
-  batterySize: 73,
+    price: 44995,
+    estimatedUsedPrice: 29995,
 
-  rangeWltp: 325,
-  rangeReal: 275,
+    batterySize: 73,
 
-  efficiency: 3.8,
+    rangeWltp: 325,
+    rangeReal: 275,
 
-  acCharge: 11,
-  dcCharge: 160,
+    efficiency: 3.8,
 
-  powerBhp: 213,
-  torqueNm: 345,
+    acCharge: 11,
+    dcCharge: 160,
 
-  driveType: "FWD",
+    powerBhp: 213,
+    torqueNm: 345,
 
-  towLimit: 1250,
+    driveType: "FWD",
 
-  bootSpace: 550,
+    towLimit: 1250,
 
-  seats: 5,
+    bootSpace: 550,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 9.0,
+    year: 2025,
 
-  vehicleLength: 4650,
-  vehicleWidth: 1905,
-  vehicleHeight: 1660,
-},
-{
-  slug: "vauxhall-corsa-electric-ultimate",
-  make: "Vauxhall",
-  model: "Corsa Electric",
-  variant: "Ultimate",
+    acceleration062: 9.0,
 
-  bodyType: "Hatchback",
+    vehicleLength: 4650,
+    vehicleWidth: 1905,
+    vehicleHeight: 1660,
+  },
 
-  price: 35995,
+  {
+    slug: "vauxhall-corsa-electric-ultimate",
+    make: "Vauxhall",
+    model: "Corsa Electric",
+    variant: "Ultimate",
 
-  batterySize: 51,
+    bodyType: "Hatchback",
 
-  rangeWltp: 246,
-  rangeReal: 210,
+    price: 35995,
+    estimatedUsedPrice: 21995,
 
-  efficiency: 4.1,
+    batterySize: 51,
 
-  acCharge: 11,
-  dcCharge: 100,
+    rangeWltp: 246,
+    rangeReal: 210,
 
-  powerBhp: 156,
-  torqueNm: 260,
+    efficiency: 4.1,
 
-  driveType: "FWD",
+    acCharge: 11,
+    dcCharge: 100,
 
-  towLimit: null,
+    powerBhp: 156,
+    torqueNm: 260,
 
-  bootSpace: 267,
+    driveType: "FWD",
 
-  seats: 5,
+    towLimit: null,
 
-  year: 2025,
+    bootSpace: 267,
 
-  acceleration062: 8.1,
+    seats: 5,
 
-  vehicleLength: 4061,
-  vehicleWidth: 1765,
-  vehicleHeight: 1435,
-},
-{
-  slug: "vauxhall-mokka-electric-ultimate",
-  make: "Vauxhall",
-  model: "Mokka Electric",
-  variant: "Ultimate",
+    year: 2025,
 
-  bodyType: "SUV",
+    acceleration062: 8.1,
 
-  price: 38995,
+    vehicleLength: 4061,
+    vehicleWidth: 1765,
+    vehicleHeight: 1435,
+  },
 
-  batterySize: 54,
+  {
+    slug: "vauxhall-mokka-electric-ultimate",
+    make: "Vauxhall",
+    model: "Mokka Electric",
+    variant: "Ultimate",
 
-  rangeWltp: 252,
-  rangeReal: 215,
+    bodyType: "SUV",
 
-  efficiency: 4.0,
+    price: 38995,
+    estimatedUsedPrice: 24995,
 
-  acCharge: 11,
-  dcCharge: 100,
+    batterySize: 54,
 
-  powerBhp: 156,
-  torqueNm: 270,
+    rangeWltp: 252,
+    rangeReal: 215,
 
-  driveType: "FWD",
+    efficiency: 4.0,
 
-  towLimit: null,
+    acCharge: 11,
+    dcCharge: 100,
 
-  bootSpace: 350,
+    powerBhp: 156,
+    torqueNm: 270,
 
-  seats: 5,
+    driveType: "FWD",
 
-  year: 2025,
+    towLimit: null,
 
-  acceleration062: 9.0,
+    bootSpace: 350,
 
-  vehicleLength: 4151,
-  vehicleWidth: 1791,
-  vehicleHeight: 1534,
-},
+    seats: 5,
+
+    year: 2025,
+
+    acceleration062: 9.0,
+
+    vehicleLength: 4151,
+    vehicleWidth: 1791,
+    vehicleHeight: 1534,
+  },
 ];

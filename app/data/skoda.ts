@@ -10,6 +10,7 @@ export const skodaVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 44995,
+    estimatedUsedPrice: 30995,
 
     batterySize: 82,
 
@@ -50,6 +51,7 @@ export const skodaVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 46995,
+    estimatedUsedPrice: 33995,
 
     batterySize: 82,
 

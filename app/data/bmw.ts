@@ -10,6 +10,7 @@ export const bmwVehicles: Vehicle[] = [
     bodyType: "Saloon",
 
     price: 51995,
+    estimatedUsedPrice: 33995,
 
     batterySize: 81.5,
 
@@ -50,6 +51,7 @@ export const bmwVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 74795,
+    estimatedUsedPrice: 49995,
 
     batterySize: 94.8,
 
@@ -80,200 +82,209 @@ export const bmwVehicles: Vehicle[] = [
     vehicleWidth: 1967,
     vehicleHeight: 1695,
   },
-  
+
   {
-  slug: "bmw-ix-xdrive60",
-  make: "BMW",
-  model: "iX",
-  variant: "xDrive60",
+    slug: "bmw-ix-xdrive60",
+    make: "BMW",
+    model: "iX",
+    variant: "xDrive60",
 
-  bodyType: "SUV",
+    bodyType: "SUV",
 
-  price: 92395,
+    price: 92395,
+    estimatedUsedPrice: 64995,
 
-  batterySize: 109.1,
+    batterySize: 109.1,
 
-  rangeWltp: 426,
-  rangeReal: 360,
+    rangeWltp: 426,
+    rangeReal: 360,
 
-  efficiency: 3.3,
+    efficiency: 3.3,
 
-  acCharge: 22,
-  dcCharge: 195,
+    acCharge: 22,
+    dcCharge: 195,
 
-  powerBhp: 544,
-  torqueNm: 765,
+    powerBhp: 544,
+    torqueNm: 765,
 
-  driveType: "AWD",
+    driveType: "AWD",
 
-  towLimit: 2500,
+    towLimit: 2500,
 
-  bootSpace: 500,
+    bootSpace: 500,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 4.6,
+    acceleration062: 4.6,
 
-  vehicleLength: 4953,
-  vehicleWidth: 1967,
-  vehicleHeight: 1695,
-},
-{
-  slug: "bmw-ix1-xdrive30",
-  make: "BMW",
-  model: "iX1",
-  variant: "xDrive30",
+    vehicleLength: 4953,
+    vehicleWidth: 1967,
+    vehicleHeight: 1695,
+  },
 
-  bodyType: "SUV",
+  {
+    slug: "bmw-ix1-xdrive30",
+    make: "BMW",
+    model: "iX1",
+    variant: "xDrive30",
 
-  price: 52025,
+    bodyType: "SUV",
 
-  batterySize: 64.7,
+    price: 52025,
+    estimatedUsedPrice: 34995,
 
-  rangeWltp: 272,
-  rangeReal: 230,
+    batterySize: 64.7,
 
-  efficiency: 3.6,
+    rangeWltp: 272,
+    rangeReal: 230,
 
-  acCharge: 11,
-  dcCharge: 130,
+    efficiency: 3.6,
 
-  powerBhp: 313,
-  torqueNm: 494,
+    acCharge: 11,
+    dcCharge: 130,
 
-  driveType: "AWD",
+    powerBhp: 313,
+    torqueNm: 494,
 
-  towLimit: 1200,
+    driveType: "AWD",
 
-  bootSpace: 490,
+    towLimit: 1200,
 
-  seats: 5,
+    bootSpace: 490,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 5.6,
+    year: 2025,
 
-  vehicleLength: 4500,
-  vehicleWidth: 1845,
-  vehicleHeight: 1642,
-},
-{
-  slug: "bmw-ix2-xdrive30",
-  make: "BMW",
-  model: "iX2",
-  variant: "xDrive30",
+    acceleration062: 5.6,
 
-  bodyType: "SUV",
+    vehicleLength: 4500,
+    vehicleWidth: 1845,
+    vehicleHeight: 1642,
+  },
 
-  price: 54455,
+  {
+    slug: "bmw-ix2-xdrive30",
+    make: "BMW",
+    model: "iX2",
+    variant: "xDrive30",
 
-  batterySize: 64.7,
+    bodyType: "SUV",
 
-  rangeWltp: 266,
-  rangeReal: 225,
+    price: 54455,
+    estimatedUsedPrice: 36995,
 
-  efficiency: 3.5,
+    batterySize: 64.7,
 
-  acCharge: 11,
-  dcCharge: 130,
+    rangeWltp: 266,
+    rangeReal: 225,
 
-  powerBhp: 313,
-  torqueNm: 494,
+    efficiency: 3.5,
 
-  driveType: "AWD",
+    acCharge: 11,
+    dcCharge: 130,
 
-  towLimit: 1200,
+    powerBhp: 313,
+    torqueNm: 494,
 
-  bootSpace: 525,
+    driveType: "AWD",
 
-  seats: 5,
+    towLimit: 1200,
 
-  year: 2025,
+    bootSpace: 525,
 
-  acceleration062: 5.6,
+    seats: 5,
 
-  vehicleLength: 4554,
-  vehicleWidth: 1845,
-  vehicleHeight: 1560,
-},
-{
-  slug: "bmw-i5-edrive40",
-  make: "BMW",
-  model: "i5",
-  variant: "eDrive40",
+    year: 2025,
 
-  bodyType: "Saloon",
+    acceleration062: 5.6,
 
-  price: 73965,
+    vehicleLength: 4554,
+    vehicleWidth: 1845,
+    vehicleHeight: 1560,
+  },
 
-  batterySize: 81.2,
+  {
+    slug: "bmw-i5-edrive40",
+    make: "BMW",
+    model: "i5",
+    variant: "eDrive40",
 
-  rangeWltp: 357,
-  rangeReal: 300,
+    bodyType: "Saloon",
 
-  efficiency: 3.7,
+    price: 73965,
+    estimatedUsedPrice: 52995,
 
-  acCharge: 11,
-  dcCharge: 205,
+    batterySize: 81.2,
 
-  powerBhp: 340,
-  torqueNm: 430,
+    rangeWltp: 357,
+    rangeReal: 300,
 
-  driveType: "RWD",
+    efficiency: 3.7,
 
-  towLimit: 1500,
+    acCharge: 11,
+    dcCharge: 205,
 
-  bootSpace: 490,
+    powerBhp: 340,
+    torqueNm: 430,
 
-  seats: 5,
+    driveType: "RWD",
 
-  year: 2025,
+    towLimit: 1500,
 
-  acceleration062: 6.0,
+    bootSpace: 490,
 
-  vehicleLength: 5060,
-  vehicleWidth: 1900,
-  vehicleHeight: 1515,
-},
-{
-  slug: "bmw-i5-xdrive40",
-  make: "BMW",
-  model: "i5",
-  variant: "xDrive40",
+    seats: 5,
 
-  bodyType: "Saloon",
+    year: 2025,
 
-  price: 77865,
+    acceleration062: 6.0,
 
-  batterySize: 81.2,
+    vehicleLength: 5060,
+    vehicleWidth: 1900,
+    vehicleHeight: 1515,
+  },
 
-  rangeWltp: 339,
-  rangeReal: 285,
+  {
+    slug: "bmw-i5-xdrive40",
+    make: "BMW",
+    model: "i5",
+    variant: "xDrive40",
 
-  efficiency: 3.5,
+    bodyType: "Saloon",
 
-  acCharge: 11,
-  dcCharge: 205,
+    price: 77865,
+    estimatedUsedPrice: 55995,
 
-  powerBhp: 394,
-  torqueNm: 590,
+    batterySize: 81.2,
 
-  driveType: "AWD",
+    rangeWltp: 339,
+    rangeReal: 285,
 
-  towLimit: 1500,
+    efficiency: 3.5,
 
-  bootSpace: 490,
+    acCharge: 11,
+    dcCharge: 205,
 
-  seats: 5,
+    powerBhp: 394,
+    torqueNm: 590,
 
-  year: 2025,
+    driveType: "AWD",
 
-  acceleration062: 5.4,
+    towLimit: 1500,
 
-  vehicleLength: 5060,
-  vehicleWidth: 1900,
-  vehicleHeight: 1515,
-},
+    bootSpace: 490,
+
+    seats: 5,
+
+    year: 2025,
+
+    acceleration062: 5.4,
+
+    vehicleLength: 5060,
+    vehicleWidth: 1900,
+    vehicleHeight: 1515,
+  },
 ];

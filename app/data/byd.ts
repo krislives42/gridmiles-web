@@ -2,83 +2,87 @@ import { Vehicle } from "../types/vehicle";
 
 export const bydVehicles: Vehicle[] = [
   {
-  slug: "byd-dolphin-comfort",
-  make: "BYD",
-  model: "Dolphin",
-  variant: "Comfort",
+    slug: "byd-dolphin-comfort",
+    make: "BYD",
+    model: "Dolphin",
+    variant: "Comfort",
 
-  bodyType: "Hatchback",
+    bodyType: "Hatchback",
 
-  price: 30995,
+    price: 30995,
+    estimatedUsedPrice: 20995,
 
-  batterySize: 60.4,
+    batterySize: 60.4,
 
-  rangeWltp: 265,
-  rangeReal: 225,
+    rangeWltp: 265,
+    rangeReal: 225,
 
-  efficiency: 3.7,
+    efficiency: 3.7,
 
-  acCharge: 11,
-  dcCharge: 88,
+    acCharge: 11,
+    dcCharge: 88,
 
-  powerBhp: 204,
-  torqueNm: 310,
+    powerBhp: 204,
+    torqueNm: 310,
 
-  driveType: "FWD",
+    driveType: "FWD",
 
-  towLimit: null,
+    towLimit: null,
 
-  bootSpace: 345,
+    bootSpace: 345,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 7.0,
+    acceleration062: 7.0,
 
-  vehicleLength: 4290,
-  vehicleWidth: 1770,
-  vehicleHeight: 1570,
-},
-{
-  slug: "byd-dolphin-design",
-  make: "BYD",
-  model: "Dolphin",
-  variant: "Design",
+    vehicleLength: 4290,
+    vehicleWidth: 1770,
+    vehicleHeight: 1570,
+  },
 
-  bodyType: "Hatchback",
+  {
+    slug: "byd-dolphin-design",
+    make: "BYD",
+    model: "Dolphin",
+    variant: "Design",
 
-  price: 36495,
+    bodyType: "Hatchback",
 
-  batterySize: 60.4,
+    price: 36495,
+    estimatedUsedPrice: 24995,
 
-  rangeWltp: 265,
-  rangeReal: 225,
+    batterySize: 60.4,
 
-  efficiency: 3.7,
+    rangeWltp: 265,
+    rangeReal: 225,
 
-  acCharge: 11,
-  dcCharge: 88,
+    efficiency: 3.7,
 
-  powerBhp: 204,
-  torqueNm: 310,
+    acCharge: 11,
+    dcCharge: 88,
 
-  driveType: "FWD",
+    powerBhp: 204,
+    torqueNm: 310,
 
-  towLimit: null,
+    driveType: "FWD",
 
-  bootSpace: 345,
+    towLimit: null,
 
-  seats: 5,
+    bootSpace: 345,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 7.0,
+    year: 2025,
 
-  vehicleLength: 4290,
-  vehicleWidth: 1770,
-  vehicleHeight: 1570,
-},
+    acceleration062: 7.0,
+
+    vehicleLength: 4290,
+    vehicleWidth: 1770,
+    vehicleHeight: 1570,
+  },
+
   {
     slug: "byd-seal-design",
     make: "BYD",
@@ -88,6 +92,7 @@ export const bydVehicles: Vehicle[] = [
     bodyType: "Saloon",
 
     price: 45995,
+    estimatedUsedPrice: 29995,
 
     batterySize: 82.5,
 
@@ -128,6 +133,7 @@ export const bydVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 58990,
+    estimatedUsedPrice: 39995,
 
     batterySize: 91.3,
 

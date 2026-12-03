@@ -10,6 +10,7 @@ export const kiaVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 45385,
+    estimatedUsedPrice: 29995,
 
     batterySize: 84,
 
@@ -50,6 +51,7 @@ export const kiaVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 73995,
+    estimatedUsedPrice: 57995,
 
     batterySize: 99.8,
 
@@ -80,160 +82,168 @@ export const kiaVehicles: Vehicle[] = [
     vehicleWidth: 1980,
     vehicleHeight: 1780,
   },
+
   {
-  slug: "kia-ev6-gt-line-s-awd",
-  make: "Kia",
-  model: "EV6",
-  variant: "GT-Line S AWD",
+    slug: "kia-ev6-gt-line-s-awd",
+    make: "Kia",
+    model: "EV6",
+    variant: "GT-Line S AWD",
 
-  bodyType: "SUV",
+    bodyType: "SUV",
 
-  price: 57585,
+    price: 57585,
+    estimatedUsedPrice: 39995,
 
-  batterySize: 84,
+    batterySize: 84,
 
-  rangeWltp: 336,
-  rangeReal: 285,
+    rangeWltp: 336,
+    rangeReal: 285,
 
-  efficiency: 3.4,
+    efficiency: 3.4,
 
-  acCharge: 11,
-  dcCharge: 258,
+    acCharge: 11,
+    dcCharge: 258,
 
-  powerBhp: 320,
-  torqueNm: 605,
+    powerBhp: 320,
+    torqueNm: 605,
 
-  driveType: "AWD",
+    driveType: "AWD",
 
-  towLimit: 1800,
+    towLimit: 1800,
 
-  bootSpace: 490,
+    bootSpace: 490,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 5.3,
+    acceleration062: 5.3,
 
-  vehicleLength: 4695,
-  vehicleWidth: 1880,
-  vehicleHeight: 1550,
-},
-{
-  slug: "kia-ev9-air",
-  make: "Kia",
-  model: "EV9",
-  variant: "Air",
+    vehicleLength: 4695,
+    vehicleWidth: 1880,
+    vehicleHeight: 1550,
+  },
 
-  bodyType: "SUV",
+  {
+    slug: "kia-ev9-air",
+    make: "Kia",
+    model: "EV9",
+    variant: "Air",
 
-  price: 65995,
+    bodyType: "SUV",
 
-  batterySize: 99.8,
+    price: 65995,
+    estimatedUsedPrice: 49995,
 
-  rangeWltp: 349,
-  rangeReal: 295,
+    batterySize: 99.8,
 
-  efficiency: 3.0,
+    rangeWltp: 349,
+    rangeReal: 295,
 
-  acCharge: 11,
-  dcCharge: 210,
+    efficiency: 3.0,
 
-  powerBhp: 201,
-  torqueNm: 350,
+    acCharge: 11,
+    dcCharge: 210,
 
-  driveType: "RWD",
+    powerBhp: 201,
+    torqueNm: 350,
 
-  towLimit: 900,
+    driveType: "RWD",
 
-  bootSpace: 828,
+    towLimit: 900,
 
-  seats: 7,
+    bootSpace: 828,
 
-  year: 2025,
+    seats: 7,
 
-  acceleration062: 9.4,
+    year: 2025,
 
-  vehicleLength: 5010,
-  vehicleWidth: 1980,
-  vehicleHeight: 1780,
-},
-{
-  slug: "kia-ev3-long-range",
-  make: "Kia",
-  model: "EV3",
-  variant: "Long Range",
+    acceleration062: 9.4,
 
-  bodyType: "SUV",
+    vehicleLength: 5010,
+    vehicleWidth: 1980,
+    vehicleHeight: 1780,
+  },
 
-  price: 36995,
+  {
+    slug: "kia-ev3-long-range",
+    make: "Kia",
+    model: "EV3",
+    variant: "Long Range",
 
-  batterySize: 81.4,
+    bodyType: "SUV",
 
-  rangeWltp: 375,
-  rangeReal: 315,
+    price: 36995,
+    estimatedUsedPrice: 26995,
 
-  efficiency: 4.1,
+    batterySize: 81.4,
 
-  acCharge: 11,
-  dcCharge: 128,
+    rangeWltp: 375,
+    rangeReal: 315,
 
-  powerBhp: 201,
-  torqueNm: 283,
+    efficiency: 4.1,
 
-  driveType: "FWD",
+    acCharge: 11,
+    dcCharge: 128,
 
-  towLimit: 1000,
+    powerBhp: 201,
+    torqueNm: 283,
 
-  bootSpace: 460,
+    driveType: "FWD",
 
-  seats: 5,
+    towLimit: 1000,
 
-  year: 2025,
+    bootSpace: 460,
 
-  acceleration062: 7.7,
+    seats: 5,
 
-  vehicleLength: 4300,
-  vehicleWidth: 1850,
-  vehicleHeight: 1560,
-},
-{
-  slug: "kia-ev6-gt",
-  make: "Kia",
-  model: "EV6",
-  variant: "GT",
+    year: 2025,
 
-  bodyType: "SUV",
+    acceleration062: 7.7,
 
-  price: 61995,
+    vehicleLength: 4300,
+    vehicleWidth: 1850,
+    vehicleHeight: 1560,
+  },
 
-  batterySize: 84,
+  {
+    slug: "kia-ev6-gt",
+    make: "Kia",
+    model: "EV6",
+    variant: "GT",
 
-  rangeWltp: 279,
-  rangeReal: 235,
+    bodyType: "SUV",
 
-  efficiency: 2.8,
+    price: 61995,
+    estimatedUsedPrice: 44995,
 
-  acCharge: 11,
-  dcCharge: 258,
+    batterySize: 84,
 
-  powerBhp: 641,
-  torqueNm: 770,
+    rangeWltp: 279,
+    rangeReal: 235,
 
-  driveType: "AWD",
+    efficiency: 2.8,
 
-  towLimit: 1800,
+    acCharge: 11,
+    dcCharge: 258,
 
-  bootSpace: 480,
+    powerBhp: 641,
+    torqueNm: 770,
 
-  seats: 5,
+    driveType: "AWD",
 
-  year: 2025,
+    towLimit: 1800,
 
-  acceleration062: 3.5,
+    bootSpace: 480,
 
-  vehicleLength: 4695,
-  vehicleWidth: 1890,
-  vehicleHeight: 1545,
-},
+    seats: 5,
+
+    year: 2025,
+
+    acceleration062: 3.5,
+
+    vehicleLength: 4695,
+    vehicleWidth: 1890,
+    vehicleHeight: 1545,
+  },
 ];

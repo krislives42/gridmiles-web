@@ -10,6 +10,7 @@ export const teslaVehicles: Vehicle[] = [
     bodyType: "Saloon",
 
     price: 39990,
+    estimatedUsedPrice: 24995,
 
     batterySize: 60,
 
@@ -50,6 +51,7 @@ export const teslaVehicles: Vehicle[] = [
     bodyType: "SUV",
 
     price: 44990,
+    estimatedUsedPrice: 29995,
 
     batterySize: 75,
 
@@ -80,161 +82,168 @@ export const teslaVehicles: Vehicle[] = [
     vehicleWidth: 1921,
     vehicleHeight: 1624,
   },
+
   {
-  slug: "tesla-model-3-long-range-awd",
-  make: "Tesla",
-  model: "Model 3",
-  variant: "Long Range AWD",
+    slug: "tesla-model-3-long-range-awd",
+    make: "Tesla",
+    model: "Model 3",
+    variant: "Long Range AWD",
 
-  bodyType: "Saloon",
+    bodyType: "Saloon",
 
-  price: 49990,
+    price: 49990,
+    estimatedUsedPrice: 33995,
 
-  batterySize: 75,
+    batterySize: 75,
 
-  rangeWltp: 436,
-  rangeReal: 360,
+    rangeWltp: 436,
+    rangeReal: 360,
 
-  efficiency: 4.8,
+    efficiency: 4.8,
 
-  acCharge: 11,
-  dcCharge: 250,
+    acCharge: 11,
+    dcCharge: 250,
 
-  powerBhp: 441,
-  torqueNm: 493,
+    powerBhp: 441,
+    torqueNm: 493,
 
-  driveType: "AWD",
+    driveType: "AWD",
 
-  towLimit: 1000,
+    towLimit: 1000,
 
-  bootSpace: 594,
+    bootSpace: 594,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 4.4,
+    acceleration062: 4.4,
 
-  vehicleLength: 4720,
-  vehicleWidth: 1848,
-  vehicleHeight: 1441,
-},
-{
-  slug: "tesla-model-3-performance",
-  make: "Tesla",
-  model: "Model 3",
-  variant: "Performance",
+    vehicleLength: 4720,
+    vehicleWidth: 1848,
+    vehicleHeight: 1441,
+  },
 
-  bodyType: "Saloon",
+  {
+    slug: "tesla-model-3-performance",
+    make: "Tesla",
+    model: "Model 3",
+    variant: "Performance",
 
-  price: 59990,
+    bodyType: "Saloon",
 
-  batterySize: 79,
+    price: 59990,
+    estimatedUsedPrice: 39995,
 
-  rangeWltp: 328,
-  rangeReal: 285,
+    batterySize: 79,
 
-  efficiency: 3.6,
+    rangeWltp: 328,
+    rangeReal: 285,
 
-  acCharge: 11,
+    efficiency: 3.6,
 
-  dcCharge: 250,
+    acCharge: 11,
+    dcCharge: 250,
 
-  powerBhp: 460,
-  torqueNm: 723,
+    powerBhp: 460,
+    torqueNm: 723,
 
-  driveType: "AWD",
+    driveType: "AWD",
 
-  towLimit: 1000,
+    towLimit: 1000,
 
-  bootSpace: 594,
+    bootSpace: 594,
 
-  seats: 5,
+    seats: 5,
 
-  year: 2025,
+    year: 2025,
 
-  acceleration062: 3.1,
+    acceleration062: 3.1,
 
-  vehicleLength: 4720,
-  vehicleWidth: 1848,
-  vehicleHeight: 1441,
-},
-{
-  slug: "tesla-model-y-long-range-awd",
-  make: "Tesla",
-  model: "Model Y",
-  variant: "Long Range AWD",
+    vehicleLength: 4720,
+    vehicleWidth: 1848,
+    vehicleHeight: 1441,
+  },
 
-  bodyType: "SUV",
+  {
+    slug: "tesla-model-y-long-range-awd",
+    make: "Tesla",
+    model: "Model Y",
+    variant: "Long Range AWD",
 
-  price: 51990,
+    bodyType: "SUV",
 
-  batterySize: 75,
+    price: 51990,
+    estimatedUsedPrice: 36995,
 
-  rangeWltp: 387,
-  rangeReal: 325,
+    batterySize: 75,
 
-  efficiency: 4.3,
+    rangeWltp: 387,
+    rangeReal: 325,
 
-  acCharge: 11,
-  dcCharge: 250,
+    efficiency: 4.3,
 
-  powerBhp: 384,
-  torqueNm: 493,
+    acCharge: 11,
+    dcCharge: 250,
 
-  driveType: "AWD",
+    powerBhp: 384,
+    torqueNm: 493,
 
-  towLimit: 1600,
+    driveType: "AWD",
 
-  bootSpace: 854,
+    towLimit: 1600,
 
-  seats: 5,
+    bootSpace: 854,
 
-  year: 2025,
+    seats: 5,
 
-  acceleration062: 4.8,
+    year: 2025,
 
-  vehicleLength: 4790,
-  vehicleWidth: 1921,
-  vehicleHeight: 1624,
-},
-{
-  slug: "tesla-model-y-performance",
-  make: "Tesla",
-  model: "Model Y",
-  variant: "Performance",
+    acceleration062: 4.8,
 
-  bodyType: "SUV",
+    vehicleLength: 4790,
+    vehicleWidth: 1921,
+    vehicleHeight: 1624,
+  },
 
-  price: 59990,
+  {
+    slug: "tesla-model-y-performance",
+    make: "Tesla",
+    model: "Model Y",
+    variant: "Performance",
 
-  batterySize: 75,
+    bodyType: "SUV",
 
-  rangeWltp: 319,
-  rangeReal: 285,
+    price: 59990,
+    estimatedUsedPrice: 42995,
 
-  efficiency: 3.8,
+    batterySize: 75,
 
-  acCharge: 11,
-  dcCharge: 250,
+    rangeWltp: 319,
+    rangeReal: 285,
 
-  powerBhp: 534,
-  torqueNm: 660,
+    efficiency: 3.8,
 
-  driveType: "AWD",
+    acCharge: 11,
+    dcCharge: 250,
 
-  towLimit: 1600,
+    powerBhp: 534,
+    torqueNm: 660,
 
-  bootSpace: 854,
+    driveType: "AWD",
 
-  seats: 5,
+    towLimit: 1600,
 
-  year: 2025,
+    bootSpace: 854,
 
-  acceleration062: 3.7,
+    seats: 5,
 
-  vehicleLength: 4790,
-  vehicleWidth: 1921,
-  vehicleHeight: 1624,
-},
+    year: 2025,
+
+    acceleration062: 3.7,
+
+    vehicleLength: 4790,
+    vehicleWidth: 1921,
+    vehicleHeight: 1624,
+  },
 ];
