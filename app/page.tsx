@@ -6,13 +6,6 @@ import { tariffs } from "@/app/lib/tariffs";
 import type { Metadata } from "next";
 import { getMappedVehicles } from "@/app/lib/vehicles";
 
-const vehicles = await getMappedVehicles();
-
-const vehicleCount = vehicles.length;
-
-const manufacturerCount = new Set(
-  vehicles.map((v) => v.make)
-).size;
 export const metadata: Metadata = {
   title: "GridMiles | Independent EV Research, Comparison & Ownership Tools",
   description:
@@ -50,7 +43,15 @@ const tariffCount =
   Object.keys(tariffs).filter(
     (tariff) => tariff !== "Custom"
   ).length;
-export default function Home() {
+export default async function Home() {
+  const vehicles = await getMappedVehicles();
+
+  const vehicleCount = vehicles.length;
+
+  const manufacturerCount = new Set(
+    vehicles.map((v) => v.make)
+  ).size;
+
   return (
     <SiteLayout>
       <div className="space-y-16">
