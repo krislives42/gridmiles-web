@@ -31,7 +31,8 @@ const bodyTypes = [
   const suvCount = vehicles.filter((v) => v.bodyType === "SUV").length;
   const saloonCount = vehicles.filter((v) => v.bodyType === "Saloon").length;
   const estateCount = vehicles.filter((v) => v.bodyType === "Estate").length;
-  
+  const [priceType, setPriceType] = useState<"new" | "used">("new");
+
 const [search, setSearch] = useState("");
 const [manufacturerFilter, setManufacturerFilter] = useState("All");
 const [bodyTypeFilter, setBodyTypeFilter] = useState("All");
@@ -66,9 +67,13 @@ const matchesRange =
 const matchesTow =
   towFilter === "All" ||
   (vehicle.towLimit ?? 0) >= Number(towFilter);
+const vehiclePrice =
+  priceType === "used"
+    ? vehicle.estimatedUsedPrice ?? vehicle.price ?? 999999
+    : vehicle.price ?? 999999;
 
-  const matchesPrice =
-  (vehicle.price ?? 999999) <= maxPrice;
+const matchesPrice = vehiclePrice <= maxPrice;
+ 
 
      return (
   matchesSearch &&
@@ -82,10 +87,24 @@ const matchesTow =
     .sort((a, b) => {
   switch (sortBy) {
     case "price-low":
-      return (a.price ?? 0) - (b.price ?? 0);
+  return (
+    (priceType === "used"
+      ? a.estimatedUsedPrice ?? a.price ?? 0
+      : a.price ?? 0) -
+    (priceType === "used"
+      ? b.estimatedUsedPrice ?? b.price ?? 0
+      : b.price ?? 0)
+  );
 
-    case "price-high":
-      return (b.price ?? 0) - (a.price ?? 0);
+case "price-high":
+  return (
+    (priceType === "used"
+      ? b.estimatedUsedPrice ?? b.price ?? 0
+      : b.price ?? 0) -
+    (priceType === "used"
+      ? a.estimatedUsedPrice ?? a.price ?? 0
+      : a.price ?? 0)
+  );
 
     case "range":
       return (b.rangeReal ?? 0) - (a.rangeReal ?? 0);
@@ -112,6 +131,8 @@ const matchesTow =
   rangeFilter,
   towFilter,
   sortBy,
+  maxPrice,
+  priceType,
 ]);
 
   return (
@@ -270,19 +291,39 @@ const matchesTow =
   <option value="2000">2000kg+</option>
   <option value="2500">2500kg+</option>
 </select>
-    
+    <div className="col-span-full">
+  <label className="mb-2 block text-sm text-slate-400">
+    Budget Type
+  </label>
+
+  <div className="flex gap-2">
+    <button
+      onClick={() => setPriceType("new")}
+      className={chipClass(priceType === "new")}
+    >
+      New Cars
+    </button>
+
+    <button
+      onClick={() => setPriceType("used")}
+      className={chipClass(priceType === "used")}
+    >
+      Used Cars
+    </button>
+  </div>
+</div>
 
   </div>
   <div className="col-span-full pt-2">
   <div className="flex items-center justify-between mb-2">
     <div className="flex items-center justify-between mb-2">
   <span className="text-sm text-slate-400">
-    Maximum Budget: 
-  </span>
+  Maximum {priceType === "new" ? "New" : "Used"} Budget:
+</span>
 
   <span className="text-sm font-medium text-cyan-400">
-    £{maxPrice.toLocaleString()}
-  </span>
+ £{maxPrice.toLocaleString()}
+</span>
 </div>
   </div>
 
@@ -418,16 +459,19 @@ const matchesTow =
       <div className="flex items-center justify-between mt-6">
   <div>
     <p className="font-semibold">
-      {vehicle.price
-        ? `£${vehicle.price.toLocaleString()}`
-        : "Price TBC"}
-    </p>
+  £
+  {(
+    priceType === "used"
+      ? vehicle.estimatedUsedPrice ?? vehicle.price
+      : vehicle.price
+  )?.toLocaleString()}
+</p>
 
-    {vehicle.estimatedUsedPrice && (
-      <p className="text-xs text-slate-400">
-        Est. Used £{vehicle.estimatedUsedPrice.toLocaleString()}
-      </p>
-    )}
+    {priceType === "new" && vehicle.estimatedUsedPrice && (
+  <p className="text-xs text-slate-400">
+    Used from £{vehicle.estimatedUsedPrice.toLocaleString()}
+  </p>
+)}
   </div>
 
   <span className="text-cyan-400 text-sm">

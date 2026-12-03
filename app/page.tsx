@@ -2,10 +2,17 @@ import Link from "next/link";
 import SiteFooter from "./components/layouts/SiteFooter";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 
-import { vehicles } from "@/app/data";
 import { tariffs } from "@/app/lib/tariffs";
 import type { Metadata } from "next";
+import { getMappedVehicles } from "@/app/lib/vehicles";
 
+const vehicles = await getMappedVehicles();
+
+const vehicleCount = vehicles.length;
+
+const manufacturerCount = new Set(
+  vehicles.map((v) => v.make)
+).size;
 export const metadata: Metadata = {
   title: "GridMiles | Independent EV Research, Comparison & Ownership Tools",
   description:
@@ -39,10 +46,6 @@ export const metadata: Metadata = {
   },
 };
 
-const vehicleCount = vehicles.length;
-const manufacturerCount = [
-  ...new Set(vehicles.map((v) => v.make)),
-].length;
 const tariffCount =
   Object.keys(tariffs).filter(
     (tariff) => tariff !== "Custom"

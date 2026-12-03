@@ -40,6 +40,10 @@ export default function BackLink({
       href: "/guide/cheapest-electric-cars-to-run",
       label: "Cheapest EVs to Run",
     },
+    manufacturer: {
+  href: `/manufacturers/${make.toLowerCase()}`,
+  label: make,
+},
   } as const;
 
   const sourceInfo =

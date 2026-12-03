@@ -1,5 +1,5 @@
 "use client";
-
+export const revalidate = 3600;
 import { useState, useEffect } from "react";
 import { Vehicle } from "@/app/types/vehicle";
 

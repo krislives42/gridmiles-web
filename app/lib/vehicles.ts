@@ -84,8 +84,6 @@ export const getAllVehicleSlugs = cache(
 
 export const getAllVehicles = cache(
   async () => {
-    "use cache";
-
     const { data } = await publicSupabase
       .from("vehicles")
       .select("*");
@@ -94,12 +92,10 @@ export const getAllVehicles = cache(
   }
 );
 
-export const getMappedVehicles = cache(
-  async () => {
-    "use cache";
-
-    const vehicles = await getAllVehicles();
+export const getMappedVehicles = cache(async () => {
+  const vehicles = await getAllVehicles();
 
     return vehicles.map(mapVehicle);
+    
   }
 );
