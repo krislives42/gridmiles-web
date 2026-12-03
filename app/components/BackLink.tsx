@@ -6,15 +6,15 @@ import { useSearchParams } from "next/navigation";
 type Props = {
   make: string;
   model: string;
+  source?: string;
 };
 
 export default function BackLink({
   make,
   model,
+  source,
 }: Props) {
-  const searchParams = useSearchParams();
-  const source = searchParams.get("source");
-
+ 
   const sourceMap = {
     compare: {
       href: "/compare",

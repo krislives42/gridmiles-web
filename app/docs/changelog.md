@@ -1,6 +1,18 @@
 # GridMiles Changelog
 
 All notable changes to GridMiles will be documented here.
+- Migrated Vehicle Hub from static app/data vehicles to Supabase
+- Created shared vehicle data layer in app/lib/vehicles.ts
+- Added vehicle mapping utilities for database to Vehicle type conversion
+- Introduced public Supabase client for read-only website queries
+- Migrated dynamic vehicle pages to load from Supabase
+- Migrated vehicle metadata generation to database-backed content
+- Migrated Calculator page to use Supabase vehicle data
+- Restored vehicle breadcrumb/back navigation using component props instead of useSearchParams
+- Updated vehicle similarity recommendations to use database records
+- Enabled newly imported vehicles to appear automatically in Vehicle Hub, Calculator and Vehicle Pages without code changes
+- Resolved Next.js 16 cacheComponents build issues by wrapping route parameter access in Suspense boundaries
+- Verified successful production build
 
 ## 2026-12-02
 

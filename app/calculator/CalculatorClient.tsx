@@ -1,7 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { vehicles } from "@/app/data";
+import { Vehicle } from "@/app/types/vehicle";
+
+type CalculatorClientProps = {
+  vehicles: Vehicle[];
+};
+
 import { tariffs, TariffName } from "../lib/tariffs";
 import TariffCard from "../components/TariffCard";
 import Link from "next/link";
@@ -11,41 +16,10 @@ import SiteLayout from "@/app/components/layouts/SiteLayout";
 
 import { supabase } from "@/app/lib/supabase";
 
-import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "EV Charging Cost Calculator | GridMiles",
-
-  description:
-    "Calculate electric vehicle charging costs using real UK electricity tariffs, annual mileage and EV efficiency data. Compare charging plans and discover potential savings.",
-
-  keywords: [
-    "EV charging calculator",
-    "electric car charging cost",
-    "EV running costs",
-    "EV electricity cost",
-    "UK EV tariffs",
-    "home charging calculator",
-    "electric vehicle ownership costs",
-    "GridMiles calculator",
-  ],
-
-  openGraph: {
-    title: "EV Charging Cost Calculator | GridMiles",
-    description:
-      "Calculate electric vehicle charging costs using real UK electricity tariffs, annual mileage and EV efficiency data.",
-    url: "https://gridmiles.co.uk/calculator",
-    siteName: "GridMiles",
-    locale: "en_GB",
-    type: "website",
-  },
-
-  alternates: {
-    canonical: "https://gridmiles.co.uk/calculator",
-  },
-};
-
-export default function CalculatorPage() {
+export default function CalculatorClient({
+  vehicles,
+}: CalculatorClientProps) {
 
   // =========================================================================
   // VEHICLE SELECTION

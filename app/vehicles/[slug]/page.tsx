@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BackLink from "@/app/components/BackLink";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import SiteFooter from "@/app/components/layouts/SiteFooter";
+import {
+  getVehicleBySlug,
+  getAllVehicleSlugs,
+  getMappedVehicles,
+  mapVehicle,
+} from "@/app/lib/vehicles";
 
-import { vehicles } from "@/app/data";
 import { Vehicle } from "@/app/types/vehicle";
 
 import { Suspense } from "react";
-
-export function generateStaticParams() {
-  return vehicles.map((vehicle) => ({
-    slug: vehicle.slug,
-  }));
-}
 
 export async function generateMetadata({
   params,
@@ -23,13 +23,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
 
-  const vehicle = vehicles.find(
-    (v) => v.slug === slug
-  );
+  const dbVehicle = await getVehicleBySlug(slug);
 
-  if (!vehicle) {
+  if (!dbVehicle) {
     return {};
   }
+
+  const vehicle = mapVehicle(dbVehicle);
 
   const vehicleName =
     `${vehicle.make} ${vehicle.model} ${vehicle.variant}`.trim();
@@ -37,11 +37,12 @@ export async function generateMetadata({
   return {
     title: `${vehicleName} Review, Range & Charging Data | GridMiles`,
 
-    description: `Explore the ${vehicleName} including real-world range of ${
-      vehicle.rangeReal ?? "N/A"
-    } miles, a ${
-      vehicle.batterySize ?? "N/A"
-    } kWh battery, charging performance, efficiency, towing capacity and detailed specifications.`,
+    description:
+      `Explore the ${vehicleName} including real-world range of ${
+        vehicle.rangeReal ?? "N/A"
+      } miles, a ${
+        vehicle.batterySize ?? "N/A"
+      } kWh battery, charging performance, efficiency, towing capacity and detailed specifications.`,
 
     keywords: [
       vehicle.make,
@@ -60,7 +61,8 @@ export async function generateMetadata({
 
     openGraph: {
       title: `${vehicleName} Review, Range & Charging Data | GridMiles`,
-      description: `Real-world range, charging speeds, efficiency, towing capacity and specifications for the ${vehicleName}.`,
+      description:
+        `Real-world range, charging speeds, efficiency, towing capacity and specifications for the ${vehicleName}.`,
       url: `https://gridmiles.co.uk/vehicles/${vehicle.slug}`,
       siteName: "GridMiles",
       locale: "en_GB",
@@ -74,22 +76,29 @@ export async function generateMetadata({
 }
 
 
-export default async function VehiclePage({
-  params,
+async function VehicleContent({
+  slug,
+  source,
 }: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ source?: string }>;
+  slug: string;
+  source?: string;
 }) {
-  const { slug } = await params;
+  "use cache";
 
-  const vehicle = vehicles.find(
-    (v) => v.slug === slug
-  );
 
-  if (!vehicle) {
-    notFound();
-  }
-        const similarVehicles = vehicles
+  const dbVehicle =
+  await getVehicleBySlug(slug);
+
+if (!dbVehicle) {
+  notFound();
+}
+
+const vehicle = mapVehicle(dbVehicle);
+
+const allVehicles =
+  await getMappedVehicles();
+
+const similarVehicles = allVehicles
   .filter(
     (v) =>
       v.slug !== vehicle.slug &&
@@ -102,12 +111,11 @@ Math.abs((v.price ?? 0) - (vehicle.price ?? 0)) < 15000
       <SiteLayout>
         <div className="space-y-8">
          <div>
- <Suspense fallback={null}>
-  <BackLink
-    make={vehicle.make}
-    model={vehicle.model}
-  />
-</Suspense>
+ <BackLink
+  make={vehicle.make}
+  model={vehicle.model}
+  source={source}
+/>
 </div>
 
           {/* Hero */}
@@ -322,6 +330,40 @@ Math.abs((v.price ?? 0) - (vehicle.price ?? 0)) < 15000
 
       
     </>
+  );
+}
+async function VehiclePageContent({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ source?: string }>;
+}) {
+  const { slug } = await params;
+  const { source } = await searchParams;
+
+  return (
+    <VehicleContent
+      slug={slug}
+      source={source}
+    />
+  );
+}
+
+export default function VehiclePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ source?: string }>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <VehiclePageContent
+        params={params}
+        searchParams={searchParams}
+      />
+    </Suspense>
   );
 }
 

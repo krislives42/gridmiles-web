@@ -6,10 +6,16 @@ import Link from "next/link";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import SiteFooter from "@/app/components/layouts/SiteFooter";
 
-import { vehicles } from "@/app/data";
+import { Vehicle } from "@/app/types/vehicle";
+
+type VehicleHubClientProps = {
+  vehicles: Vehicle[];
+};
 
 
-export default function VehiclesPage() {
+export default function VehicleHubClient({
+  vehicles,
+}: VehicleHubClientProps) {
   const manufacturers = [...new Set(vehicles.map((v) => v.make))].sort();
   const [sortBy, setSortBy] = useState("name");
   const [maxPrice, setMaxPrice] = useState(100000);
@@ -25,8 +31,7 @@ const bodyTypes = [
   const suvCount = vehicles.filter((v) => v.bodyType === "SUV").length;
   const saloonCount = vehicles.filter((v) => v.bodyType === "Saloon").length;
   const estateCount = vehicles.filter((v) => v.bodyType === "Estate").length;
-  const [budgetFilter, setBudgetFilter] =
-  useState("All");
+  
 const [search, setSearch] = useState("");
 const [manufacturerFilter, setManufacturerFilter] = useState("All");
 const [bodyTypeFilter, setBodyTypeFilter] = useState("All");

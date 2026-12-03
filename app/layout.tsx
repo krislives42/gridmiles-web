@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   title: {
   default: "GridMiles | Smarter EV Ownership Decisions",
   template: "%s | GridMiles",
+  
 },
   description:
     "Compare electric vehicles, calculate charging costs, discover the cheapest EV tariffs and make smarter ownership decisions using independent UK data.",
@@ -34,6 +35,11 @@ export const metadata: Metadata = {
   "EV running costs",
   "GridMiles",
 ],
+icons: {
+  icon: "/favicon.ico",
+  shortcut: "/favicon.ico",
+  apple: "/favicon.ico",
+},
 robots: {
   index: true,
   follow: true,
@@ -43,6 +49,7 @@ robots: {
   default: "GridMiles | Smarter EV Ownership Decisions",
   template: "%s | GridMiles",
 },
+
     description:
       "Compare electric vehicles, calculate charging costs, discover the cheapest EV tariffs and make smarter ownership decisions using independent UK data.",
     url: "https://gridmiles.co.uk",

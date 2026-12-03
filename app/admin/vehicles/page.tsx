@@ -62,20 +62,33 @@ export default function AdminVehiclesPage() {
 
   return (
     <SiteLayout>
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold">
-          Vehicle Admin
-        </h1>
-<button
-  onClick={logout}
-  className="rounded-xl border border-slate-700 px-4 py-2"
->
-  Logout
-</button>
-        <p className="mt-2 text-slate-400">
-          {filteredVehicles.length} of {vehicles.length} vehicles
-        </p>
-      </div>
+      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+  <div>
+    <h1 className="text-4xl font-bold">
+      Vehicle Admin
+    </h1>
+
+    <p className="mt-2 text-slate-400">
+      {filteredVehicles.length} vehicles
+    </p>
+  </div>
+
+  <div className="flex gap-3">
+    <Link
+      href="/admin/import"
+      className="cursor-pointer rounded-xl bg-emerald-600 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+    >
+      📥 Import JSON
+    </Link>
+
+    <button
+      onClick={logout}
+      className="cursor-pointer rounded-xl border border-slate-700 px-5 py-3 text-sm font-medium transition-colors hover:border-slate-600 hover:bg-slate-800"
+    >
+      Logout
+    </button>
+  </div>
+</div>
 
       <div className="mb-6">
         <input
