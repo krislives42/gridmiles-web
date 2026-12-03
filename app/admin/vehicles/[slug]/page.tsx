@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
 
 import { supabase } from "@/app/lib/supabase/client";
 
 import SiteFooter from "@/app/components/layouts/SiteFooter";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
-
 
 interface Vehicle {
   id: string;
@@ -33,8 +31,10 @@ interface Vehicle {
   tow_limit: number | null;
 }
 
-export default function VehicleEditPage() {
-  const { slug } = useParams();
+function VehicleEditPageContent() {
+  const params = useParams();
+  const slug = params.slug as string;
+
   const router = useRouter();
 
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
@@ -55,6 +55,7 @@ export default function VehicleEditPage() {
 
     if (error) {
       console.error(error);
+      setLoading(false);
       return;
     }
 
@@ -69,35 +70,30 @@ export default function VehicleEditPage() {
     setMessage("");
 
     const { data, error } = await supabase
-  .from("vehicles")
-  .update({
-    price: vehicle.price,
-    estimated_used_price: vehicle.estimated_used_price,
-    range_real: vehicle.range_real,
-    range_wltp: vehicle.range_wltp,
-    battery_size: vehicle.battery_size,
-    efficiency: vehicle.efficiency,
-    ac_charge: vehicle.ac_charge,
-    dc_charge: vehicle.dc_charge,
-    tow_limit: vehicle.tow_limit,
-  })
-  .eq("slug", vehicle.slug)
-  .select("*");
+      .from("vehicles")
+      .update({
+        price: vehicle.price,
+        estimated_used_price: vehicle.estimated_used_price,
+        range_real: vehicle.range_real,
+        range_wltp: vehicle.range_wltp,
+        battery_size: vehicle.battery_size,
+        efficiency: vehicle.efficiency,
+        ac_charge: vehicle.ac_charge,
+        dc_charge: vehicle.dc_charge,
+        tow_limit: vehicle.tow_limit,
+      })
+      .eq("slug", vehicle.slug)
+      .select("*");
 
-console.log("Slug:", vehicle.slug);
-console.log("Updated:", data);
-console.log("Error:", error);
+    console.log("Slug:", vehicle.slug);
+    console.log("Updated:", data);
+    console.log("Error:", error);
 
-console.log("UPDATED:", data);
-console.log("ERROR:", error);
-
-    console.log("SAVE ERROR:", error);
-
-if (error) {
-  setMessage(error.message);
-} else {
-  setMessage("Vehicle updated successfully.");
-}
+    if (error) {
+      setMessage(error.message);
+    } else {
+      setMessage("Vehicle updated successfully.");
+    }
 
     setSaving(false);
   }
@@ -105,7 +101,7 @@ if (error) {
   if (loading) {
     return (
       <SiteLayout>
-        Loading...
+        <div className="py-12">Loading...</div>
         <SiteFooter />
       </SiteLayout>
     );
@@ -114,8 +110,8 @@ if (error) {
   if (!vehicle) {
     return (
       <SiteLayout>
-        Vehicle not found.
-      <SiteFooter />
+        <div className="py-12">Vehicle not found.</div>
+        <SiteFooter />
       </SiteLayout>
     );
   }
@@ -134,9 +130,7 @@ if (error) {
         </div>
 
         <button
-          onClick={() =>
-            router.push("/admin/vehicles")
-          }
+          onClick={() => router.push("/admin/vehicles")}
           className="rounded-xl border border-slate-700 px-4 py-2 hover:bg-slate-800"
         >
           Back
@@ -144,7 +138,6 @@ if (error) {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-
         <Field
           label="Price"
           value={vehicle.price}
@@ -162,8 +155,7 @@ if (error) {
           onChange={(value) =>
             setVehicle({
               ...vehicle,
-              estimated_used_price:
-                Number(value),
+              estimated_used_price: Number(value),
             })
           }
         />
@@ -244,7 +236,6 @@ if (error) {
             })
           }
         />
-
       </div>
 
       <div className="mt-10 flex gap-4">
@@ -262,8 +253,17 @@ if (error) {
           </div>
         )}
       </div>
-    <SiteFooter />
-      </SiteLayout>
+
+      <SiteFooter />
+    </SiteLayout>
+  );
+}
+
+export default function VehicleEditPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <VehicleEditPageContent />
+    </Suspense>
   );
 }
 
@@ -285,9 +285,7 @@ function Field({
       <input
         type="number"
         value={value ?? ""}
-        onChange={(e) =>
-          onChange(e.target.value)
-        }
+        onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3"
       />
     </div>
