@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 import { supabase } from "@/app/lib/supabase/client";
+import { revalidateVehicleCache } from "@/app/admin/actions";
 
 import SiteFooter from "@/app/components/layouts/SiteFooter";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
@@ -29,6 +30,12 @@ interface Vehicle {
   ac_charge: number | null;
 
   tow_limit: number | null;
+}
+
+function parseNullableNumber(value: string): number | null {
+  if (value.trim() === "") return null;
+  const parsed = Number(value);
+  return Number.isNaN(parsed) ? null : parsed;
 }
 
 function VehicleEditPageContent() {
@@ -69,7 +76,7 @@ function VehicleEditPageContent() {
     setSaving(true);
     setMessage("");
 
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from("vehicles")
       .update({
         price: vehicle.price,
@@ -85,13 +92,10 @@ function VehicleEditPageContent() {
       .eq("slug", vehicle.slug)
       .select("*");
 
-    console.log("Slug:", vehicle.slug);
-    console.log("Updated:", data);
-    console.log("Error:", error);
-
     if (error) {
       setMessage(error.message);
     } else {
+      await revalidateVehicleCache([vehicle.slug]);
       setMessage("Vehicle updated successfully.");
     }
 
@@ -124,9 +128,7 @@ function VehicleEditPageContent() {
             {vehicle.make} {vehicle.model}
           </h1>
 
-          <p className="text-slate-400">
-            {vehicle.variant}
-          </p>
+          <p className="text-slate-400">{vehicle.variant}</p>
         </div>
 
         <button
@@ -144,7 +146,7 @@ function VehicleEditPageContent() {
           onChange={(value) =>
             setVehicle({
               ...vehicle,
-              price: Number(value),
+              price: parseNullableNumber(value),
             })
           }
         />
@@ -155,7 +157,7 @@ function VehicleEditPageContent() {
           onChange={(value) =>
             setVehicle({
               ...vehicle,
-              estimated_used_price: Number(value),
+              estimated_used_price: parseNullableNumber(value),
             })
           }
         />
@@ -166,7 +168,7 @@ function VehicleEditPageContent() {
           onChange={(value) =>
             setVehicle({
               ...vehicle,
-              range_wltp: Number(value),
+              range_wltp: parseNullableNumber(value),
             })
           }
         />
@@ -177,7 +179,7 @@ function VehicleEditPageContent() {
           onChange={(value) =>
             setVehicle({
               ...vehicle,
-              range_real: Number(value),
+              range_real: parseNullableNumber(value),
             })
           }
         />
@@ -188,7 +190,7 @@ function VehicleEditPageContent() {
           onChange={(value) =>
             setVehicle({
               ...vehicle,
-              battery_size: Number(value),
+              battery_size: parseNullableNumber(value),
             })
           }
         />
@@ -199,7 +201,7 @@ function VehicleEditPageContent() {
           onChange={(value) =>
             setVehicle({
               ...vehicle,
-              efficiency: Number(value),
+              efficiency: parseNullableNumber(value),
             })
           }
         />
@@ -210,7 +212,7 @@ function VehicleEditPageContent() {
           onChange={(value) =>
             setVehicle({
               ...vehicle,
-              ac_charge: Number(value),
+              ac_charge: parseNullableNumber(value),
             })
           }
         />
@@ -221,7 +223,7 @@ function VehicleEditPageContent() {
           onChange={(value) =>
             setVehicle({
               ...vehicle,
-              dc_charge: Number(value),
+              dc_charge: parseNullableNumber(value),
             })
           }
         />
@@ -232,7 +234,7 @@ function VehicleEditPageContent() {
           onChange={(value) =>
             setVehicle({
               ...vehicle,
-              tow_limit: Number(value),
+              tow_limit: parseNullableNumber(value),
             })
           }
         />
@@ -278,9 +280,7 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mb-2 block text-sm text-slate-400">
-        {label}
-      </label>
+      <label className="mb-2 block text-sm text-slate-400">{label}</label>
 
       <input
         type="number"

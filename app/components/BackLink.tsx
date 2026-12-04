@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 
 type Props = {
   make: string;
@@ -9,12 +8,17 @@ type Props = {
   source?: string;
 };
 
-export default function BackLink({
-  make,
-  model,
-  source,
-}: Props) {
- 
+function toManufacturerSlug(make: string): string {
+  return make
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export default function BackLink({ make, model, source }: Props) {
+  const manufacturerSlug = toManufacturerSlug(make);
+
   const sourceMap = {
     compare: {
       href: "/compare",
@@ -28,6 +32,10 @@ export default function BackLink({
       href: "/vehicle-hub",
       label: "Vehicle Hub",
     },
+    "towing-guide": {
+      href: "/guide/best-electric-cars-for-towing",
+      label: "Best EVs for Towing",
+    },
     "guide-towing": {
       href: "/guide/best-electric-cars-for-towing",
       label: "Best EVs for Towing",
@@ -40,10 +48,18 @@ export default function BackLink({
       href: "/guide/cheapest-electric-cars-to-run",
       label: "Cheapest EVs to Run",
     },
+    "guide-charging": {
+      href: "/guide/fastest-charging-electric-cars",
+      label: "Fastest Charging EVs",
+    },
+    "guide-family": {
+      href: "/guide/best-family-electric-cars",
+      label: "Best Family EVs",
+    },
     manufacturer: {
-  href: `/manufacturers/${make.toLowerCase()}`,
-  label: make,
-},
+      href: `/manufacturers/${manufacturerSlug}`,
+      label: make,
+    },
   } as const;
 
   const sourceInfo =
@@ -70,17 +86,14 @@ export default function BackLink({
 
         {" / "}
 
-        <Link
-          href={sourceInfo.href}
-          className="hover:text-cyan-400"
-        >
+        <Link href={sourceInfo.href} className="hover:text-cyan-400">
           {sourceInfo.label}
         </Link>
 
         {" / "}
 
         <Link
-          href={`/manufacturers/${make.toLowerCase()}`}
+          href={`/manufacturers/${manufacturerSlug}`}
           className="text-cyan-400 hover:underline"
         >
           {make}

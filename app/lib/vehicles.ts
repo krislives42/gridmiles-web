@@ -1,9 +1,18 @@
 import "server-only";
 
 import { cache } from "react";
+import { cacheLife, cacheTag } from "next/cache";
 
 import { publicSupabase } from "@/app/lib/supabase/public";
 import { Vehicle } from "@/app/types/vehicle";
+
+export function toManufacturerSlug(make: string): string {
+  return make
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 export function mapVehicle(vehicle: any): Vehicle {
   return {
@@ -16,8 +25,7 @@ export function mapVehicle(vehicle: any): Vehicle {
     bodyType: vehicle.body_type,
 
     price: vehicle.price,
-    estimatedUsedPrice:
-      vehicle.estimated_used_price,
+    estimatedUsedPrice: vehicle.estimated_used_price,
 
     batterySize: vehicle.battery_size,
 
@@ -42,64 +50,81 @@ export function mapVehicle(vehicle: any): Vehicle {
 
     year: vehicle.year,
 
-    acceleration062:
-      vehicle.acceleration_062,
+    acceleration062: vehicle.acceleration_062,
 
-    vehicleLength:
-      vehicle.vehicle_length,
-
-    vehicleWidth:
-      vehicle.vehicle_width,
-
-    vehicleHeight:
-      vehicle.vehicle_height,
+    vehicleLength: vehicle.vehicle_length,
+    vehicleWidth: vehicle.vehicle_width,
+    vehicleHeight: vehicle.vehicle_height,
   };
 }
 
-export const getVehicleBySlug = cache(
-  async (slug: string) => {
-    "use cache";
+export const getVehicleBySlug = cache(async (slug: string) => {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("vehicles", `vehicle:${slug}`);
 
-    const { data } = await publicSupabase
-      .from("vehicles")
-      .select("*")
-      .eq("slug", slug)
-      .single();
+  const { data } = await publicSupabase
+    .from("vehicles")
+    .select("*")
+    .eq("slug", slug)
+    .single();
 
-    return data;
-  }
-);
+  return data;
+});
 
-export const getAllVehicleSlugs = cache(
-  async () => {
-    "use cache";
+export const getAllVehicleSlugs = cache(async () => {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("vehicles");
 
-    const { data } = await publicSupabase
-      .from("vehicles")
-      .select("slug");
+  const { data } = await publicSupabase
+    .from("vehicles")
+    .select("slug");
 
-    return data ?? [];
-  }
-);
+  return data ?? [];
+});
 
-export const getAllVehicles = cache(
-  async () => {
-    "use cache";
+export const getAllManufacturers = cache(async () => {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("vehicles");
 
-    const { data } = await publicSupabase
-      .from("vehicles")
-      .select("*");
+  const { data } = await publicSupabase
+    .from("vehicles")
+    .select("make");
 
-    return data ?? [];
-  }
-);
+  const uniqueMakes = [
+    ...new Set(
+      (data ?? [])
+        .map((row) => row.make?.trim())
+        .filter((make): make is string => Boolean(make))
+    ),
+  ].sort((a, b) => a.localeCompare(b));
 
-export const getMappedVehicles = cache(
-  async () => {
-    "use cache";
+  return uniqueMakes.map((make) => ({
+    name: make,
+    slug: toManufacturerSlug(make),
+  }));
+});
 
-    const vehicles = await getAllVehicles();
+export const getAllVehicles = cache(async () => {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("vehicles");
 
-    return vehicles.map(mapVehicle);
-  }
-);
+  const { data } = await publicSupabase
+    .from("vehicles")
+    .select("*");
+
+  return data ?? [];
+});
+
+export const getMappedVehicles = cache(async () => {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("vehicles");
+
+  const vehicles = await getAllVehicles();
+
+  return vehicles.map(mapVehicle);
+});
