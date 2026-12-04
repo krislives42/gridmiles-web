@@ -7,6 +7,8 @@ export interface ChargingNetworkTier {
   notes: string;
 }
 
+export const UK_RAPID_CHARGER_AVERAGE_PENCE = 82;
+
 export const UK_CHARGING_NETWORKS: ChargingNetworkTier[] = [
   {
     id: "tesla-open",
@@ -42,10 +44,10 @@ export const UK_CHARGING_NETWORKS: ChargingNetworkTier[] = [
   },
   {
     id: "custom",
-    name: "Custom Rapid Tariff",
+    name: "Custom / UK Network Average",
     shortName: "Custom",
-    ratePence: 70,
-    typicalSpeedKw: "User defined",
-    notes: "Enter your own subscription or Electroverse discounted p/kWh rate.",
+    ratePence: UK_RAPID_CHARGER_AVERAGE_PENCE,
+    typicalSpeedKw: "50–350 kW",
+    notes: "UK rapid PAYG average (82p) or enter your own discounted p/kWh rate.",
   },
 ];

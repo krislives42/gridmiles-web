@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 
 import RouteEstimatorClient from "./RouteEstimatorClient";
 import { getMappedVehicles } from "@/app/lib/vehicles";
 import { getAllEfficiencySummaries } from "@/app/lib/efficiency";
+import { getUserGarageAction } from "@/app/actions/garage";
 
 export const metadata: Metadata = {
   title:
@@ -34,7 +36,7 @@ export const metadata: Metadata = {
   },
 };
 
-async function RouteEstimatorContent() {
+async function getCachedEstimatorData() {
   "use cache";
   cacheLife("hours");
   cacheTag("vehicles", "efficiency");
@@ -44,14 +46,41 @@ async function RouteEstimatorContent() {
     getAllEfficiencySummaries(),
   ]);
 
+  return { vehicles, efficiencySummaries };
+}
+
+async function DynamicEstimatorWrapper({
+  vehicles,
+  efficiencySummaries,
+}: Awaited<ReturnType<typeof getCachedEstimatorData>>) {
+  const { garage } = await getUserGarageAction();
+
   return (
     <RouteEstimatorClient
       vehicles={vehicles}
       efficiencySummaries={efficiencySummaries}
+      initialGarage={garage}
     />
   );
 }
 
-export default function RouteEstimatorPage() {
-  return <RouteEstimatorContent />;
+export default async function RouteEstimatorPage() {
+  const { vehicles, efficiencySummaries } = await getCachedEstimatorData();
+
+  return (
+    <Suspense
+      fallback={
+        <RouteEstimatorClient
+          vehicles={vehicles}
+          efficiencySummaries={efficiencySummaries}
+          initialGarage={null}
+        />
+      }
+    >
+      <DynamicEstimatorWrapper
+        vehicles={vehicles}
+        efficiencySummaries={efficiencySummaries}
+      />
+    </Suspense>
+  );
 }

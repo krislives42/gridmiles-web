@@ -4,37 +4,33 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import SiteFooter from "./components/layouts/SiteFooter";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
+import HomeRouteLauncher from "@/app/components/HomeRouteLauncher";
 import { tariffs } from "@/app/lib/tariffs";
 import { getMappedVehicles } from "@/app/lib/vehicles";
 
 export const metadata: Metadata = {
-  title: "GridMiles | Independent EV Research, Comparison & Ownership Tools",
+  title: "GridMiles | UK EV Route Planner, Towing Estimator & Cost Tools",
   description:
-    "Compare electric vehicles, calculate charging costs, explore ownership data and find the right EV using independent UK-focused tools and real-world insights.",
-
+    "Plan UK EV journeys, model caravan towing range, locate rapid chargers, compare electric vehicles and calculate real UK off-peak charging costs.",
   keywords: [
     "electric vehicles",
+    "EV route planner UK",
+    "EV caravan towing calculator",
     "EV comparison",
     "EV charging calculator",
     "EV ownership costs",
-    "electric car comparison",
     "UK EVs",
-    "EV running costs",
-    "EV finder",
-    "EV database",
     "GridMiles",
   ],
-
   openGraph: {
-    title: "GridMiles | Independent EV Research, Comparison & Ownership Tools",
+    title: "GridMiles | UK EV Route Planner, Towing Estimator & Cost Tools",
     description:
-      "Compare electric vehicles, calculate charging costs, explore ownership data and find the right EV using independent UK-focused tools and real-world insights.",
+      "Plan UK EV journeys, model caravan towing range, locate rapid chargers, compare electric vehicles and calculate real UK off-peak charging costs.",
     url: "https://gridmiles.co.uk",
     siteName: "GridMiles",
     locale: "en_GB",
     type: "website",
   },
-
   alternates: {
     canonical: "https://gridmiles.co.uk",
   },
@@ -57,166 +53,202 @@ async function HomeContent() {
   return (
     <SiteLayout>
       <div className="space-y-16">
-        {/* Hero */}
-        <div className="mb-10">
-          <div className="mb-8">
-            <h1 className="mb-4 text-5xl font-bold md:text-7xl">
-              Smarter EV Ownership
-              <br />
-              Starts Here.
+        {/* Split Hero with Live Route & Towing Launcher */}
+        <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-500/25 bg-cyan-500/10 px-4 py-1.5 text-xs font-medium text-cyan-200">
+              <span>🇬🇧 Built for Real UK EV Ownership • Zero Affiliate Bias</span>
+            </div>
+
+            <h1 className="mb-4 text-4xl font-bold tracking-tight sm:text-5xl xl:text-6xl">
+              Smarter EV Ownership Starts Here.
             </h1>
 
-            <p className="max-w-3xl text-slate-400">
-              Independent EV ownership tools built for UK drivers. Compare
-              vehicles, calculate running costs and find the right EV using
-              real-world data and tariffs.
-            </p>
-          </div>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href="/vehicle-hub"
-              className="rounded-xl bg-cyan-600 px-6 py-3 font-medium text-white hover:bg-cyan-700"
-            >
-              Explore {vehicleCount} Vehicles →
-            </Link>
-
-            <Link
-              href="/calculator"
-              className="rounded-xl border border-slate-700 px-6 py-3 hover:bg-slate-800"
-            >
-              Use Calculator
-            </Link>
-          </div>
-
-          <div className="mt-4 inline-flex items-center rounded-full border border-cyan-500/20 bg-cyan-500/10 px-5 py-3 text-sm font-medium text-cyan-200">
-            🇬🇧 Designed around real UK EV ownership. No affiliate bias. Just
-            the cheapest charging options.
-          </div>
-        </div>
-
-        {/* Early Access Banner */}
-        <div className="mb-4 rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-4 text-sm text-cyan-200">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <p className="text-sm text-slate-200">
-              🚀 <strong>Early Access:</strong> GridMiles is currently in
-              active development. We're collecting feedback from EV drivers to
-              help prioritise new features, vehicle data and ownership tools.
+            <p className="max-w-2xl text-base text-slate-400 sm:text-lg">
+              Plan postcode-to-postcode UK routes, model caravan towing range,
+              find rapid charging hubs, and calculate true running costs across{" "}
+              {vehicleCount} EVs and {tariffCount} UK electricity tariffs.
             </p>
 
-            <Link
-              href="/feedback"
-              className="shrink-0 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-cyan-700"
-            >
-              Leave Feedback →
-            </Link>
-          </div>
-        </div>
-
-        {/* Feature Cards */}
-        <div className="mb-12">
-          <div className="mb-8 text-center">
-            <h2 className="mb-3 text-3xl font-bold">Choose Your Journey</h2>
-
-            <p className="mx-auto max-w-2xl text-slate-400">
-              Whether you're comparing vehicles, calculating charging costs or
-              trying to find the right EV, GridMiles helps you make informed
-              decisions using real UK data.
-            </p>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-              <div className="mb-4 text-4xl">🚗</div>
-
-              <h3 className="mb-3 text-2xl font-bold">Vehicle Hub</h3>
-
-              <p className="mb-6 text-slate-400">
-                Explore {vehicles.length} electric vehicles across{" "}
-                {manufacturerCount} manufacturers with real-world range,
-                charging performance, towing limits and detailed specifications.
-              </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                href="/route-estimator"
+                className="rounded-xl bg-cyan-500 px-6 py-3 text-sm font-bold text-black transition hover:bg-cyan-400"
+              >
+                Open Route &amp; Tow Planner →
+              </Link>
 
               <Link
                 href="/vehicle-hub"
-                className="inline-flex text-cyan-400 hover:text-cyan-300"
+                className="rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-white transition hover:border-slate-500 hover:bg-slate-800"
+              >
+                Explore {vehicleCount} Vehicles
+              </Link>
+
+              <Link
+                href="/calculator"
+                className="rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-white transition hover:border-slate-500 hover:bg-slate-800"
+              >
+                Tariff Calculator
+              </Link>
+            </div>
+          </div>
+
+          <HomeRouteLauncher vehicles={vehicles} />
+        </div>
+
+        {/* Core Tools Grid */}
+        <div>
+          <div className="mb-8 text-center">
+            <h2 className="mb-3 text-3xl font-bold">
+              Independent UK EV Ownership Tools
+            </h2>
+            <p className="mx-auto max-w-2xl text-slate-400">
+              Everything you need to plan a long-distance tour, check plated
+              towing limits, or compare your next company or family EV.
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {/* Featured Card: Route & Tow Planner */}
+            <div className="flex flex-col justify-between rounded-2xl border border-cyan-500/40 bg-gradient-to-b from-cyan-950/30 to-slate-900 p-6">
+              <div>
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="text-4xl">🗺️</span>
+                  <span className="rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-xs font-bold text-cyan-300">
+                    Featured Tool
+                  </span>
+                </div>
+                <h3 className="mb-2 text-2xl font-bold text-white">
+                  Route &amp; Tow Planner
+                </h3>
+                <p className="mb-6 text-sm text-slate-300">
+                  Map UK journeys with solo, roof-box, trailer, or caravan
+                  weights, inspect rapid hubs with towing bay notes, and export
+                  to Google Maps, Apple Maps, or Waze.
+                </p>
+              </div>
+              <Link
+                href="/route-estimator"
+                className="inline-flex font-semibold text-cyan-400 hover:text-cyan-300"
+              >
+                Plan a Journey →
+              </Link>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div>
+                <div className="mb-4 text-4xl">🚗</div>
+                <h3 className="mb-2 text-2xl font-bold text-white">
+                  Vehicle Hub
+                </h3>
+                <p className="mb-6 text-sm text-slate-400">
+                  Explore {vehicles.length} electric vehicles across{" "}
+                  {manufacturerCount} manufacturers with real-world range, DC
+                  charging curves, plated towing limits, and community logs.
+                </p>
+              </div>
+              <Link
+                href="/vehicle-hub"
+                className="inline-flex font-semibold text-cyan-400 hover:text-cyan-300"
               >
                 Browse Vehicles →
               </Link>
             </div>
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-              <div className="mb-4 text-4xl">💷</div>
-
-              <h3 className="mb-3 text-2xl font-bold">Calculate Costs</h3>
-
-              <p className="mb-6 text-slate-400">
-                Estimate annual charging costs using your mileage, EV efficiency
-                and real UK electricity tariffs.
-              </p>
-
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div>
+                <div className="mb-4 text-4xl">💷</div>
+                <h3 className="mb-2 text-2xl font-bold text-white">
+                  Home Tariff Calculator
+                </h3>
+                <p className="mb-6 text-sm text-slate-400">
+                  Estimate annual charging costs using your mileage, EV
+                  efficiency, and {tariffCount} real UK smart EV tariffs
+                  including Intelligent Octopus Go and OVO Charge Anytime.
+                </p>
+              </div>
               <Link
                 href="/calculator"
-                className="inline-flex text-cyan-400 hover:text-cyan-300"
+                className="inline-flex font-semibold text-cyan-400 hover:text-cyan-300"
               >
                 Open Calculator →
               </Link>
             </div>
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-              <div className="mb-4 text-4xl">⚖️</div>
-
-              <h3 className="mb-3 text-2xl font-bold">Compare EVs</h3>
-
-              <p className="mb-6 text-slate-400">
-                Compare range, efficiency, charging speeds, towing capability
-                and ownership costs side-by-side.
-              </p>
-
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div>
+                <div className="mb-4 text-4xl">⚖️</div>
+                <h3 className="mb-2 text-2xl font-bold text-white">
+                  Compare EVs
+                </h3>
+                <p className="mb-6 text-sm text-slate-400">
+                  Compare range, efficiency, charging speeds, towing capability,
+                  and ownership costs side-by-side.
+                </p>
+              </div>
               <Link
                 href="/compare"
-                className="inline-flex text-cyan-400 hover:text-cyan-300"
+                className="inline-flex font-semibold text-cyan-400 hover:text-cyan-300"
               >
                 Compare Vehicles →
               </Link>
             </div>
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-              <div className="mb-4 text-4xl">🎯</div>
-
-              <h3 className="mb-3 text-2xl font-bold">Find My EV</h3>
-
-              <p className="mb-6 text-slate-400">
-                Answer a few questions and receive personalised EV
-                recommendations based on your needs.
-              </p>
-
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div>
+                <div className="mb-4 text-4xl">🎯</div>
+                <h3 className="mb-2 text-2xl font-bold text-white">
+                  Find My EV
+                </h3>
+                <p className="mb-6 text-sm text-slate-400">
+                  Answer a few practical questions about your budget, family
+                  needs, and towing requirements to find your best EV match.
+                </p>
+              </div>
               <Link
                 href="/recommend"
-                className="inline-flex text-cyan-400 hover:text-cyan-300"
+                className="inline-flex font-semibold text-cyan-400 hover:text-cyan-300"
               >
                 Get Recommendations →
+              </Link>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div>
+                <div className="mb-4 text-4xl">🏕️</div>
+                <h3 className="mb-2 text-2xl font-bold text-white">
+                  UK EV Towing Guide
+                </h3>
+                <p className="mb-6 text-sm text-slate-400">
+                  Compare braked towing limits, noseweights, V2L capability, and
+                  real caravanning range across top UK electric tow cars.
+                </p>
+              </div>
+              <Link
+                href="/guides"
+                className="inline-flex font-semibold text-cyan-400 hover:text-cyan-300"
+              >
+                Read Towing Guides →
               </Link>
             </div>
           </div>
         </div>
 
         {/* Stats */}
-        <section className="mt-16 mb-24">
+        <section>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
               <div className="text-4xl font-bold text-cyan-400">
                 {vehicleCount}
               </div>
-
-              <div className="mt-2 text-sm text-slate-400">Vehicles</div>
+              <div className="mt-2 text-sm text-slate-400">UK EV Models</div>
             </div>
 
             <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
               <div className="text-4xl font-bold text-cyan-400">
                 {manufacturerCount}
               </div>
-
               <div className="mt-2 text-sm text-slate-400">Manufacturers</div>
             </div>
 
@@ -224,15 +256,13 @@ async function HomeContent() {
               <div className="text-4xl font-bold text-cyan-400">
                 {tariffCount}
               </div>
-
-              <div className="mt-2 text-sm text-slate-400">EV Tariffs</div>
+              <div className="mt-2 text-sm text-slate-400">Smart EV Tariffs</div>
             </div>
 
             <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
               <div className="text-lg font-semibold text-cyan-400">
                 No Affiliate Bias
               </div>
-
               <div className="mt-2 text-sm text-slate-400">
                 Independent Analysis
               </div>
@@ -241,14 +271,13 @@ async function HomeContent() {
         </section>
 
         {/* Trust Section */}
-        <div className="mb-16 rounded-2xl border border-slate-800 bg-slate-900 p-8">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
           <div className="mb-8 text-center">
             <h2 className="mb-3 text-3xl font-bold">Why Trust GridMiles?</h2>
-
             <p className="mx-auto max-w-3xl text-slate-400">
               Most EV websites make money when you click affiliate links.
-              GridMiles is being built to help drivers make better decisions,
-              not to push specific vehicles or suppliers.
+              GridMiles is built to help UK drivers make better decisions—not
+              to push specific vehicles, finance deals, or energy suppliers.
             </p>
           </div>
 
@@ -257,119 +286,57 @@ async function HomeContent() {
               <h3 className="mb-2 text-lg font-semibold text-cyan-400">
                 No Affiliate Bias
               </h3>
-
-              <p className="text-slate-400">
-                Recommendations are based on charging costs, efficiency and
-                practicality, not referral commissions.
+              <p className="text-sm text-slate-400">
+                Recommendations are driven by real charging costs, efficiency,
+                and practicality—never referral commissions.
               </p>
             </div>
 
             <div>
               <h3 className="mb-2 text-lg font-semibold text-cyan-400">
-                Built for the UK
+                Built for UK Roads &amp; Tariffs
               </h3>
-
-              <p className="text-slate-400">
-                Designed around real UK EV ownership, including electricity
-                tariffs, charging habits, company car considerations and towing
-                requirements.
+              <p className="text-sm text-slate-400">
+                Designed around UK off-peak smart tariffs, public rapid hub
+                pricing, company car considerations, and plated towing limits.
               </p>
             </div>
 
             <div>
               <h3 className="mb-2 text-lg font-semibold text-cyan-400">
-                Community Driven
+                Community-Verified Range
               </h3>
-
-              <p className="text-slate-400">
-                Future range and journey insights will come directly from EV
-                drivers sharing real-world results.
+              <p className="text-sm text-slate-400">
+                Real-world efficiency logs submitted by UK EV drivers feed
+                directly back into solo and towing range estimates.
               </p>
             </div>
           </div>
         </div>
 
-        {/* How It Works */}
-        <div className="mb-16">
-          <h2 className="mb-8 text-center text-3xl font-bold">How It Works</h2>
-
-          <div className="grid gap-6 md:grid-cols-3">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-              <div className="mb-4 text-3xl text-cyan-400">1</div>
-
-              <h2 className="mb-2 text-xl font-semibold">Research EVs</h2>
-
-              <p className="text-slate-400">
-                Explore {vehicleCount} electric vehicles from{" "}
-                {manufacturerCount} manufacturers with real-world range,
-                charging performance and ownership data.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-              <div className="mb-4 text-3xl text-cyan-400">2</div>
-
-              <h2 className="mb-2 text-xl font-semibold">Compare Options</h2>
-
-              <p className="text-slate-400">
-                Compare vehicles side-by-side and discover which EV best suits
-                your budget, driving needs and lifestyle.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-              <div className="mb-4 text-3xl text-cyan-400">3</div>
-
-              <h2 className="mb-2 text-xl font-semibold">
-                Make Smarter Decisions
-              </h2>
-
-              <p className="text-slate-400">
-                Understand charging costs, EV tariffs and ownership
-                considerations using independent UK-focused tools.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Coming Soon */}
-        <div className="mb-16">
-          <h2 className="mb-8 text-center text-3xl font-bold">Coming Soon</h2>
-
-          <div className="grid gap-4 md:grid-cols-4">
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-              ⭐ Best EV Rankings
-            </div>
-
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-              🏕️ Caravan Range Planning
-            </div>
-
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-              📍 EV Trip Planner
-            </div>
-
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-              👥 Community Journey Data
-            </div>
-          </div>
-        </div>
-
-        {/* Final CTA */}
+        {/* Final CTA + Subtle Feedback Link */}
         <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/10 p-8 text-center">
-          <h2 className="mb-3 text-3xl font-bold">Start Saving Today</h2>
-
-          <p className="mb-6 text-slate-300">
-            Discover how much your EV really costs to run and find cheaper
-            charging options.
+          <h2 className="mb-3 text-3xl font-bold">
+            Ready to Plan Your Next Electric Trip?
+          </h2>
+          <p className="mx-auto mb-6 max-w-xl text-slate-300">
+            Map your route, compare public rapid hubs, and see the true cost of
+            driving solo or towing across the UK.
           </p>
-
-          <Link
-            href="/calculator"
-            className="inline-block rounded-xl bg-cyan-500 px-8 py-4 font-semibold text-black transition hover:bg-cyan-400"
-          >
-            Open Calculator
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/route-estimator"
+              className="rounded-xl bg-cyan-500 px-8 py-3.5 font-bold text-black transition hover:bg-cyan-400"
+            >
+              Launch Route &amp; Tow Planner
+            </Link>
+            <Link
+              href="/feedback"
+              className="rounded-xl border border-slate-700 bg-slate-950/70 px-6 py-3.5 text-sm font-medium text-slate-300 transition hover:border-cyan-500 hover:text-white"
+            >
+              Suggest a Vehicle or Feature →
+            </Link>
+          </div>
         </div>
 
         <SiteFooter />

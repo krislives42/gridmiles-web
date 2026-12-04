@@ -11,6 +11,7 @@ import {
   VehicleEfficiencySummary,
 } from "@/app/lib/efficiency";
 import { tariffs } from "@/app/lib/tariffs";
+import type { UserGarageProfile } from "@/app/actions/garage";
 import RouteEstimator from "@/app/components/RouteEstimator";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import SiteFooter from "@/app/components/layouts/SiteFooter";
@@ -18,6 +19,7 @@ import SiteFooter from "@/app/components/layouts/SiteFooter";
 type RouteEstimatorClientProps = {
   vehicles: Vehicle[];
   efficiencySummaries?: Record<string, VehicleEfficiencySummary>;
+  initialGarage?: UserGarageProfile | null;
 };
 
 const VALID_SCENARIOS: EfficiencyScenario[] = [
@@ -32,10 +34,15 @@ const VALID_WEATHERS: EfficiencyWeather[] = ["mild", "cold", "wet_windy"];
 function RouteEstimatorInner({
   vehicles,
   efficiencySummaries = {},
+  initialGarage = null,
 }: RouteEstimatorClientProps) {
   const searchParams = useSearchParams();
   const paramVehicle = searchParams.get("vehicle");
-  const paramScenario = searchParams.get("scenario") as EfficiencyScenario | null;
+  const paramFrom = searchParams.get("from") ?? "";
+  const paramTo = searchParams.get("to") ?? "";
+  const paramScenario = searchParams.get(
+    "scenario"
+  ) as EfficiencyScenario | null;
   const paramWeight = searchParams.get("weight");
   const paramMiles = searchParams.get("miles");
   const paramWeather = searchParams.get("weather") as EfficiencyWeather | null;
@@ -50,8 +57,13 @@ function RouteEstimatorInner({
     (a, b) => a.localeCompare(b)
   );
 
+  // Priority: 1) URL ?vehicle=  2) Saved Garage primaryVehicleSlug  3) First vehicle
+  const resolvedInitialSlug =
+    paramVehicle ?? initialGarage?.primaryVehicleSlug ?? undefined;
+
   const initialVehicle =
-    sortedVehicles.find((v) => v.slug === paramVehicle) ?? sortedVehicles[0];
+    sortedVehicles.find((v) => v.slug === resolvedInitialSlug) ??
+    sortedVehicles[0];
 
   const [selectedMake, setSelectedMake] = useState(
     initialVehicle?.make ?? manufacturers[0] ?? ""
@@ -61,10 +73,14 @@ function RouteEstimatorInner({
   );
   const [useCommunityData, setUseCommunityData] = useState(true);
 
+  // Priority: 1) URL ?scenario=  2) Saved Garage defaultScenario  3) "solo"
   const initialScenario: EfficiencyScenario =
     paramScenario && VALID_SCENARIOS.includes(paramScenario)
       ? paramScenario
-      : "solo";
+      : initialGarage?.defaultScenario &&
+          VALID_SCENARIOS.includes(initialGarage.defaultScenario)
+        ? initialGarage.defaultScenario
+        : "solo";
 
   const initialWeather: EfficiencyWeather =
     paramWeather && VALID_WEATHERS.includes(paramWeather)
@@ -77,15 +93,20 @@ function RouteEstimatorInner({
       ? Math.round(parsedMiles)
       : 180;
 
+  // Priority: 1) URL ?weight=  2) Saved Garage towedWeightKg  3) Scenario default
   const parsedWeight = paramWeight ? Number(paramWeight) : NaN;
   const initialWeight =
     Number.isFinite(parsedWeight) && parsedWeight >= 0 && parsedWeight <= 3500
       ? Math.round(parsedWeight)
-      : initialScenario === "caravan"
-        ? 1450
-        : initialScenario === "trailer"
-          ? 750
-          : 0;
+      : initialGarage &&
+          initialGarage.towedWeightKg > 0 &&
+          (initialScenario === "caravan" || initialScenario === "trailer")
+        ? initialGarage.towedWeightKg
+        : initialScenario === "caravan"
+          ? 1450
+          : initialScenario === "trailer"
+            ? 750
+            : 0;
 
   useEffect(() => {
     if (paramVehicle) {
@@ -94,8 +115,17 @@ function RouteEstimatorInner({
         setSelectedMake(match.make);
         setSelectedSlug(match.slug);
       }
+    } else if (initialGarage?.primaryVehicleSlug) {
+      const match = sortedVehicles.find(
+        (v) => v.slug === initialGarage.primaryVehicleSlug
+      );
+      if (match) {
+        setSelectedMake(match.make);
+        setSelectedSlug(match.slug);
+      }
     }
-  }, [paramVehicle]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paramVehicle, initialGarage?.primaryVehicleSlug]);
 
   const activeVehicle =
     sortedVehicles.find((v) => v.slug === selectedSlug) ?? sortedVehicles[0];
@@ -103,6 +133,8 @@ function RouteEstimatorInner({
   if (!activeVehicle) {
     return null;
   }
+
+  const displayModelYear = activeVehicle.year ?? new Date().getFullYear();
 
   const modelsForMake = sortedVehicles
     .filter((v) => v.make === selectedMake)
@@ -112,6 +144,8 @@ function RouteEstimatorInner({
 
   const syncUrlParams = (updates: {
     vehicle?: string;
+    from?: string;
+    to?: string;
     miles?: number;
     scenario?: EfficiencyScenario;
     weight?: number;
@@ -121,6 +155,17 @@ function RouteEstimatorInner({
     const url = new URL(window.location.href);
 
     if (updates.vehicle) url.searchParams.set("vehicle", updates.vehicle);
+
+    if (updates.from !== undefined) {
+      if (updates.from) url.searchParams.set("from", updates.from);
+      else url.searchParams.delete("from");
+    }
+
+    if (updates.to !== undefined) {
+      if (updates.to) url.searchParams.set("to", updates.to);
+      else url.searchParams.delete("to");
+    }
+
     if (updates.miles !== undefined)
       url.searchParams.set("miles", String(updates.miles));
     if (updates.scenario) url.searchParams.set("scenario", updates.scenario);
@@ -157,29 +202,61 @@ function RouteEstimatorInner({
     syncUrlParams({ vehicle: slug });
   };
 
+  // Resolve home off-peak rate from Saved Garage tariff or fall back to cheapest tariff
   const cheapestTariffEntry = Object.entries(tariffs)
     .filter(([name]) => name !== "Custom")
     .sort(([, a], [, b]) => a.nightRate - b.nightRate)[0];
 
   const [cheapestTariffName, cheapestTariff] = cheapestTariffEntry;
 
+    let activeHomeTariffName: string = cheapestTariffName;
+  let activeHomeRatePence: number = cheapestTariff.nightRate;
+
+  if (initialGarage?.homeTariffId) {
+    if (
+      initialGarage.homeTariffId === "Custom" &&
+      initialGarage.customHomePence !== null
+    ) {
+      activeHomeTariffName = "My Garage Custom Tariff";
+      activeHomeRatePence = initialGarage.customHomePence;
+    } else if (initialGarage.homeTariffId in tariffs) {
+      const tariffKey = initialGarage.homeTariffId as keyof typeof tariffs;
+      activeHomeTariffName = tariffKey;
+      activeHomeRatePence = tariffs[tariffKey].nightRate;
+    }
+  }
+
+
   const summary = efficiencySummaries[activeVehicle.slug];
   const hasCommunityLogs = Boolean(summary && summary.validSubmissions > 0);
+  const isUsingSavedGarage = Boolean(
+    initialGarage &&
+      !paramVehicle &&
+      initialGarage.primaryVehicleSlug === activeVehicle.slug
+  );
 
   return (
     <SiteLayout>
       <div className="space-y-10">
         {/* Header */}
         <div>
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-300">
-            <span>UK EV Trip & Towing Planner</span>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-300">
+              UK EV Trip &amp; Towing Planner
+            </span>
+            {isUsingSavedGarage && (
+              <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+                🚙 Loaded from My Garage
+                {initialGarage?.rigName ? ` • ${initialGarage.rigName}` : ""}
+              </span>
+            )}
           </div>
           <h1 className="mb-3 text-4xl font-bold sm:text-5xl">
-            EV Route & Caravan Towing Estimator
+            EV Route &amp; Caravan Towing Estimator
           </h1>
           <p className="max-w-3xl text-slate-400">
-            Model real-world range, en-route rapid charging stops, and total
-            trip costs across UK charging networks—including caravan weights,
+            Model real-world range, public rapid charging stops, and total trip
+            costs across UK charging networks—including caravan weights,
             trailers, roof boxes, and winter weather.
           </p>
         </div>
@@ -187,18 +264,9 @@ function RouteEstimatorInner({
         {/* Vehicle Picker Card */}
         <div className="rounded-2xl border border-cyan-500/40 bg-slate-900 p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span className="text-sm font-semibold text-cyan-400">
-                Select Your Electric Vehicle
-              </span>
-              <p className="text-xs text-slate-400">
-                Battery: {activeVehicle.batterySize ?? "N/A"} kWh • Max DC:{" "}
-                {activeVehicle.dcCharge ?? "N/A"} kW • Plated Tow Limit:{" "}
-                {activeVehicle.towLimit
-                  ? `${activeVehicle.towLimit.toLocaleString()} kg`
-                  : "Not Rated"}
-              </p>
-            </div>
+            <span className="text-sm font-semibold text-cyan-400">
+              Select Your Electric Vehicle
+            </span>
 
             <div className="flex flex-wrap items-center gap-4">
               {hasCommunityLogs && (
@@ -244,7 +312,7 @@ function RouteEstimatorInner({
 
             <div>
               <label className="mb-1.5 block text-xs text-slate-400">
-                Model & Variant
+                Model &amp; Variant
               </label>
               <select
                 value={activeVehicle.slug}
@@ -259,16 +327,48 @@ function RouteEstimatorInner({
               </select>
             </div>
           </div>
+
+          {/* Vehicle Key Specs & Model Year Bar (Below Selection) */}
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-800/80 pt-3.5 text-xs text-slate-400">
+            <span className="rounded-md border border-slate-700 bg-slate-950 px-2 py-0.5 font-semibold text-cyan-300">
+              MY {displayModelYear}
+            </span>
+            <span>•</span>
+            <span>
+              Battery:{" "}
+              <strong className="text-slate-200">
+                {activeVehicle.batterySize ?? "N/A"} kWh
+              </strong>
+            </span>
+            <span>•</span>
+            <span>
+              Max DC:{" "}
+              <strong className="text-slate-200">
+                {activeVehicle.dcCharge ?? "N/A"} kW
+              </strong>
+            </span>
+            <span>•</span>
+            <span>
+              Plated Tow Limit:{" "}
+              <strong className="text-slate-200">
+                {activeVehicle.towLimit
+                  ? `${activeVehicle.towLimit.toLocaleString()} kg`
+                  : "Not Rated"}
+              </strong>
+            </span>
+          </div>
         </div>
 
         {/* Shared Route & Towing Engine (Single-Vehicle Mode) */}
         <RouteEstimator
-          key={activeVehicle.slug}
+          key={`${activeVehicle.slug}-${initialScenario}-${initialWeight}-${activeHomeTariffName}`}
           vehicles={[activeVehicle]}
           efficiencySummaries={efficiencySummaries}
-          homeOffPeakRatePence={cheapestTariff.nightRate}
-          homeTariffName={cheapestTariffName}
+          homeOffPeakRatePence={activeHomeRatePence}
+          homeTariffName={activeHomeTariffName}
           useCommunityData={useCommunityData}
+          initialFrom={paramFrom}
+          initialTo={paramTo}
           initialDistance={initialDistance}
           initialScenario={initialScenario}
           initialTowedWeightKg={initialWeight}
@@ -276,6 +376,8 @@ function RouteEstimatorInner({
           onParamsChange={(params) =>
             syncUrlParams({
               vehicle: activeVehicle.slug,
+              from: params.from,
+              to: params.to,
               miles: params.miles,
               scenario: params.scenario,
               weight: params.weight,
@@ -329,12 +431,14 @@ function RouteEstimatorInner({
 export default function RouteEstimatorClient({
   vehicles,
   efficiencySummaries,
+  initialGarage,
 }: RouteEstimatorClientProps) {
   return (
     <Suspense fallback={null}>
       <RouteEstimatorInner
         vehicles={vehicles}
         efficiencySummaries={efficiencySummaries}
+        initialGarage={initialGarage}
       />
     </Suspense>
   );

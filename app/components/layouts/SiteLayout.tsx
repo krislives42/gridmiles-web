@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import MyGarageDrawer from "@/app/components/MyGarageDrawer";
 
 export default function SiteLayout({
   children,
@@ -41,7 +42,7 @@ export default function SiteLayout({
                 href="/route-estimator"
                 className="text-slate-300 transition hover:text-cyan-400"
               >
-                Route & Tow
+                Route &amp; Tow
               </Link>
 
               <Link
@@ -64,6 +65,8 @@ export default function SiteLayout({
               >
                 Guides
               </Link>
+
+              <MyGarageDrawer />
 
               <Link
                 href="/feedback"
