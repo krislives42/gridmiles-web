@@ -1,3 +1,5 @@
+import { ElectricCarGrantBand } from "@/app/lib/ukTaxConstants";
+
 export interface Vehicle {
   slug: string;
 
@@ -5,19 +7,20 @@ export interface Vehicle {
   model: string;
   variant: string;
 
-  bodyType: 
-  | "Hatchback"
-  | "Saloon"
-  | "Estate"
-  | "SUV"
-  | "Coupe"
-  | "MPV"
-  | "Pickup"
-  | "Convertible"
-  | null;
+  bodyType:
+    | "Hatchback"
+    | "Saloon"
+    | "Estate"
+    | "SUV"
+    | "Coupe"
+    | "MPV"
+    | "Pickup"
+    | "Convertible"
+    | null;
 
   price: number | null;
   estimatedUsedPrice: number | null;
+  electricCarGrantBand: ElectricCarGrantBand;
 
   batterySize: number | null;
 
@@ -28,6 +31,7 @@ export interface Vehicle {
 
   acCharge: number | null;
   dcCharge: number | null;
+  charging10to80Mins: number | null;
 
   powerBhp: number | null;
   torqueNm: number | null;
@@ -35,14 +39,18 @@ export interface Vehicle {
   driveType: "RWD" | "AWD" | "FWD" | null;
 
   towLimit: number | null;
+  v2lCapable: boolean;
+  heatPumpStandard: boolean;
 
   bootSpace: number | null;
-
   seats: number | null;
 
+  insuranceGroup: number | null; // Legacy ABI 1-50 scale
+  vehicleRiskRating: number | null; // Thatcham VRR 1-99 scale (new models post-Aug 2024)
+
   year: number | null;
-acceleration062: number | null;
-vehicleLength: number | null;
-vehicleWidth: number | null;
-vehicleHeight: number | null;
+  acceleration062: number | null;
+  vehicleLength: number | null;
+  vehicleWidth: number | null;
+  vehicleHeight: number | null;
 }

@@ -69,6 +69,7 @@ interface VehicleJourneyResult {
   rapidChargeCost: number;
   totalJourneyCost: number;
   estimatedChargeMins: number | null;
+  usedRealChargeCurve: boolean;
 }
 
 const SCENARIO_OPTIONS: {
@@ -114,6 +115,16 @@ const WEATHER_OPTIONS: {
   { id: "cold", label: "Cold / Winter (<7°C)", shortLabel: "Cold", multiplier: 0.86 },
 ];
 
+function getWeatherMultiplier(
+  weather: EfficiencyWeather,
+  hasHeatPump: boolean
+): number {
+  if (weather === "cold") {
+    return hasHeatPump ? 0.91 : 0.86;
+  }
+  return WEATHER_OPTIONS.find((w) => w.id === weather)?.multiplier ?? 1.0;
+}
+
 function formatDuration(minutes: number): string {
   const hrs = Math.floor(minutes / 60);
   const mins = minutes % 60;
@@ -139,10 +150,10 @@ function computeFallbackEfficiency(
   baseSoloEff: number,
   scenario: EfficiencyScenario,
   towedWeightKg: number,
-  weather: EfficiencyWeather
+  weather: EfficiencyWeather,
+  hasHeatPump: boolean
 ): { efficiency: number; label: string } {
-  const weatherMod =
-    WEATHER_OPTIONS.find((w) => w.id === weather)?.multiplier ?? 1.0;
+  const weatherMod = getWeatherMultiplier(weather, hasHeatPump);
 
   let scenarioMod = 1.0;
   let scenarioDesc = "Baseline";
@@ -169,7 +180,13 @@ function computeFallbackEfficiency(
   const combined = Math.max(0.8, baseSoloEff * scenarioMod * weatherMod);
   const weatherSuffix =
     weather !== "mild"
-      ? ` • ${weather === "cold" ? "Cold" : "Wet/Windy"}`
+      ? ` • ${
+          weather === "cold"
+            ? hasHeatPump
+              ? "Cold (Heat Pump)"
+              : "Cold"
+            : "Wet/Windy"
+        }`
       : "";
 
   return {
@@ -443,8 +460,10 @@ export default function RouteEstimator({
         matchingScenarioLog &&
         matchingScenarioLog.sampleCount > 0
       ) {
-        const weatherMod =
-          WEATHER_OPTIONS.find((w) => w.id === weather)?.multiplier ?? 1.0;
+        const weatherMod = getWeatherMultiplier(
+          weather,
+          vehicle.heatPumpStandard
+        );
         journeyEfficiency =
           Math.round(matchingScenarioLog.average * weatherMod * 100) / 100;
         dataSourceLabel = `Community ${matchingScenarioLog.label} (${matchingScenarioLog.sampleCount} ${matchingScenarioLog.sampleCount === 1 ? "log" : "logs"})`;
@@ -454,7 +473,8 @@ export default function RouteEstimator({
           baseSoloEff,
           scenario,
           towedWeightKg,
-          weather
+          weather,
+          vehicle.heatPumpStandard
         );
         journeyEfficiency = fallback.efficiency;
         dataSourceLabel = fallback.label;
@@ -514,10 +534,31 @@ export default function RouteEstimator({
 
       const displayedArrivalPct = noStop ? arrivalSocIfNoStop : targetArrivalPct;
 
-      const estimatedChargeMins =
-        !noStop && vehicle.dcCharge && vehicle.dcCharge > 0
-          ? Math.max(8, Math.round((topUpKwh / (vehicle.dcCharge * 0.65)) * 60))
-          : null;
+      // Use real 10–80% charging curve duration when available, falling back to 65% of peak kW
+      let estimatedChargeMins: number | null = null;
+      let usedRealChargeCurve = false;
+
+      if (!noStop) {
+        if (
+          vehicle.charging10to80Mins &&
+          vehicle.charging10to80Mins > 0 &&
+          batteryKwh > 0
+        ) {
+          const kwhIn10to80Window = batteryKwh * 0.7;
+          const sustainedAvgKw =
+            kwhIn10to80Window / (vehicle.charging10to80Mins / 60);
+          estimatedChargeMins = Math.max(
+            6,
+            Math.round((topUpKwh / sustainedAvgKw) * 60)
+          );
+          usedRealChargeCurve = true;
+        } else if (vehicle.dcCharge && vehicle.dcCharge > 0) {
+          estimatedChargeMins = Math.max(
+            8,
+            Math.round((topUpKwh / (vehicle.dcCharge * 0.65)) * 60)
+          );
+        }
+      }
 
       return {
         vehicle,
@@ -537,6 +578,7 @@ export default function RouteEstimator({
         rapidChargeCost,
         totalJourneyCost,
         estimatedChargeMins,
+        usedRealChargeCurve,
       };
     });
 
@@ -707,7 +749,7 @@ export default function RouteEstimator({
           <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto]">
             <input
               type="text"
-              placeholder="Start postcode or town (e.g. MK3 5RL)"
+              placeholder="Start postcode or town (e.g. M16 0RA)"
               value={fromInput}
               onChange={(e) => setFromInput(e.target.value)}
               className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
@@ -1333,8 +1375,11 @@ export default function RouteEstimator({
                               Est. Rapid Charge Dwell Time
                             </span>
                             <span className="font-medium text-slate-200">
-                              ~{res.estimatedChargeMins} mins (
-                              {res.vehicle.dcCharge} kW peak)
+                              ~{res.estimatedChargeMins} mins{" "}
+                              {res.usedRealChargeCurve &&
+                              res.vehicle.charging10to80Mins
+                                ? `(${res.vehicle.charging10to80Mins}m 10–80% curve)`
+                                : `(${res.vehicle.dcCharge} kW peak)`}
                             </span>
                           </li>
                         )}
@@ -1343,12 +1388,24 @@ export default function RouteEstimator({
                   </ul>
 
                   {isTowingScenario && (
-                    <p className="mt-4 rounded-lg bg-slate-950/70 p-2.5 text-xs text-slate-400">
-                      💡 <strong>Towing Tip:</strong> Most UK motorway rapid
-                      bays require unhitching a {towedWeightKg.toLocaleString()}{" "}
-                      kg rig unless using a drive-through hub (e.g. select
-                      Gridserve forecourts or Tesla V4 sites).
-                    </p>
+                    <div className="mt-4 space-y-2">
+                      <p className="rounded-lg bg-slate-950/70 p-2.5 text-xs text-slate-400">
+                        💡 <strong>Towing Tip:</strong> Most UK motorway rapid
+                        bays require unhitching a {towedWeightKg.toLocaleString()}{" "}
+                        kg rig unless using a drive-through hub (e.g. select
+                        Gridserve forecourts or Tesla V4 sites).
+                      </p>
+
+                      {res.vehicle.v2lCapable && (
+                        <p className="rounded-lg border border-cyan-500/25 bg-cyan-500/10 p-2.5 text-xs text-cyan-200">
+                          ⚡ <strong>Off-Grid V2L Ready:</strong>{" "}
+                          {res.vehicle.make} {res.vehicle.model} supports
+                          Vehicle-to-Load (3-pin power), letting you run
+                          caravan appliances or kettles at off-grid / CL sites
+                          without electric hook-up.
+                        </p>
+                      )}
+                    </div>
                   )}
                 </div>
               );

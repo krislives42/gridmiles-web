@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 
+import GrantPriceBlock from "@/app/components/vehicles/GrantPriceBlock";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import SiteFooter from "@/app/components/layouts/SiteFooter";
-
+import { getEffectivePurchasePrice } from "@/app/lib/ukTaxConstants";
 import { Vehicle } from "@/app/types/vehicle";
 
 type VehicleHubClientProps = {
@@ -19,9 +20,9 @@ export default function VehicleHubClient({
   const [sortBy, setSortBy] = useState("name");
 
   const maxAvailablePrice = Math.max(
-  100000,
-  Math.ceil(Math.max(...vehicles.map((v) => v.price ?? 0)) / 10000) * 10000
-);
+    100000,
+    Math.ceil(Math.max(...vehicles.map((v) => v.price ?? 0)) / 10000) * 10000
+  );
   const [maxPrice, setMaxPrice] = useState<number>(maxAvailablePrice);
 
   const bodyTypes = [
@@ -31,13 +32,21 @@ export default function VehicleHubClient({
 
   const suvCount = vehicles.filter((v) => v.bodyType === "SUV").length;
   const saloonCount = vehicles.filter((v) => v.bodyType === "Saloon").length;
-  const [priceType, setPriceType] = useState<"new" | "used">("new");
+  const grantEligibleCount = vehicles.filter(
+    (v) => v.electricCarGrantBand !== null
+  ).length;
 
+  const [priceType, setPriceType] = useState<"new" | "used">("new");
   const [search, setSearch] = useState("");
   const [manufacturerFilter, setManufacturerFilter] = useState("All");
   const [bodyTypeFilter, setBodyTypeFilter] = useState("All");
   const [rangeFilter, setRangeFilter] = useState("All");
   const [towFilter, setTowFilter] = useState("All");
+
+  // Feature quick-filters
+  const [grantOnly, setGrantOnly] = useState(false);
+  const [v2lOnly, setV2lOnly] = useState(false);
+  const [heatPumpOnly, setHeatPumpOnly] = useState(false);
 
   // Track up to 2 vehicle slugs selected for side-by-side comparison
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>([]);
@@ -48,7 +57,6 @@ export default function VehicleHubClient({
         return prev.filter((item) => item !== slug);
       }
       if (prev.length >= 2) {
-        // Replace the oldest selection so the user can smoothly swap cars
         return [prev[1], slug];
       }
       return [...prev, slug];
@@ -68,8 +76,18 @@ export default function VehicleHubClient({
 
   const chipClass = (active: boolean) =>
     active
-      ? "rounded-full bg-cyan-600 px-4 py-2 text-sm cursor-pointer transition hover:bg-cyan-500"
-      : "rounded-full border border-slate-700 px-4 py-2 text-sm bg-slate-900 cursor-pointer transition hover:border-cyan-500 hover:text-cyan-400";
+      ? "rounded-full bg-cyan-600 px-4 py-2 text-sm font-medium text-white cursor-pointer transition hover:bg-cyan-500"
+      : "rounded-full border border-slate-700 px-4 py-2 text-sm text-slate-300 bg-slate-900 cursor-pointer transition hover:border-cyan-500 hover:text-cyan-400";
+
+  const getComparablePrice = (vehicle: Vehicle): number => {
+    if (priceType === "used") {
+      return vehicle.estimatedUsedPrice ?? vehicle.price ?? 999999;
+    }
+    return (
+      getEffectivePurchasePrice(vehicle.price, vehicle.electricCarGrantBand) ??
+      999999
+    );
+  };
 
   const filteredVehicles = useMemo(() => {
     return vehicles
@@ -92,12 +110,14 @@ export default function VehicleHubClient({
         const matchesTow =
           towFilter === "All" || (vehicle.towLimit ?? 0) >= Number(towFilter);
 
-        const vehiclePrice =
-          priceType === "used"
-            ? (vehicle.estimatedUsedPrice ?? vehicle.price ?? 999999)
-            : (vehicle.price ?? 999999);
+        const matchesPrice = getComparablePrice(vehicle) <= maxPrice;
 
-        const matchesPrice = vehiclePrice <= maxPrice;
+        const matchesGrant =
+          !grantOnly || vehicle.electricCarGrantBand !== null;
+
+        const matchesV2l = !v2lOnly || vehicle.v2lCapable;
+
+        const matchesHeatPump = !heatPumpOnly || vehicle.heatPumpStandard;
 
         return (
           matchesSearch &&
@@ -105,30 +125,19 @@ export default function VehicleHubClient({
           matchesBodyType &&
           matchesRange &&
           matchesTow &&
-          matchesPrice
+          matchesPrice &&
+          matchesGrant &&
+          matchesV2l &&
+          matchesHeatPump
         );
       })
       .sort((a, b) => {
         switch (sortBy) {
           case "price-low":
-            return (
-              (priceType === "used"
-                ? (a.estimatedUsedPrice ?? a.price ?? 0)
-                : (a.price ?? 0)) -
-              (priceType === "used"
-                ? (b.estimatedUsedPrice ?? b.price ?? 0)
-                : (b.price ?? 0))
-            );
+            return getComparablePrice(a) - getComparablePrice(b);
 
           case "price-high":
-            return (
-              (priceType === "used"
-                ? (b.estimatedUsedPrice ?? b.price ?? 0)
-                : (b.price ?? 0)) -
-              (priceType === "used"
-                ? (a.estimatedUsedPrice ?? a.price ?? 0)
-                : (a.price ?? 0))
-            );
+            return getComparablePrice(b) - getComparablePrice(a);
 
           case "range":
             return (b.rangeReal ?? 0) - (a.rangeReal ?? 0);
@@ -155,6 +164,9 @@ export default function VehicleHubClient({
     sortBy,
     maxPrice,
     priceType,
+    grantOnly,
+    v2lOnly,
+    heatPumpOnly,
     vehicles,
   ]);
 
@@ -218,6 +230,15 @@ export default function VehicleHubClient({
               >
                 Find Your EV
               </Link>
+
+              {grantEligibleCount > 0 && (
+                <Link
+                  href="/guide/electric-car-grant-eligible-evs"
+                  className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-5 py-3 font-medium text-emerald-300 hover:bg-emerald-500/20"
+                >
+                  UK EV Grant Guide ({grantEligibleCount}) →
+                </Link>
+              )}
             </div>
           </div>
         </section>
@@ -249,7 +270,7 @@ export default function VehicleHubClient({
               onChange={(e) => setManufacturerFilter(e.target.value)}
               className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3"
             >
-              <option>All</option>
+              <option value="All">All Manufacturers</option>
 
               {manufacturers.map((manufacturer) => (
                 <option key={manufacturer} value={manufacturer}>
@@ -265,7 +286,7 @@ export default function VehicleHubClient({
             >
               {bodyTypes.map((type) => (
                 <option key={type} value={type}>
-                  {type}
+                  {type === "All" ? "All Body Types" : type}
                 </option>
               ))}
             </select>
@@ -293,50 +314,96 @@ export default function VehicleHubClient({
               <option value="2500">2500kg+</option>
             </select>
 
-            <div className="col-span-full">
-              <label className="mb-2 block text-sm text-slate-400">
-                Budget Type
-              </label>
+            {/* Budget Type & Feature Toggles */}
+            <div className="col-span-full flex flex-col gap-4 pt-2 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <label className="mb-2 block text-sm text-slate-400">
+                  Budget Type
+                </label>
 
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setPriceType("new")}
-                  className={chipClass(priceType === "new")}
-                >
-                  New Cars
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPriceType("new")}
+                    className={chipClass(priceType === "new")}
+                  >
+                    New Cars
+                  </button>
 
-                <button
-                  onClick={() => setPriceType("used")}
-                  className={chipClass(priceType === "used")}
-                >
-                  Used Cars
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPriceType("used");
+                      setGrantOnly(false);
+                    }}
+                    className={chipClass(priceType === "used")}
+                  >
+                    Used Cars
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm text-slate-400">
+                  UK Incentives & Features
+                </label>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPriceType("new");
+                      setGrantOnly((prev) => !prev);
+                    }}
+                    className={
+                      grantOnly
+                        ? "cursor-pointer rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-500"
+                        : "cursor-pointer rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-sm text-slate-300 transition hover:border-emerald-500 hover:text-emerald-400"
+                    }
+                  >
+                    🇬🇧 UK EV Grant ({grantEligibleCount})
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setV2lOnly((prev) => !prev)}
+                    className={chipClass(v2lOnly)}
+                  >
+                    ⚡ V2L Power Output
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setHeatPumpOnly((prev) => !prev)}
+                    className={chipClass(heatPumpOnly)}
+                  >
+                    🌡️ Heat Pump Standard
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="col-span-full pt-2">
-            <div className="mb-2 flex items-center justify-between">
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="text-sm text-slate-400">
-                  Maximum {priceType === "new" ? "New" : "Used"} Budget:
-                </span>
+          <div className="col-span-full pt-4">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-sm text-slate-400">
+                Maximum {priceType === "new" ? "New (After Grant)" : "Used"}{" "}
+                Budget:
+              </span>
 
-                <span className="text-sm font-medium text-cyan-400">
-                  £{maxPrice.toLocaleString()}
-                </span>
-              </div>
+              <span className="text-sm font-medium text-cyan-400">
+                £{maxPrice.toLocaleString()}
+              </span>
             </div>
 
             <input
               type="range"
               min="20000"
-              max="100000"
+              max={maxAvailablePrice}
               step="5000"
-              value={maxAvailablePrice}
+              value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="w-full"
+              className="w-full cursor-pointer"
             />
           </div>
         </section>
@@ -353,6 +420,7 @@ export default function VehicleHubClient({
 
           <div className="flex flex-wrap gap-3">
             <button
+              type="button"
               onClick={() => setManufacturerFilter("All")}
               className={chipClass(manufacturerFilter === "All")}
             >
@@ -360,6 +428,7 @@ export default function VehicleHubClient({
             </button>
             {manufacturers.map((manufacturer) => (
               <button
+                type="button"
                 onClick={() => setManufacturerFilter(manufacturer)}
                 key={manufacturer}
                 className={chipClass(manufacturerFilter === manufacturer)}
@@ -415,7 +484,7 @@ export default function VehicleHubClient({
                   }`}
                 >
                   <div>
-                    <div className="mb-4 flex items-start justify-between">
+                    <div className="mb-4 flex items-start justify-between gap-2">
                       <div>
                         <p className="text-sm font-medium text-cyan-400">
                           {vehicle.make}
@@ -425,16 +494,36 @@ export default function VehicleHubClient({
                           href={`/vehicles/${vehicle.slug}?source=vehicle-hub`}
                           className="group"
                         >
-                          <h3 className="text-xl font-bold group-hover:text-cyan-400 transition">
+                          <h3 className="text-xl font-bold transition group-hover:text-cyan-400">
                             {vehicle.model}
                           </h3>
                           <p className="text-slate-400">{vehicle.variant}</p>
                         </Link>
                       </div>
 
-                      <span className="rounded-full bg-slate-800 px-3 py-1 text-xs">
-                        {vehicle.bodyType}
-                      </span>
+                      <div className="flex flex-col items-end gap-1.5">
+                        <span className="rounded-full bg-slate-800 px-3 py-1 text-xs">
+                          {vehicle.bodyType}
+                        </span>
+                        <div className="flex gap-1">
+                          {vehicle.v2lCapable && (
+                            <span
+                              title="Vehicle-to-Load (V2L) power output"
+                              className="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[11px] font-medium text-cyan-300"
+                            >
+                              V2L
+                            </span>
+                          )}
+                          {vehicle.heatPumpStandard && (
+                            <span
+                              title="Standard Heat Pump"
+                              className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300"
+                            >
+                              Heat Pump
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
                     <div className="space-y-2 text-sm text-slate-300">
@@ -450,7 +539,12 @@ export default function VehicleHubClient({
 
                       <div className="flex justify-between">
                         <span>Charging</span>
-                        <span>{vehicle.dcCharge ?? "N/A"} kW</span>
+                        <span>
+                          {vehicle.dcCharge ? `${vehicle.dcCharge} kW` : "N/A"}
+                          {vehicle.charging10to80Mins
+                            ? ` (${vehicle.charging10to80Mins}m)`
+                            : ""}
+                        </span>
                       </div>
 
                       <div className="flex justify-between">
@@ -465,27 +559,35 @@ export default function VehicleHubClient({
                   </div>
 
                   <div className="mt-6 border-t border-slate-800 pt-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <div>
-                        <p className="font-semibold">
-                          £
-                          {(priceType === "used"
-                            ? (vehicle.estimatedUsedPrice ?? vehicle.price)
-                            : vehicle.price
-                          )?.toLocaleString()}
-                        </p>
-
-                        {priceType === "new" && vehicle.estimatedUsedPrice && (
-                          <p className="text-xs text-slate-400">
-                            Used from £
-                            {vehicle.estimatedUsedPrice.toLocaleString()}
+                        {priceType === "used" ? (
+                          <p className="font-semibold">
+                            £
+                            {(
+                              vehicle.estimatedUsedPrice ?? vehicle.price
+                            )?.toLocaleString() ?? "TBC"}
                           </p>
+                        ) : (
+                          <>
+                            <GrantPriceBlock
+                              price={vehicle.price}
+                              grantBand={vehicle.electricCarGrantBand}
+                              compact
+                            />
+                            {vehicle.estimatedUsedPrice && (
+                              <p className="mt-0.5 text-xs text-slate-400">
+                                Used from £
+                                {vehicle.estimatedUsedPrice.toLocaleString()}
+                              </p>
+                            )}
+                          </>
                         )}
                       </div>
 
                       <Link
                         href={`/vehicles/${vehicle.slug}?source=vehicle-hub`}
-                        className="text-sm text-cyan-400 hover:text-cyan-300"
+                        className="shrink-0 text-sm text-cyan-400 hover:text-cyan-300"
                       >
                         View Vehicle →
                       </Link>

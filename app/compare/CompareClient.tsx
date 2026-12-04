@@ -6,6 +6,10 @@ import { useSearchParams } from "next/navigation";
 
 import { Vehicle } from "@/app/types/vehicle";
 import { tariffs } from "../lib/tariffs";
+import {
+  getEffectivePurchasePrice,
+  getElectricCarGrantAmount,
+} from "@/app/lib/ukTaxConstants";
 import SiteFooter from "../components/layouts/SiteFooter";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import { VehicleEfficiencySummary } from "@/app/lib/efficiency";
@@ -15,6 +19,26 @@ type CompareClientProps = {
   vehicles: Vehicle[];
   efficiencySummaries?: Record<string, VehicleEfficiencySummary>;
 };
+
+function formatInsuranceComparison(v: Vehicle): {
+  label: string;
+  score: number | null;
+} {
+  if (v.vehicleRiskRating !== null) {
+    return {
+      label: `VRR ${v.vehicleRiskRating} / 99`,
+      score: v.vehicleRiskRating,
+    };
+  }
+  if (v.insuranceGroup !== null) {
+    return {
+      label: `Group ${v.insuranceGroup} / 50`,
+      // Normalise 1-50 scale onto ~1-99 only when comparing against another group
+      score: v.insuranceGroup * 2,
+    };
+  }
+  return { label: "N/A", score: null };
+}
 
 function CompareInner({
   vehicles,
@@ -196,25 +220,51 @@ function CompareInner({
   const eitherHasCommunityData =
     communitySoloA !== null || communitySoloB !== null;
 
+  const grantA = getElectricCarGrantAmount(dataA.electricCarGrantBand);
+  const grantB = getElectricCarGrantAmount(dataB.electricCarGrantBand);
+  const effectivePriceA = getEffectivePurchasePrice(
+    dataA.price,
+    dataA.electricCarGrantBand
+  );
+  const effectivePriceB = getEffectivePurchasePrice(
+    dataB.price,
+    dataB.electricCarGrantBand
+  );
+
+  const insuranceA = formatInsuranceComparison(dataA);
+  const insuranceB = formatInsuranceComparison(dataB);
+
   const comparisonRows = [
     {
       key: "price",
-      label: "Starting Price",
-      valA: dataA.price ? `£${dataA.price.toLocaleString()}` : "N/A",
-      valB: dataB.price ? `£${dataB.price.toLocaleString()}` : "N/A",
+      label: "Effective Price (UK)",
+      subLabel:
+        grantA > 0 || grantB > 0
+          ? "Includes GOV.UK Electric Car Grant where eligible"
+          : undefined,
+      valA: effectivePriceA
+        ? grantA > 0
+          ? `£${effectivePriceA.toLocaleString()} (incl. £${grantA.toLocaleString()} grant)`
+          : `£${effectivePriceA.toLocaleString()}`
+        : "N/A",
+      valB: effectivePriceB
+        ? grantB > 0
+          ? `£${effectivePriceB.toLocaleString()} (incl. £${grantB.toLocaleString()} grant)`
+          : `£${effectivePriceB.toLocaleString()}`
+        : "N/A",
       winA:
-        Boolean(dataA.price && dataB.price) &&
-        (dataA.price ?? 0) <= (dataB.price ?? 0),
+        Boolean(effectivePriceA && effectivePriceB) &&
+        (effectivePriceA ?? 0) < (effectivePriceB ?? 0),
       winB:
-        Boolean(dataA.price && dataB.price) &&
-        (dataB.price ?? 0) < (dataA.price ?? 0),
+        Boolean(effectivePriceA && effectivePriceB) &&
+        (effectivePriceB ?? 0) < (effectivePriceA ?? 0),
     },
     {
       key: "battery",
       label: "Battery Size",
       valA: `${batteryA} kWh`,
       valB: `${batteryB} kWh`,
-      winA: batteryA >= batteryB && batteryA !== batteryB,
+      winA: batteryA > batteryB,
       winB: batteryB > batteryA,
     },
     {
@@ -260,11 +310,42 @@ function CompareInner({
     },
     {
       key: "dcCharge",
-      label: "Fast Charge (DC)",
+      label: "Peak DC Charge Speed",
       valA: dataA.dcCharge ? `${dataA.dcCharge} kW` : "N/A",
       valB: dataB.dcCharge ? `${dataB.dcCharge} kW` : "N/A",
       winA: (dataA.dcCharge ?? 0) > (dataB.dcCharge ?? 0),
       winB: (dataB.dcCharge ?? 0) > (dataA.dcCharge ?? 0),
+    },
+    {
+      key: "charge10to80",
+      label: "Rapid Charge (10–80%)",
+      subLabel: "Lower time means shorter motorway stops",
+      valA: dataA.charging10to80Mins ? `${dataA.charging10to80Mins} mins` : "N/A",
+      valB: dataB.charging10to80Mins ? `${dataB.charging10to80Mins} mins` : "N/A",
+      winA:
+        Boolean(dataA.charging10to80Mins && dataB.charging10to80Mins) &&
+        (dataA.charging10to80Mins ?? 999) < (dataB.charging10to80Mins ?? 999),
+      winB:
+        Boolean(dataA.charging10to80Mins && dataB.charging10to80Mins) &&
+        (dataB.charging10to80Mins ?? 999) < (dataA.charging10to80Mins ?? 999),
+    },
+    {
+      key: "heatPump",
+      label: "Heat Pump",
+      subLabel: "Protects winter range in cold UK weather",
+      valA: dataA.heatPumpStandard ? "Standard" : "Optional / None",
+      valB: dataB.heatPumpStandard ? "Standard" : "Optional / None",
+      winA: dataA.heatPumpStandard && !dataB.heatPumpStandard,
+      winB: dataB.heatPumpStandard && !dataA.heatPumpStandard,
+    },
+    {
+      key: "v2l",
+      label: "Vehicle-to-Load (V2L)",
+      subLabel: "3-pin power output for camping & emergencies",
+      valA: dataA.v2lCapable ? "Supported" : "No",
+      valB: dataB.v2lCapable ? "Supported" : "No",
+      winA: dataA.v2lCapable && !dataB.v2lCapable,
+      winB: dataB.v2lCapable && !dataA.v2lCapable,
     },
     {
       key: "accel",
@@ -293,6 +374,21 @@ function CompareInner({
       valB: dataB.bootSpace ? `${dataB.bootSpace} L` : "N/A",
       winA: (dataA.bootSpace ?? 0) > (dataB.bootSpace ?? 0),
       winB: (dataB.bootSpace ?? 0) > (dataA.bootSpace ?? 0),
+    },
+    {
+      key: "insurance",
+      label: "Insurance Rating",
+      subLabel: "Lower Thatcham VRR / group reduces premiums",
+      valA: insuranceA.label,
+      valB: insuranceB.label,
+      winA:
+        insuranceA.score !== null &&
+        insuranceB.score !== null &&
+        insuranceA.score < insuranceB.score,
+      winB:
+        insuranceA.score !== null &&
+        insuranceB.score !== null &&
+        insuranceB.score < insuranceA.score,
     },
     {
       key: "fullCharge",
@@ -468,11 +564,23 @@ function CompareInner({
                 </p>
               </div>
 
-              {communitySoloA !== null && (
-                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-                  Community: {communitySoloA.toFixed(2)} mi/kWh
-                </span>
-              )}
+              <div className="flex flex-wrap gap-1.5">
+                {dataA.v2lCapable && (
+                  <span className="rounded-full bg-cyan-500/15 px-2.5 py-1 text-xs font-medium text-cyan-300">
+                    ⚡ V2L
+                  </span>
+                )}
+                {dataA.heatPumpStandard && (
+                  <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-300">
+                    🌡️ Heat Pump
+                  </span>
+                )}
+                {communitySoloA !== null && (
+                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+                    Community: {communitySoloA.toFixed(2)} mi/kWh
+                  </span>
+                )}
+              </div>
             </div>
 
             <div className="mt-4 flex flex-wrap gap-4 text-sm">
@@ -494,6 +602,12 @@ function CompareInner({
               >
                 Running Costs →
               </Link>
+              <Link
+                href={`/company-car-bik?vehicle=${dataA.slug}`}
+                className="text-slate-400 hover:text-white"
+              >
+                Company Car BiK →
+              </Link>
             </div>
           </div>
 
@@ -510,11 +624,23 @@ function CompareInner({
                 </p>
               </div>
 
-              {communitySoloB !== null && (
-                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-                  Community: {communitySoloB.toFixed(2)} mi/kWh
-                </span>
-              )}
+              <div className="flex flex-wrap gap-1.5">
+                {dataB.v2lCapable && (
+                  <span className="rounded-full bg-cyan-500/15 px-2.5 py-1 text-xs font-medium text-cyan-300">
+                    ⚡ V2L
+                  </span>
+                )}
+                {dataB.heatPumpStandard && (
+                  <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-300">
+                    🌡️ Heat Pump
+                  </span>
+                )}
+                {communitySoloB !== null && (
+                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+                    Community: {communitySoloB.toFixed(2)} mi/kWh
+                  </span>
+                )}
+              </div>
             </div>
 
             <div className="mt-4 flex flex-wrap gap-4 text-sm">
@@ -535,6 +661,12 @@ function CompareInner({
                 className="text-slate-400 hover:text-white"
               >
                 Running Costs →
+              </Link>
+              <Link
+                href={`/company-car-bik?vehicle=${dataB.slug}`}
+                className="text-slate-400 hover:text-white"
+              >
+                Company Car BiK →
               </Link>
             </div>
           </div>

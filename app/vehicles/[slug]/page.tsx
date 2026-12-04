@@ -4,8 +4,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import BackLink from "@/app/components/BackLink";
+import GrantPriceBlock from "@/app/components/vehicles/GrantPriceBlock";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import SiteFooter from "@/app/components/layouts/SiteFooter";
+import {
+  getEffectivePurchasePrice,
+  getElectricCarGrantAmount,
+} from "@/app/lib/ukTaxConstants";
 import {
   getVehicleBySlug,
   getMappedVehicles,
@@ -36,6 +41,12 @@ export async function generateMetadata({
   const vehicleName =
     `${vehicle.make} ${vehicle.model} ${vehicle.variant}`.trim();
 
+  const grantDiscount = getElectricCarGrantAmount(vehicle.electricCarGrantBand);
+  const grantSnippet =
+    grantDiscount > 0
+      ? ` Eligible for the £${grantDiscount.toLocaleString()} UK Electric Car Grant.`
+      : "";
+
   return {
     title: `${vehicleName} Review, Range & Charging Data | GridMiles`,
 
@@ -43,7 +54,7 @@ export async function generateMetadata({
       vehicle.rangeReal ?? "N/A"
     } miles, a ${
       vehicle.batterySize ?? "N/A"
-    } kWh battery, charging performance, efficiency, towing capacity and detailed specifications.`,
+    } kWh battery, charging performance, efficiency, towing capacity and detailed specifications.${grantSnippet}`,
 
     keywords: [
       vehicle.make,
@@ -78,6 +89,10 @@ export async function generateMetadata({
 function buildVehicleJsonLd(vehicle: Vehicle) {
   const vehicleName =
     `${vehicle.make} ${vehicle.model} ${vehicle.variant}`.trim();
+  const effectivePrice = getEffectivePurchasePrice(
+    vehicle.price,
+    vehicle.electricCarGrantBand
+  );
 
   return {
     "@context": "https://schema.org",
@@ -94,18 +109,28 @@ function buildVehicleJsonLd(vehicle: Vehicle) {
     ...(vehicle.driveType ? { driveWheelConfiguration: vehicle.driveType } : {}),
     ...(vehicle.seats ? { seatingCapacity: vehicle.seats } : {}),
     ...(vehicle.year ? { modelDate: String(vehicle.year) } : {}),
-    ...(vehicle.price
+    ...(effectivePrice
       ? {
           offers: {
             "@type": "Offer",
             priceCurrency: "GBP",
-            price: vehicle.price,
+            price: effectivePrice,
             availability: "https://schema.org/InStock",
             url: `https://gridmiles.co.uk/vehicles/${vehicle.slug}`,
           },
         }
       : {}),
   };
+}
+
+function formatInsuranceDisplay(vehicle: Vehicle): string {
+  if (vehicle.vehicleRiskRating !== null) {
+    return `VRR ${vehicle.vehicleRiskRating} / 99`;
+  }
+  if (vehicle.insuranceGroup !== null) {
+    return `Group ${vehicle.insuranceGroup} / 50`;
+  }
+  return "N/A";
 }
 
 async function VehicleContent({
@@ -139,6 +164,7 @@ async function VehicleContent({
     .slice(0, 3);
 
   const jsonLd = buildVehicleJsonLd(vehicle);
+  const grantDiscount = getElectricCarGrantAmount(vehicle.electricCarGrantBand);
 
   return (
     <>
@@ -174,23 +200,38 @@ async function VehicleContent({
                   </Link>
                 </p>
 
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-2.5">
                   {vehicle.bodyType && <Badge>{vehicle.bodyType}</Badge>}
                   {vehicle.driveType && <Badge>{vehicle.driveType}</Badge>}
                   {vehicle.seats && <Badge>{vehicle.seats} Seats</Badge>}
                   {vehicle.year && <Badge>{vehicle.year}</Badge>}
+                  {vehicle.v2lCapable && (
+                    <span className="rounded-full border border-cyan-500/40 bg-cyan-500/15 px-3 py-1 text-sm font-medium text-cyan-300">
+                      ⚡ V2L Power Output
+                    </span>
+                  )}
+                  {vehicle.heatPumpStandard && (
+                    <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-sm font-medium text-amber-300">
+                      🌡️ Heat Pump Standard
+                    </span>
+                  )}
                 </div>
               </div>
 
               <div className="lg:text-right">
-                <p className="text-sm text-slate-400">Starting From</p>
+                <p className="mb-1 text-sm text-slate-400">
+                  {grantDiscount > 0 ? "Effective Price After Grant" : "Starting From"}
+                </p>
 
-                <div className="text-4xl font-bold">
-                  {formatPrice(vehicle.price)}
+                <div className="flex flex-col lg:items-end">
+                  <GrantPriceBlock
+                    price={vehicle.price}
+                    grantBand={vehicle.electricCarGrantBand}
+                  />
                 </div>
 
                 {vehicle.estimatedUsedPrice && (
-                  <p className="mt-1 text-sm text-slate-400">
+                  <p className="mt-2 text-sm text-slate-400">
                     Used from £{vehicle.estimatedUsedPrice.toLocaleString()}
                   </p>
                 )}
@@ -204,6 +245,12 @@ async function VehicleContent({
               >
                 Calculate Running Costs
               </Link>
+              <Link
+  href={`/company-car-bik?vehicle=${vehicle.slug}`}
+  className="rounded-xl border border-slate-700 px-5 py-3 hover:bg-slate-800"
+>
+  Company Car BiK
+</Link>
 
               <Link
                 href={`/compare?vehicle=${vehicle.slug}`}
@@ -218,6 +265,15 @@ async function VehicleContent({
               >
                 Find Similar EVs
               </Link>
+
+              {grantDiscount > 0 && (
+                <Link
+                  href="/guide/electric-car-grant-eligible-evs"
+                  className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-5 py-3 text-emerald-300 hover:bg-emerald-500/20"
+                >
+                  View All Grant-Eligible EVs →
+                </Link>
+              )}
             </div>
           </section>
 
@@ -236,6 +292,11 @@ async function VehicleContent({
             <QuickFact
               label="Fast Charge"
               value={formatKw(vehicle.dcCharge)}
+              subtext={
+                vehicle.charging10to80Mins
+                  ? `${vehicle.charging10to80Mins} mins (10–80%)`
+                  : undefined
+              }
             />
 
             <QuickFact label="Power" value={formatBhp(vehicle.powerBhp)} />
@@ -286,12 +347,18 @@ async function VehicleContent({
                 <p className="leading-relaxed text-slate-300">
                   The {vehicle.make} {vehicle.model} {vehicle.variant} delivers
                   an estimated {vehicle.rangeReal ?? "N/A"} miles of real-world
-                  range from a {vehicle.batterySize ?? "N/A"} kWh battery pack.
+                  range from a {vehicle.batterySize ?? "N/A"} kWh battery pack
+                  {vehicle.heatPumpStandard
+                    ? ", aided in cold UK weather by a standard-fit heat pump."
+                    : "."}
                 </p>
 
                 <p className="mt-4 leading-relaxed text-slate-300">
-                  Charging peaks at {vehicle.dcCharge ?? "N/A"} kW and the
-                  powertrain produces {vehicle.powerBhp ?? "N/A"} bhp.
+                  Charging peaks at {vehicle.dcCharge ?? "N/A"} kW
+                  {vehicle.charging10to80Mins
+                    ? ` (10–80% in around ${vehicle.charging10to80Mins} minutes)`
+                    : ""}{" "}
+                  and the powertrain produces {vehicle.powerBhp ?? "N/A"} bhp.
                 </p>
 
                 <p className="mt-4 leading-relaxed text-slate-300">
@@ -302,6 +369,9 @@ async function VehicleContent({
                     : vehicle.bootSpace
                       ? `It offers ${vehicle.bootSpace} litres of boot space, with no official towing rating currently listed.`
                       : `No official towing capacity is currently available for this vehicle.`}
+                  {vehicle.v2lCapable
+                    ? " Vehicle-to-Load (V2L) is also supported for powering 3-pin appliances on campsites or off-grid."
+                    : ""}
                 </p>
               </div>
             </section>
@@ -322,35 +392,46 @@ async function VehicleContent({
               <h2 className="mb-6 text-2xl font-bold">You Might Also Like</h2>
 
               <div className="grid gap-4 md:grid-cols-3">
-                {similarVehicles.map((similar) => (
-                  <Link
-                    key={similar.slug}
-                    href={`/vehicles/${similar.slug}`}
-                    className="rounded-2xl border border-slate-800 bg-slate-900 p-5 transition hover:border-cyan-500"
-                  >
-                    <p className="mb-2 text-sm font-medium text-cyan-400">
-                      {similar.make}
-                    </p>
+                {similarVehicles.map((similar) => {
+                  const similarEffectivePrice = getEffectivePurchasePrice(
+                    similar.price,
+                    similar.electricCarGrantBand
+                  );
 
-                    <h3 className="mb-3 text-lg font-semibold">
-                      {similar.model} {similar.variant}
-                    </h3>
-
-                    <div className="space-y-1 text-sm text-slate-400">
-                      <p>{similar.rangeReal ?? "N/A"} mi range</p>
-                      <p>{similar.powerBhp ?? "N/A"} bhp</p>
-                      <p>
-                        {similar.price
-                          ? `£${similar.price.toLocaleString()}`
-                          : "Price TBC"}
+                  return (
+                    <Link
+                      key={similar.slug}
+                      href={`/vehicles/${similar.slug}`}
+                      className="rounded-2xl border border-slate-800 bg-slate-900 p-5 transition hover:border-cyan-500"
+                    >
+                      <p className="mb-2 text-sm font-medium text-cyan-400">
+                        {similar.make}
                       </p>
-                    </div>
 
-                    <div className="mt-4 text-sm text-cyan-400">
-                      View Vehicle →
-                    </div>
-                  </Link>
-                ))}
+                      <h3 className="mb-3 text-lg font-semibold">
+                        {similar.model} {similar.variant}
+                      </h3>
+
+                      <div className="space-y-1 text-sm text-slate-400">
+                        <p>{similar.rangeReal ?? "N/A"} mi range</p>
+                        <p>{similar.powerBhp ?? "N/A"} bhp</p>
+                        <p>
+                          {similarEffectivePrice
+                            ? `£${similarEffectivePrice.toLocaleString()}${
+                                similar.electricCarGrantBand
+                                  ? " (incl. UK grant)"
+                                  : ""
+                              }`
+                            : "Price TBC"}
+                        </p>
+                      </div>
+
+                      <div className="mt-4 text-sm text-cyan-400">
+                        View Vehicle →
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             </section>
           )}
@@ -576,24 +657,51 @@ function Badge({ children }: { children: React.ReactNode }) {
   );
 }
 
-function QuickFact({ label, value }: { label: string; value: string }) {
+function QuickFact({
+  label,
+  value,
+  subtext,
+}: {
+  label: string;
+  value: string;
+  subtext?: string;
+}) {
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
       <p className="text-sm text-slate-400">{label}</p>
       <p className="mt-2 text-2xl font-bold">{value}</p>
+      {subtext && <p className="mt-1 text-xs text-cyan-400">{subtext}</p>}
     </div>
   );
 }
 
 function SpecTable({ vehicle }: { vehicle: Vehicle }) {
+  const grantDiscount = getElectricCarGrantAmount(vehicle.electricCarGrantBand);
+  const effectivePrice = getEffectivePurchasePrice(
+    vehicle.price,
+    vehicle.electricCarGrantBand
+  );
+
   const specs = [
-    ["Price", formatPrice(vehicle.price)],
+    ["List Price (RRP)", formatPrice(vehicle.price)],
+    ...(grantDiscount > 0 && effectivePrice !== null
+      ? [
+          [
+            `UK Electric Car Grant (${
+              vehicle.electricCarGrantBand === "band1" ? "Band 1" : "Band 2"
+            })`,
+            `-£${grantDiscount.toLocaleString()}`,
+          ],
+          ["Effective Price After Grant", `£${effectivePrice.toLocaleString()}`],
+        ]
+      : []),
     [
       "Estimated Used Price",
       vehicle.estimatedUsedPrice
         ? `£${vehicle.estimatedUsedPrice.toLocaleString()}`
         : "N/A",
     ],
+    ["Insurance Rating", formatInsuranceDisplay(vehicle)],
     ["Body Type", vehicle.bodyType ?? "N/A"],
     ["Drive Type", vehicle.driveType ?? "N/A"],
 
@@ -606,7 +714,17 @@ function SpecTable({ vehicle }: { vehicle: Vehicle }) {
     ],
 
     ["AC Charging", formatKw(vehicle.acCharge)],
-    ["DC Charging", formatKw(vehicle.dcCharge)],
+    ["DC Charging (Peak)", formatKw(vehicle.dcCharge)],
+    [
+      "Rapid Charge (10–80%)",
+      vehicle.charging10to80Mins ? `${vehicle.charging10to80Mins} mins` : "N/A",
+    ],
+
+    ["Vehicle-to-Load (V2L)", vehicle.v2lCapable ? "Supported" : "No"],
+    [
+      "Heat Pump",
+      vehicle.heatPumpStandard ? "Standard" : "Optional / Not Fitted",
+    ],
 
     ["Power", formatBhp(vehicle.powerBhp)],
     ["Torque", vehicle.torqueNm ? `${vehicle.torqueNm} Nm` : "N/A"],

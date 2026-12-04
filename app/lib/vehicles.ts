@@ -15,6 +15,11 @@ export function toManufacturerSlug(make: string): string {
 }
 
 export function mapVehicle(vehicle: any): Vehicle {
+  const rawGrant =
+    vehicle.electric_car_grant_band ?? vehicle.electricCarGrantBand ?? null;
+  const electricCarGrantBand =
+    rawGrant === "band1" || rawGrant === "band2" ? rawGrant : null;
+
   return {
     slug: vehicle.slug,
 
@@ -22,41 +27,54 @@ export function mapVehicle(vehicle: any): Vehicle {
     model: vehicle.model,
     variant: vehicle.variant,
 
-    bodyType: vehicle.body_type,
+    bodyType: vehicle.body_type ?? vehicle.bodyType ?? null,
 
-    price: vehicle.price,
-    estimatedUsedPrice: vehicle.estimated_used_price,
+    price: vehicle.price ?? null,
+    estimatedUsedPrice:
+      vehicle.estimated_used_price ?? vehicle.estimatedUsedPrice ?? null,
+    electricCarGrantBand,
 
-    batterySize: vehicle.battery_size,
+    batterySize: vehicle.battery_size ?? vehicle.batterySize ?? null,
 
-    rangeWltp: vehicle.range_wltp,
-    rangeReal: vehicle.range_real,
+    rangeWltp: vehicle.range_wltp ?? vehicle.rangeWltp ?? null,
+    rangeReal: vehicle.range_real ?? vehicle.rangeReal ?? null,
 
-    efficiency: vehicle.efficiency,
+    efficiency: vehicle.efficiency ?? null,
 
-    acCharge: vehicle.ac_charge,
-    dcCharge: vehicle.dc_charge,
+    acCharge: vehicle.ac_charge ?? vehicle.acCharge ?? null,
+    dcCharge: vehicle.dc_charge ?? vehicle.dcCharge ?? null,
+    charging10to80Mins:
+      vehicle.charging_10_to_80_mins ?? vehicle.charging10to80Mins ?? null,
 
-    powerBhp: vehicle.power_bhp,
-    torqueNm: vehicle.torque_nm,
+    powerBhp: vehicle.power_bhp ?? vehicle.powerBhp ?? null,
+    torqueNm: vehicle.torque_nm ?? vehicle.torqueNm ?? null,
 
-    driveType: vehicle.drive_type,
+    driveType: vehicle.drive_type ?? vehicle.driveType ?? null,
 
-    towLimit: vehicle.tow_limit,
+    towLimit: vehicle.tow_limit ?? vehicle.towLimit ?? null,
+    v2lCapable: Boolean(vehicle.v2l_capable ?? vehicle.v2lCapable ?? false),
+    heatPumpStandard: Boolean(
+      vehicle.heat_pump_standard ?? vehicle.heatPumpStandard ?? false
+    ),
 
-    bootSpace: vehicle.boot_space,
+    bootSpace: vehicle.boot_space ?? vehicle.bootSpace ?? null,
+    seats: vehicle.seats ?? null,
 
-    seats: vehicle.seats,
+    insuranceGroup:
+      vehicle.insurance_group ?? vehicle.insuranceGroup ?? null,
+    vehicleRiskRating:
+      vehicle.vehicle_risk_rating ?? vehicle.vehicleRiskRating ?? null,
 
-    year: vehicle.year,
+    year: vehicle.year ?? null,
+    acceleration062:
+      vehicle.acceleration_062 ?? vehicle.acceleration062 ?? null,
 
-    acceleration062: vehicle.acceleration_062,
-
-    vehicleLength: vehicle.vehicle_length,
-    vehicleWidth: vehicle.vehicle_width,
-    vehicleHeight: vehicle.vehicle_height,
+    vehicleLength: vehicle.vehicle_length ?? vehicle.vehicleLength ?? null,
+    vehicleWidth: vehicle.vehicle_width ?? vehicle.vehicleWidth ?? null,
+    vehicleHeight: vehicle.vehicle_height ?? vehicle.vehicleHeight ?? null,
   };
 }
+
 
 export const getVehicleBySlug = cache(async (slug: string) => {
   "use cache";

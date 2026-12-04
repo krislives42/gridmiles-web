@@ -7,13 +7,21 @@ import SiteLayout from "@/app/components/layouts/SiteLayout";
 export const metadata: Metadata = {
   title: "EV Buying & Ownership Guides | GridMiles",
   description:
-    "Explore EV ownership guides covering towing, range, rapid charging, family practicality and running costs. Independent electric vehicle research from GridMiles.",
+    "Explore EV ownership guides covering towing, range, rapid charging, family practicality, city driving, VED tax rules and running costs. Independent electric vehicle research from GridMiles.",
   alternates: {
     canonical: "https://gridmiles.co.uk/guide",
   },
 };
 
 const guides = [
+  {
+  title: "UK Electric Car Grant Eligible EVs",
+  description:
+    "Compare every new EV eligible for £3,750 (Band 1) or £1,500 (Band 2) off under the UK Government Electric Car Grant.",
+  href: "/guide/electric-car-grant-eligible-evs",
+  icon: "🇬🇧",
+},
+
   {
     title: "Best Electric Cars for Towing",
     description:
@@ -31,7 +39,7 @@ const guides = [
   {
     title: "Cheapest Electric Cars to Run",
     description:
-      "Discover the most efficient electric vehicles and compare likely running costs.",
+      "Discover the most efficient electric vehicles and compare likely running costs across home and public tariffs.",
     href: "/guide/cheapest-electric-cars-to-run",
     icon: "💷",
   },
@@ -48,6 +56,20 @@ const guides = [
       "Explore 6 and 7-seater EVs alongside spacious family SUVs and estates with 500+ litres of boot space.",
     href: "/guide/best-family-electric-cars",
     icon: "👨‍👩‍👧‍👦",
+  },
+  {
+    title: "Best Electric Cars Under £50,000",
+    description:
+      "Compare qualifying EVs priced at £50,000 or less to avoid the £440/year Expensive Car Supplement (luxury VED).",
+    href: "/guide/electric-cars-under-50000-luxury-tax",
+    icon: "🛡️",
+  },
+  {
+    title: "Best Small & City Electric Cars",
+    description:
+      "Compare nimble, easy-to-park compact EVs built for UK town driving, tight parking bays and low running costs.",
+    href: "/guide/best-small-city-electric-cars",
+    icon: "🏙️",
   },
 ];
 

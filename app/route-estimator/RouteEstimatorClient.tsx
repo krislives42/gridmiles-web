@@ -209,7 +209,7 @@ function RouteEstimatorInner({
 
   const [cheapestTariffName, cheapestTariff] = cheapestTariffEntry;
 
-    let activeHomeTariffName: string = cheapestTariffName;
+  let activeHomeTariffName: string = cheapestTariffName;
   let activeHomeRatePence: number = cheapestTariff.nightRate;
 
   if (initialGarage?.homeTariffId) {
@@ -225,7 +225,6 @@ function RouteEstimatorInner({
       activeHomeRatePence = tariffs[tariffKey].nightRate;
     }
   }
-
 
   const summary = efficiencySummaries[activeVehicle.slug];
   const hasCommunityLogs = Boolean(summary && summary.validSubmissions > 0);
@@ -328,8 +327,8 @@ function RouteEstimatorInner({
             </div>
           </div>
 
-          {/* Vehicle Key Specs & Model Year Bar (Below Selection) */}
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-800/80 pt-3.5 text-xs text-slate-400">
+          {/* Vehicle Key Specs & Feature Badges Bar */}
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-slate-800/80 pt-3.5 text-xs text-slate-400">
             <span className="rounded-md border border-slate-700 bg-slate-950 px-2 py-0.5 font-semibold text-cyan-300">
               MY {displayModelYear}
             </span>
@@ -342,9 +341,12 @@ function RouteEstimatorInner({
             </span>
             <span>•</span>
             <span>
-              Max DC:{" "}
+              Rapid DC:{" "}
               <strong className="text-slate-200">
                 {activeVehicle.dcCharge ?? "N/A"} kW
+                {activeVehicle.charging10to80Mins
+                  ? ` (${activeVehicle.charging10to80Mins}m 10–80%)`
+                  : ""}
               </strong>
             </span>
             <span>•</span>
@@ -356,6 +358,22 @@ function RouteEstimatorInner({
                   : "Not Rated"}
               </strong>
             </span>
+            {activeVehicle.v2lCapable && (
+              <>
+                <span>•</span>
+                <span className="rounded-md bg-cyan-500/15 px-2 py-0.5 font-medium text-cyan-300">
+                  ⚡ V2L Off-Grid Power
+                </span>
+              </>
+            )}
+            {activeVehicle.heatPumpStandard && (
+              <>
+                <span>•</span>
+                <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-medium text-amber-300">
+                  🌡️ Heat Pump Standard
+                </span>
+              </>
+            )}
           </div>
         </div>
 

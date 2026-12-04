@@ -14,6 +14,10 @@ import {
   EfficiencyWeather,
   VehicleEfficiencySummary,
 } from "@/app/lib/efficiency";
+import {
+  getEffectivePurchasePrice,
+  getElectricCarGrantAmount,
+} from "@/app/lib/ukTaxConstants";
 import { submitEfficiencyAction } from "@/app/actions/efficiency";
 
 type CalculatorClientProps = {
@@ -152,6 +156,19 @@ function CalculatorInner({
   const communityDisplayAvg =
     communitySummary?.soloAverage ?? communitySummary?.overallAverage ?? null;
 
+  const grantAmount = getElectricCarGrantAmount(vehicle.electricCarGrantBand);
+  const effectivePrice = getEffectivePurchasePrice(
+    vehicle.price,
+    vehicle.electricCarGrantBand
+  );
+
+  const insuranceLabel =
+    vehicle.vehicleRiskRating !== null
+      ? `VRR ${vehicle.vehicleRiskRating}/99`
+      : vehicle.insuranceGroup !== null
+        ? `Grp ${vehicle.insuranceGroup}/50`
+        : null;
+
   const tariff = tariffs[selectedTariff];
 
   const dayRate =
@@ -284,7 +301,7 @@ function CalculatorInner({
 
                 <div>
                   <label className="mb-2 block text-sm font-medium">
-                    Model & Variant
+                    Model &amp; Variant
                   </label>
                   <select
                     value={selectedVehicleSlug}
@@ -359,12 +376,45 @@ function CalculatorInner({
                   </div>
 
                   <div>
-                    <div className="text-slate-500">Power</div>
+                    <div className="text-slate-500">Rapid DC</div>
                     <div className="font-medium">
-                      {vehicle.powerBhp ?? "N/A"} bhp
+                      {vehicle.dcCharge ? `${vehicle.dcCharge} kW` : "N/A"}
+                      {vehicle.charging10to80Mins
+                        ? ` (${vehicle.charging10to80Mins}m)`
+                        : ""}
                     </div>
                   </div>
                 </div>
+
+                {/* Spec & UK Grant Badges Strip */}
+                {(grantAmount > 0 ||
+                  vehicle.heatPumpStandard ||
+                  vehicle.v2lCapable ||
+                  insuranceLabel) && (
+                  <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3 text-xs">
+                    {grantAmount > 0 && effectivePrice !== null && (
+                      <span className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-medium text-emerald-300">
+                        UK Grant: £{effectivePrice.toLocaleString()} (Save £
+                        {grantAmount.toLocaleString()})
+                      </span>
+                    )}
+                    {vehicle.heatPumpStandard && (
+                      <span className="rounded-md bg-amber-500/15 px-2.5 py-0.5 font-medium text-amber-300">
+                        🌡️ Heat Pump Standard
+                      </span>
+                    )}
+                    {vehicle.v2lCapable && (
+                      <span className="rounded-md bg-cyan-500/15 px-2.5 py-0.5 font-medium text-cyan-300">
+                        ⚡ V2L Power
+                      </span>
+                    )}
+                    {insuranceLabel && (
+                      <span className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-slate-300">
+                        Insurance: {insuranceLabel}
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 <div className="mt-4 rounded-xl bg-slate-900 p-4">
                   <label className="flex cursor-pointer items-center gap-3">
@@ -737,7 +787,7 @@ function CalculatorInner({
               £{petrolEquivalent.toFixed(0)}
             </div>
             <div className="mt-1 text-xs text-orange-300/80">
-              At 45 mpg & £1.42/L
+              At 45 mpg &amp; £1.42/L
             </div>
           </div>
 

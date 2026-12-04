@@ -1,5 +1,3 @@
-// components/layouts/SiteFooter.tsx
-
 import Link from "next/link";
 
 export default function SiteFooter() {
@@ -32,6 +30,15 @@ export default function SiteFooter() {
 
             <li>
               <Link
+                href="/company-car-bik"
+                className="transition hover:text-cyan-400"
+              >
+                Company Car &amp; BiK Calculator
+              </Link>
+            </li>
+
+            <li>
+              <Link
                 href="/compare"
                 className="transition hover:text-cyan-400"
               >
@@ -44,7 +51,7 @@ export default function SiteFooter() {
                 href="/route-estimator"
                 className="transition hover:text-cyan-400"
               >
-                Route & Towing Estimator
+                Route &amp; Towing Estimator
               </Link>
             </li>
 
