@@ -1,22 +1,22 @@
 # GridMiles Roadmap
 
-_Last Updated: 30 November 2026_
+_Last Updated: 4 December 2026_
 
 ---
 
 # ✅ Phase 1 - Foundations (Completed)
 
 ## Platform Setup
-- Next.js application
+- Next.js 16 App Router application (`cacheComponents: true`)
 - Vercel deployment
 - GitHub repository
-- Domain configuration
+- Domain configuration (`gridmiles.co.uk`)
 - Microsoft Clarity integration
 - Google Search Console
 
 ## Core Features
 - EV Cost Calculator
-- Vehicle Database
+- Supabase Vehicle Database (113+ vehicles across 29 manufacturers)
 - Tariff Comparison Engine
 - Annual Savings Cards
 
@@ -26,7 +26,7 @@ _Last Updated: 30 November 2026_
 
 ## Vehicle Intelligence
 - Vehicle Hub
-- Vehicle Profiles
+- Dynamic Vehicle Profiles
 - Search Functionality
 - Manufacturer Filtering
 - Body Type Filtering
@@ -40,6 +40,7 @@ _Last Updated: 30 November 2026_
 - Real-world specification comparison
 - Charging comparison
 - Annual running cost comparison
+- Redesigned separate vehicle journey result cards (mobile & desktop)
 
 ## Recommendations
 - Recommend tool
@@ -69,89 +70,79 @@ _Last Updated: 30 November 2026_
 
 ---
 
-# 🚀 Phase 4 - Content & Rankings
+# ✅ Phase 4 - Content, SEO & Social Growth (Completed)
 
 ## Buying Guides
 - Best EVs for Towing
-- Best EVs Under £40,000
-- Best Family EVs
-- Longest Range EVs
-- Best Company Cars
+- Electric Cars with 200+ Mile Real-World Range
+- Cheapest Electric Cars to Run
+- Fastest Charging Electric Cars
+- Best Family Electric Cars
 
-## Rankings
-- Tow Score
-- Value Score
-- Charging Score
-- Family Score
-
-## SEO Growth
-- Manufacturer pages
-- Vehicle category pages
-- Comparison landing pages
+## SEO & Social Sharing
+- Dynamic Manufacturer Pages (`/manufacturers/[make]`)
+- Dynamic `sitemap.ts` backed by Supabase
+- Automated dynamic OpenGraph social share cards (`/vehicles/[slug]/opengraph-image`) with live community efficiency & towing stats
 
 ---
 
-# 🚀 Phase 5 - Towing & Caravan Intelligence
+# 🚧 Phase 5 - Towing & Caravan Intelligence (Mostly Complete)
 
-## Towing Database Expansion
-- Noseweight data
-- Payload data
-- GTW data
-- Caravan compatibility
+## Completed
+- ✅ Towing range loss estimates (caravan, utility trailer, roof box)
+- ✅ Ladened trailer/caravan weight modelling (`300 kg` – `2,500 kg`)
+- ✅ UK plated braked tow-limit compliance alerts
+- ✅ Dedicated Caravan & EV Journey Planner (`/route-estimator`)
+- ✅ En-route rapid charging stop & dwell-time estimation
+- ✅ UK rapid charging network pricing tiers (Tesla Open-to-All, Sainsbury's, Gridserve, InstaVolt/Osprey)
 
-## Journey Modelling
-- Towing range loss estimates
-- First-stop planning
-- Charging strategy guidance
-
-## Ownership Tools
-- Caravan journey planner
-- Towing cost calculator
-- EV tow vehicle recommendations
+## Remaining
+- [ ] Expanded towing database specs (noseweight limits, payload, Gross Train Weight / GTW)
+- [ ] Caravan outfit matching / 85% kerbweight guidance indicator
+- [ ] EV tow-vehicle specific ranking score
 
 ---
 
-# 🚀 Phase 6 - Community Intelligence
+# 🚧 Phase 6 - Community Intelligence (In Progress)
 
-## Real-World Data
-- User-submitted efficiency figures
-- Real-world towing journeys
-- Charging experience reports
-- Community insights
+## Completed
+- ✅ User-submitted real-world efficiency figures (`mi/kWh`)
+- ✅ Scenario tagging (`solo`, `caravan`, `trailer`, `roof_box`) & towed weight capture
+- ✅ UK weather tagging (`mild`, `wet_windy`, `cold`) & trip distance logging
+- ✅ IQR statistical outlier filtering & live cache invalidation
+- ✅ Inline post-trip efficiency submission inside Route Estimator
 
-## Confidence Scores
-- Vehicle confidence scoring
-- Range confidence indicators
-- Journey confidence indicators
+## Remaining
+- [ ] Vehicle & range confidence badges based on sample size thresholds
+- [ ] Charging curve / real-world rapid charger reliability notes
+- [ ] Community leaderboard / most-logged UK EVs widget
 
 ---
 
-# 🚀 Phase 7 - Accounts & Personalisation
+# 🚀 Phase 7 - Accounts & Personalisation (Planned)
 
 ## User Profiles
-- Saved vehicles
-- Saved comparisons
-- Saved recommendations
+- [ ] Saved vehicles
+- [ ] Saved comparisons
+- [ ] Saved route & caravan presets
 
 ## Personalisation
-- Favourite vehicles
-- Vehicle watchlists
-- Personal dashboard
+- [ ] Favourite vehicles
+- [ ] Vehicle watchlists
+- [ ] Personal EV garage dashboard
 
 ---
 
-# 🚀 Phase 8 - Advanced Planning
+# 🚀 Phase 8 - Advanced Ownership & Mapping (Planned)
 
-## Journey Tools
-- EV trip planner
-- Charger-aware routing
-- Route costs
-- Public charger pricing
+## Advanced Routing
+- [ ] Postcode-to-postcode UK route distance lookup & map preview
+- [ ] Drive-through / caravan-friendly rapid hub directory filter
 
 ## Ownership Insights
-- Long-term ownership planning
-- Mileage forecasting
-- Battery degradation estimates
+- [ ] Long-term total cost of ownership (TCO) & depreciation modelling
+- [ ] Company car BiK & salary sacrifice tax calculator
+- [ ] Battery degradation estimates by mileage & age
 
 ---
 
@@ -159,27 +150,8 @@ _Last Updated: 30 November 2026_
 
 These are intentionally lower priority.
 
-- Mobile app
-- Android / iOS support
-- Community forums
-- Vehicle reviews
-- Dealer integrations
-- Salary sacrifice comparisons
-- Insurance comparisons
-- Home charger recommendations
-- Fleet and business tools
-
-## Compare Page Improvements
-
-### Mobile Journey Example Redesign
-
-Issue:
-Journey example results blend together on mobile devices.
-
-Planned fix:
-- Split results into separate vehicle cards
-- Reuse vehicle comparison colours
-- Add vehicle names above each result block
-- Maintain winner card below comparison
-
-Priority: High
+- Mobile app / PWA home-screen install prompt
+- Community forums / owner Q&A
+- Dealer & lease deal integrations
+- EV insurance group & running-cost comparisons
+- Home charger & V2L / V2H hardware guides

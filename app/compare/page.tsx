@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import CompareClient from "./CompareClient";
 import { getMappedVehicles } from "@/app/lib/vehicles";
+import { getAllEfficiencySummaries } from "@/app/lib/efficiency";
 
 export const metadata: Metadata = {
   title: "EV Comparison Tool | Compare Electric Cars Side-by-Side | GridMiles",
@@ -36,11 +37,19 @@ export const metadata: Metadata = {
 async function CompareContent() {
   "use cache";
   cacheLife("hours");
-  cacheTag("vehicles");
+  cacheTag("vehicles", "efficiency");
 
-  const vehicles = await getMappedVehicles();
+  const [vehicles, efficiencySummaries] = await Promise.all([
+    getMappedVehicles(),
+    getAllEfficiencySummaries(),
+  ]);
 
-  return <CompareClient vehicles={vehicles} />;
+  return (
+    <CompareClient
+      vehicles={vehicles}
+      efficiencySummaries={efficiencySummaries}
+    />
+  );
 }
 
 export default function Page() {

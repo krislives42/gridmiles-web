@@ -12,6 +12,10 @@ import {
   mapVehicle,
   toManufacturerSlug,
 } from "@/app/lib/vehicles";
+import {
+  getVehicleEfficiencySummary,
+  VehicleEfficiencySummary,
+} from "@/app/lib/efficiency";
 import { Vehicle } from "@/app/types/vehicle";
 
 export async function generateMetadata({
@@ -120,7 +124,10 @@ async function VehicleContent({
   const vehicle = mapVehicle(dbVehicle);
   const manufacturerSlug = toManufacturerSlug(vehicle.make);
 
-  const allVehicles = await getMappedVehicles();
+  const [allVehicles, efficiencySummary] = await Promise.all([
+    getMappedVehicles(),
+    getVehicleEfficiencySummary(slug),
+  ]);
 
   const similarVehicles = allVehicles
     .filter(
@@ -264,6 +271,12 @@ async function VehicleContent({
             />
           </div>
 
+          {/* Community Real-World Efficiency */}
+          <CommunityEfficiencySection
+            vehicle={vehicle}
+            summary={efficiencySummary}
+          />
+
           {/* Content */}
           <div className="grid gap-8 lg:grid-cols-3">
             <section>
@@ -373,6 +386,185 @@ export default function VehiclePage({
     <Suspense fallback={null}>
       <VehiclePageContent params={params} searchParams={searchParams} />
     </Suspense>
+  );
+}
+
+function CommunityEfficiencySection({
+  vehicle,
+  summary,
+}: {
+  vehicle: Vehicle;
+  summary: VehicleEfficiencySummary;
+}) {
+  const hasData =
+    summary.validSubmissions > 0 && summary.overallAverage !== null;
+
+  const primaryAvg = summary.soloAverage ?? summary.overallAverage;
+  const estimatedCommunityRange =
+    primaryAvg && vehicle.batterySize
+      ? Math.round(primaryAvg * vehicle.batterySize)
+      : null;
+
+  return (
+    <section className="rounded-3xl border border-slate-800 bg-slate-900 p-6 lg:p-8">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-xl font-bold">
+              Community Real-World Efficiency
+            </h2>
+            {hasData && (
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 text-xs font-medium text-emerald-300">
+                {summary.validSubmissions}{" "}
+                {summary.validSubmissions === 1 ? "driver log" : "driver logs"}
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-sm text-slate-400">
+            Crowdsourced UK mi/kWh data across solo driving, winter weather and
+            towing loads.
+          </p>
+        </div>
+
+        <Link
+          href={`/calculator?vehicle=${vehicle.slug}`}
+          className="inline-flex shrink-0 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2.5 text-sm font-medium text-cyan-300 transition hover:bg-cyan-500/20"
+        >
+          Log Your Efficiency →
+        </Link>
+      </div>
+
+      {!hasData ? (
+        <div className="mt-6 rounded-2xl border border-dashed border-slate-800 bg-slate-950/60 p-6 text-center">
+          <p className="text-sm text-slate-300">
+            No community efficiency logs recorded for the{" "}
+            <span className="font-medium text-white">
+              {vehicle.make} {vehicle.model} {vehicle.variant}
+            </span>{" "}
+            yet.
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Drive one? Share your solo, winter or caravan towing mi/kWh in the
+            calculator to start the dataset.
+          </p>
+        </div>
+      ) : (
+        <div className="mt-6 space-y-6">
+          {/* Headline metrics */}
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4">
+              <div className="text-xs uppercase tracking-wide text-emerald-300">
+                {summary.soloAverage !== null
+                  ? "Community Solo Average"
+                  : "Community Average"}
+              </div>
+              <div className="mt-1 text-3xl font-bold text-emerald-400">
+                {primaryAvg?.toFixed(2)} mi/kWh
+              </div>
+              {vehicle.efficiency && primaryAvg && (
+                <div className="mt-1 text-xs text-slate-400">
+                  vs {vehicle.efficiency} mi/kWh listed baseline
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4">
+              <div className="text-xs uppercase tracking-wide text-slate-400">
+                Implied Real-World Range
+              </div>
+              <div className="mt-1 text-3xl font-bold text-white">
+                {estimatedCommunityRange
+                  ? `${estimatedCommunityRange} mi`
+                  : "N/A"}
+              </div>
+              {vehicle.batterySize && (
+                <div className="mt-1 text-xs text-slate-500">
+                  Based on {vehicle.batterySize} kWh battery
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4">
+              <div className="text-xs uppercase tracking-wide text-slate-400">
+                Reported Spread
+              </div>
+              <div className="mt-1 text-3xl font-bold text-cyan-400">
+                {summary.minEfficiency?.toFixed(1)} –{" "}
+                {summary.maxEfficiency?.toFixed(1)}
+              </div>
+              <div className="mt-1 text-xs text-slate-500">
+                mi/kWh (min – max)
+              </div>
+            </div>
+          </div>
+
+          {/* Scenario & Weather Breakdowns */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            {summary.byScenario.length > 0 && (
+              <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5">
+                <h3 className="text-sm font-semibold text-slate-200">
+                  By Driving & Towing Scenario
+                </h3>
+                <div className="mt-3 divide-y divide-slate-800/80">
+                  {summary.byScenario.map((item) => (
+                    <div
+                      key={item.scenario}
+                      className="flex items-center justify-between py-2.5 text-sm"
+                    >
+                      <div>
+                        <span className="font-medium text-slate-200">
+                          {item.label}
+                        </span>
+                        <span className="ml-2 text-xs text-slate-500">
+                          ({item.sampleCount}{" "}
+                          {item.sampleCount === 1 ? "log" : "logs"}
+                          {item.avgTowedWeightKg
+                            ? ` • avg ${item.avgTowedWeightKg} kg`
+                            : ""}
+                          )
+                        </span>
+                      </div>
+                      <span className="font-semibold text-cyan-400">
+                        {item.average.toFixed(2)} mi/kWh
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {summary.byWeather.length > 0 && (
+              <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5">
+                <h3 className="text-sm font-semibold text-slate-200">
+                  By UK Weather Conditions
+                </h3>
+                <div className="mt-3 divide-y divide-slate-800/80">
+                  {summary.byWeather.map((item) => (
+                    <div
+                      key={item.weather}
+                      className="flex items-center justify-between py-2.5 text-sm"
+                    >
+                      <div>
+                        <span className="font-medium text-slate-200">
+                          {item.label}
+                        </span>
+                        <span className="ml-2 text-xs text-slate-500">
+                          ({item.sampleCount}{" "}
+                          {item.sampleCount === 1 ? "log" : "logs"})
+                        </span>
+                      </div>
+                      <span className="font-semibold text-emerald-400">
+                        {item.average.toFixed(2)} mi/kWh
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
 

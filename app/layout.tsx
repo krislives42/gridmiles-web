@@ -36,9 +36,9 @@ export const metadata: Metadata = {
   "GridMiles",
 ],
 icons: {
-  icon: "/favicon.ico",
-  shortcut: "/favicon.ico",
-  apple: "/favicon.ico",
+  icon: "/icon.png",
+  shortcut: "/icon.png",
+  apple: "/icon.png",
 },
 robots: {
   index: true,

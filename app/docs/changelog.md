@@ -1,18 +1,47 @@
 # GridMiles Changelog
 
 All notable changes to GridMiles will be documented here.
-- Migrated Vehicle Hub from static app/data vehicles to Supabase
-- Created shared vehicle data layer in app/lib/vehicles.ts
-- Added vehicle mapping utilities for database to Vehicle type conversion
-- Introduced public Supabase client for read-only website queries
-- Migrated dynamic vehicle pages to load from Supabase
-- Migrated vehicle metadata generation to database-backed content
-- Migrated Calculator page to use Supabase vehicle data
-- Restored vehicle breadcrumb/back navigation using component props instead of useSearchParams
-- Updated vehicle similarity recommendations to use database records
-- Enabled newly imported vehicles to appear automatically in Vehicle Hub, Calculator and Vehicle Pages without code changes
-- Resolved Next.js 16 cacheComponents build issues by wrapping route parameter access in Suspense boundaries
-- Verified successful production build
+
+## 2026-12-04 - Route & Towing Estimator, Rapid Charging Networks & Dynamic Social Cards
+
+### Added
+- **Route & Caravan Towing Estimator (`/route-estimator`):**
+  - Launched dedicated single-vehicle trip and towing planner with shareable URL query parameter syncing (`?vehicle=`, `?scenario=`, `?weight=`, `?miles=`, `?weather=`).
+  - Added load & aerodynamic profile presets: Solo Driving, Roof Box / Bikes, Box / Utility Trailer, and Touring Caravan with interactive laden weight slider (`300 kg` – `2,500 kg`).
+  - Added UK weather impact modelling (`Mild & Dry`, `Wet & Windy`, `Cold / Winter`), departure SOC selection, and arrival battery reserve buffer controls.
+  - Added automatic UK braked towing limit alerts and non-homologated vehicle warnings.
+  - Added `Route & Tow` link to global header, footer, and `sitemap.ts`.
+- **UK Rapid Charging Network Pricing (`app/lib/chargingNetworks.ts`):**
+  - Added en-route rapid charging cost modelling across 5 UK pricing tiers: Tesla Supercharger Open-to-All (`56p/kWh`), Sainsbury's Smart Charge (`75p/kWh`), Gridserve Electric Highway (`79p/kWh`), InstaVolt / Osprey (`85p/kWh`), and Custom p/kWh input.
+  - Added estimated rapid charging dwell times based on vehicle peak DC charging speed.
+- **Expanded Community Efficiency Telemetry & Caching (`app/lib/efficiency.ts`, `app/actions/efficiency.ts`):**
+  - Expanded `efficiency_submissions` schema with `scenario`, `towed_weight_kg`, `weather`, and `distance_miles`.
+  - Added interquartile range (IQR) statistical outlier filtering and scenario/weather breakdowns on vehicle profiles.
+  - Added inline post-trip **Log Actual Efficiency** form inside the Route Estimator powered by `submitEfficiencyAction` with instant `revalidateTag("efficiency", "max")` cache invalidation.
+- **Dynamic Social Share Cards (`app/vehicles/[slug]/opengraph-image.tsx`):**
+  - Added automated `1200x630` PNG OpenGraph image generation for every vehicle page featuring the GridMiles logo, live community solo/towing efficiency, real-world range, peak DC charging speed, and plated braked tow limit.
+
+### Improved
+- **Compare Tool (`/compare`):**
+  - Upgraded the Journey Analysis section to use the shared dual-vehicle `RouteEstimator` component with full load-profile, weather, and UK rapid network support.
+  - Resolved mobile journey comparison layout by rendering distinct vehicle result cards with arrival SOC progress bars and tow-limit alerts.
+
+---
+
+## 2026-12-03 - Full Supabase Migration & Next.js 16 Caching
+
+### Changed
+- Migrated Vehicle Hub from static `app/data` vehicles to Supabase.
+- Created shared vehicle data layer in `app/lib/vehicles.ts` with `"use cache"`, `cacheLife("hours")`, and `cacheTag("vehicles")`.
+- Added vehicle mapping utilities for database to `Vehicle` type conversion.
+- Introduced public Supabase client for read-only website queries.
+- Migrated dynamic vehicle pages, metadata generation, and Calculator page to load from Supabase.
+- Restored vehicle breadcrumb/back navigation using component props instead of `useSearchParams`.
+- Updated vehicle similarity recommendations to use database records.
+- Enabled newly imported vehicles to appear automatically in Vehicle Hub, Calculator, and Vehicle Pages without code changes.
+- Resolved Next.js 16 `cacheComponents` build issues by wrapping route parameter access in `Suspense` boundaries.
+
+---
 
 ## 2026-12-02
 
@@ -29,6 +58,7 @@ All notable changes to GridMiles will be documented here.
 - Refreshed homepage structure to better guide users through GridMiles tools and features.
 
 ---
+
 ## 2026-12-01
 
 ### Added
@@ -49,6 +79,8 @@ All notable changes to GridMiles will be documented here.
 ### Data
 - Real-world efficiency dataset collection started.
 - First community efficiency submissions recorded.
+
+---
 
 ## 2026-11-30 - Vehicle Hub & Community Feedback (v0.4)
 
@@ -185,18 +217,3 @@ All notable changes to GridMiles will be documented here.
 - GridMiles domain configuration
 - Analytics integration
 - Google Search Console
-
----
-
-## Roadmap
-
-### Planned
-
-- Additional vehicle coverage
-- Expanded tariff support
-- Best EV rankings
-- Towing-focused buying guides
-- Caravan ownership resources
-- Community ownership insights
-- Journey and route-planning tools
-- Enhanced recommendation engine

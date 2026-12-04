@@ -18,15 +18,13 @@ export default function SiteFooter() {
         </div>
 
         <div>
-          <h3 className="mb-3 font-semibold text-white">
-            Tools
-          </h3>
+          <h3 className="mb-3 font-semibold text-white">Tools</h3>
 
           <ul className="space-y-2 text-sm text-slate-400">
             <li>
               <Link
                 href="/calculator"
-                className="hover:text-cyan-400 transition"
+                className="transition hover:text-cyan-400"
               >
                 Cost Calculator
               </Link>
@@ -35,7 +33,7 @@ export default function SiteFooter() {
             <li>
               <Link
                 href="/compare"
-                className="hover:text-cyan-400 transition"
+                className="transition hover:text-cyan-400"
               >
                 Compare EVs
               </Link>
@@ -43,8 +41,17 @@ export default function SiteFooter() {
 
             <li>
               <Link
+                href="/route-estimator"
+                className="transition hover:text-cyan-400"
+              >
+                Route & Towing Estimator
+              </Link>
+            </li>
+
+            <li>
+              <Link
                 href="/recommend"
-                className="hover:text-cyan-400 transition"
+                className="transition hover:text-cyan-400"
               >
                 Find My EV
               </Link>
@@ -53,16 +60,11 @@ export default function SiteFooter() {
         </div>
 
         <div>
-          <h3 className="mb-3 font-semibold text-white">
-            Company
-          </h3>
+          <h3 className="mb-3 font-semibold text-white">Company</h3>
 
           <ul className="space-y-2 text-sm text-slate-400">
             <li>
-              <Link
-                href="/about"
-                className="hover:text-cyan-400 transition"
-              >
+              <Link href="/about" className="transition hover:text-cyan-400">
                 About
               </Link>
             </li>
@@ -70,33 +72,30 @@ export default function SiteFooter() {
             <li>
               <a
                 href="mailto:feedback@gridmiles.co.uk"
-                className="hover:text-cyan-400 transition"
+                className="transition hover:text-cyan-400"
               >
                 Contact
               </a>
             </li>
-             <li>
+            <li>
               <Link
                 href="/feedback"
-                className="hover:text-cyan-400 transition"
+                className="transition hover:text-cyan-400"
               >
                 Feedback
               </Link>
             </li>
           </ul>
-          
         </div>
 
         <div>
-          <h3 className="mb-3 font-semibold text-white">
-            Legal
-          </h3>
+          <h3 className="mb-3 font-semibold text-white">Legal</h3>
 
           <ul className="space-y-2 text-sm text-slate-400">
             <li>
               <Link
                 href="/privacy"
-                className="hover:text-cyan-400 transition"
+                className="transition hover:text-cyan-400"
               >
                 Privacy Policy
               </Link>
@@ -105,17 +104,14 @@ export default function SiteFooter() {
             <li>
               <Link
                 href="/cookies"
-                className="hover:text-cyan-400 transition"
+                className="transition hover:text-cyan-400"
               >
                 Cookie Policy
               </Link>
             </li>
 
             <li>
-              <Link
-                href="/terms"
-                className="hover:text-cyan-400 transition"
-              >
+              <Link href="/terms" className="transition hover:text-cyan-400">
                 Terms of Use
               </Link>
             </li>
@@ -123,30 +119,27 @@ export default function SiteFooter() {
             <li>
               <Link
                 href="/disclaimer"
-                className="hover:text-cyan-400 transition"
+                className="transition hover:text-cyan-400"
               >
                 Disclaimer
               </Link>
             </li>
             <li>
-  <Link
-    href="/whats-new"
-    className="hover:text-cyan-400 transition"
-  >
-    What's New
-  </Link>
-</li>
+              <Link
+                href="/whats-new"
+                className="transition hover:text-cyan-400"
+              >
+                What&apos;s New
+              </Link>
+            </li>
           </ul>
-          
         </div>
       </div>
 
       <div className="mt-10 border-t border-slate-800 pt-6 text-center text-sm text-slate-500">
         <p>© 2026 GridMiles. All rights reserved.</p>
 
-        <p className="mt-2">
-          Built for UK EV drivers. No affiliate bias.
-        </p>
+        <p className="mt-2">Built for UK EV drivers. No affiliate bias.</p>
       </div>
     </footer>
   );

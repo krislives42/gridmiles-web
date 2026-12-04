@@ -9,13 +9,43 @@ import { tariffs, TariffName } from "../lib/tariffs";
 import TariffCard from "../components/TariffCard";
 import SiteFooter from "../components/layouts/SiteFooter";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
-import { supabase } from "@/app/lib/supabase";
+import {
+  EfficiencyScenario,
+  EfficiencyWeather,
+  VehicleEfficiencySummary,
+} from "@/app/lib/efficiency";
+import { submitEfficiencyAction } from "@/app/actions/efficiency";
 
 type CalculatorClientProps = {
   vehicles: Vehicle[];
+  efficiencySummaries?: Record<string, VehicleEfficiencySummary>;
 };
 
-function CalculatorInner({ vehicles }: CalculatorClientProps) {
+const SCENARIO_OPTIONS: { value: EfficiencyScenario; label: string }[] = [
+  { value: "solo", label: "Solo Driving" },
+  { value: "caravan", label: "Towing Caravan" },
+  { value: "trailer", label: "Towing Trailer" },
+  { value: "roof_box", label: "Roof Box / Rack" },
+];
+
+const WEATHER_OPTIONS: { value: EfficiencyWeather; label: string }[] = [
+  { value: "mild", label: "Mild & Dry (12°C+)" },
+  { value: "cold", label: "Cold / Winter (<7°C)" },
+  { value: "wet_windy", label: "Wet & Windy" },
+];
+
+const MILEAGE_PRESETS = [6000, 9000, 12000, 18000];
+
+const PUBLIC_RATE_PRESETS = [
+  { label: "Tesla / Off-Peak", rate: 48 },
+  { label: "Supermarket", rate: 65 },
+  { label: "Motorway Rapid", rate: 79 },
+];
+
+function CalculatorInner({
+  vehicles,
+  efficiencySummaries = {},
+}: CalculatorClientProps) {
   const searchParams = useSearchParams();
   const initialSlug = searchParams.get("vehicle");
 
@@ -32,7 +62,6 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
     defaultVehicle?.slug ?? ""
   );
 
-  // Sync if URL query parameter changes after mount (e.g. client-side navigation)
   useEffect(() => {
     if (!initialSlug) return;
     const matched = vehicles.find((v) => v.slug === initialSlug);
@@ -53,6 +82,13 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
       `${a.model} ${a.variant}`.localeCompare(`${b.model} ${b.variant}`)
     );
 
+  const updateUrlParam = (slug: string) => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("vehicle", slug);
+    window.history.replaceState(null, "", url.toString());
+  };
+
   const handleManufacturerChange = (newMake: string) => {
     setSelectedManufacturer(newMake);
     const firstForMake = vehicles
@@ -63,20 +99,15 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
 
     if (firstForMake) {
       setSelectedVehicleSlug(firstForMake.slug);
+      setUseCustomEfficiency(false);
       updateUrlParam(firstForMake.slug);
     }
   };
 
   const handleVehicleChange = (newSlug: string) => {
     setSelectedVehicleSlug(newSlug);
+    setUseCustomEfficiency(false);
     updateUrlParam(newSlug);
-  };
-
-  const updateUrlParam = (slug: string) => {
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    url.searchParams.set("vehicle", slug);
-    window.history.replaceState(null, "", url.toString());
   };
 
   const [annualMiles, setAnnualMiles] = useState("9000");
@@ -89,17 +120,37 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
   const [customDayRate, setCustomDayRate] = useState(31);
   const [customNightRate, setCustomNightRate] = useState(7);
 
+  // Custom efficiency & community contribution state
   const [useCustomEfficiency, setUseCustomEfficiency] = useState(false);
   const [customEfficiency, setCustomEfficiency] = useState("4");
+  const [scenario, setScenario] = useState<EfficiencyScenario>("solo");
+  const [towedWeightKg, setTowedWeightKg] = useState("");
+  const [weather, setWeather] = useState<EfficiencyWeather>("mild");
+  const [distanceMiles, setDistanceMiles] = useState("");
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [efficiencyShared, setEfficiencyShared] = useState(false);
 
   useEffect(() => {
     setEfficiencyShared(false);
-  }, [selectedVehicleSlug, customEfficiency]);
+    setSubmitError(null);
+  }, [
+    selectedVehicleSlug,
+    customEfficiency,
+    scenario,
+    towedWeightKg,
+    weather,
+    distanceMiles,
+  ]);
 
   if (!vehicle) {
     return null;
   }
+
+  const communitySummary = efficiencySummaries[vehicle.slug];
+  const communityDisplayAvg =
+    communitySummary?.soloAverage ?? communitySummary?.overallAverage ?? null;
 
   const tariff = tariffs[selectedTariff];
 
@@ -112,21 +163,46 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
     ? Math.max(0.1, Number(customEfficiency) || 4)
     : (vehicle.efficiency ?? 4);
 
-  const submitEfficiency = async () => {
-    const { error } = await supabase.from("efficiency_submissions").insert([
-      {
-        vehicle_slug: vehicle.slug,
-        efficiency: effectiveEfficiency,
-        share_enabled: true,
-      },
-    ]);
+  const isTowingScenario = scenario === "caravan" || scenario === "trailer";
 
-    if (!error) {
-      setEfficiencyShared(true);
+  const applyCommunityEfficiency = (avg: number) => {
+    setUseCustomEfficiency(true);
+    setCustomEfficiency(avg.toFixed(1));
+  };
+
+  const handleToggleCustomEfficiency = (checked: boolean) => {
+    setUseCustomEfficiency(checked);
+    if (checked) {
+      const seedValue = communityDisplayAvg ?? vehicle.efficiency ?? 4;
+      setCustomEfficiency(seedValue.toFixed(1));
     }
   };
 
-  const miles = Number(annualMiles) || 0;
+  const submitEfficiency = async () => {
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    const result = await submitEfficiencyAction({
+      vehicleSlug: vehicle.slug,
+      efficiency: effectiveEfficiency,
+      scenario,
+      towedWeightKg:
+        isTowingScenario && towedWeightKg ? Number(towedWeightKg) : null,
+      weather,
+      distanceMiles: distanceMiles ? Number(distanceMiles) : null,
+    });
+
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setSubmitError(result.error ?? "Unable to save efficiency data.");
+      return;
+    }
+
+    setEfficiencyShared(true);
+  };
+
+  const miles = Math.max(0, Number(annualMiles) || 0);
   const annualKWh = miles / effectiveEfficiency;
   const homeKWh = annualKWh * (homePercentage / 100);
   const publicKWh = annualKWh - homeKWh;
@@ -137,25 +213,32 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
   const daytimeCost = daytimeKWh * (dayRate / 100);
   const publicCost = publicKWh * (publicRate / 100);
   const annualCost = overnightCost + daytimeCost + publicCost;
+  const monthlyCost = annualCost / 12;
 
   const costPerMile = miles > 0 ? annualCost / miles : 0;
   const petrolEquivalent = (miles / 45) * 4.546 * 1.42;
   const annualSaving = petrolEquivalent - annualCost;
 
-  const cheapestTariffEntry = Object.entries(tariffs)
+  const rankedTariffs = Object.entries(tariffs)
     .filter(([name]) => name !== "Custom")
-    .sort(([, a], [, b]) => a.nightRate - b.nightRate)[0];
+    .map(([name, t]) => {
+      const estAnnual =
+        overnightKWh * (t.nightRate / 100) +
+        daytimeKWh * (t.dayRate / 100) +
+        publicKWh * (publicRate / 100);
 
-  const [cheapestTariffName, cheapestTariff] = cheapestTariffEntry;
+      return {
+        name: name as TariffName,
+        tariff: t,
+        estAnnual,
+      };
+    })
+    .sort((a, b) => a.estAnnual - b.estAnnual);
 
-  const recommendedOvernightCost =
-    overnightKWh * (cheapestTariff.nightRate / 100);
-  const recommendedDaytimeCost = daytimeKWh * (cheapestTariff.dayRate / 100);
-  const recommendedPublicCost = publicKWh * (publicRate / 100);
-  const recommendedAnnualCost =
-    recommendedOvernightCost + recommendedDaytimeCost + recommendedPublicCost;
-
-  const tariffSaving = Math.max(0, annualCost - recommendedAnnualCost);
+  const bestTariff = rankedTariffs[0];
+  const bestTariffName = bestTariff.name;
+  const bestTariffData = bestTariff.tariff;
+  const tariffSaving = Math.max(0, annualCost - bestTariff.estAnnual);
 
   const overnightShare = (homePercentage * overnightPercentage) / 100;
   const daytimeShare = homePercentage - overnightShare;
@@ -170,59 +253,83 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
           </h1>
 
           <p className="max-w-3xl text-slate-400">
-            Compare charging tariffs, estimate annual costs and discover how
-            much you could save compared with petrol.
+            Compare UK EV charging tariffs against your real home and public
+            charging split, estimate annual costs and see how much you could
+            save compared with petrol.
           </p>
         </div>
 
         {/* Calculator */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
-          <div className="grid gap-6 md:grid-cols-2">
-            {/* Vehicle */}
-            <div className="space-y-4">
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Manufacturer
-                </label>
-                <select
-                  value={selectedManufacturer}
-                  onChange={(e) => handleManufacturerChange(e.target.value)}
-                  className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
-                >
-                  {manufacturers.map((make) => (
-                    <option key={make} value={make}>
-                      {make}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium">Model</label>
-                <select
-                  value={selectedVehicleSlug}
-                  onChange={(e) => handleVehicleChange(e.target.value)}
-                  className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
-                >
-                  {manufacturerVehicles.map((v) => (
-                    <option key={v.slug} value={v.slug}>
-                      {v.model} {v.variant}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950 p-4">
-                <div className="text-sm text-slate-400">
-                  Vehicle Information
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+          <div className="grid items-start gap-8 lg:grid-cols-2">
+            {/* Left Column: Vehicle Selection + Vehicle Baseline + Tariff Card */}
+            <div className="space-y-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-2 block text-sm font-medium">
+                    Manufacturer
+                  </label>
+                  <select
+                    value={selectedManufacturer}
+                    onChange={(e) => handleManufacturerChange(e.target.value)}
+                    className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
+                  >
+                    {manufacturers.map((make) => (
+                      <option key={make} value={make}>
+                        {make}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
-                <div className="mt-2 grid grid-cols-5 gap-3 text-sm">
+                <div>
+                  <label className="mb-2 block text-sm font-medium">
+                    Model & Variant
+                  </label>
+                  <select
+                    value={selectedVehicleSlug}
+                    onChange={(e) => handleVehicleChange(e.target.value)}
+                    className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
+                  >
+                    {manufacturerVehicles.map((v) => (
+                      <option key={v.slug} value={v.slug}>
+                        {v.model} {v.variant}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-800 bg-slate-950 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-sm font-medium text-slate-300">
+                    Vehicle Baseline
+                  </div>
+
+                  {communityDisplayAvg !== null && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        applyCommunityEfficiency(communityDisplayAvg)
+                      }
+                      className="cursor-pointer rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/20"
+                    >
+                      Community Real-World: {communityDisplayAvg.toFixed(2)}{" "}
+                      mi/kWh ({communitySummary.validSubmissions}{" "}
+                      {communitySummary.validSubmissions === 1 ? "log" : "logs"})
+                      — Apply
+                    </button>
+                  )}
+                </div>
+
+                <div className="mt-3 grid grid-cols-3 gap-3 text-sm sm:grid-cols-5">
                   <div>
                     <div className="text-slate-500">Efficiency</div>
-                    <div>{effectiveEfficiency.toFixed(1)} mi/kWh</div>
+                    <div className="font-medium">
+                      {effectiveEfficiency.toFixed(1)} mi/kWh
+                    </div>
                     {useCustomEfficiency && (
-                      <span className="inline-flex rounded-full bg-cyan-500/10 px-2 py-1 text-xs text-cyan-400">
+                      <span className="mt-1 inline-flex rounded-full bg-cyan-500/10 px-2 py-0.5 text-xs text-cyan-400">
                         Custom
                       </span>
                     )}
@@ -230,17 +337,21 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
 
                   <div>
                     <div className="text-slate-500">Battery</div>
-                    <div>{vehicle.batterySize ?? "N/A"} kWh</div>
+                    <div className="font-medium">
+                      {vehicle.batterySize ?? "N/A"} kWh
+                    </div>
                   </div>
 
                   <div>
                     <div className="text-slate-500">Range</div>
-                    <div>{vehicle.rangeReal ?? "N/A"} miles</div>
+                    <div className="font-medium">
+                      {vehicle.rangeReal ?? "N/A"} mi
+                    </div>
                   </div>
 
                   <div>
                     <div className="text-slate-500">Towing</div>
-                    <div>
+                    <div className="font-medium">
                       {vehicle.towLimit !== null
                         ? `${vehicle.towLimit}kg`
                         : "N/A"}
@@ -249,58 +360,158 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
 
                   <div>
                     <div className="text-slate-500">Power</div>
-                    <div>{vehicle.powerBhp ?? "N/A"} bhp</div>
+                    <div className="font-medium">
+                      {vehicle.powerBhp ?? "N/A"} bhp
+                    </div>
                   </div>
                 </div>
 
                 <div className="mt-4 rounded-xl bg-slate-900 p-4">
-                  <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-slate-900 p-4">
+                  <label className="flex cursor-pointer items-center gap-3">
                     <input
                       type="checkbox"
                       checked={useCustomEfficiency}
-                      onChange={(e) => setUseCustomEfficiency(e.target.checked)}
+                      onChange={(e) =>
+                        handleToggleCustomEfficiency(e.target.checked)
+                      }
                       className="h-4 w-4 rounded border-slate-600 bg-slate-900"
                     />
-                    <span>Use custom efficiency</span>
+                    <span className="font-medium">
+                      Use real-world / custom efficiency
+                    </span>
                   </label>
 
                   {useCustomEfficiency && (
-                    <div className="mt-3">
-                      <div className="mt-3 flex items-center gap-3">
+                    <div className="mt-4 space-y-4">
+                      <div className="flex items-center gap-3">
                         <input
                           type="number"
                           step="0.1"
+                          min="0.5"
+                          max="8.0"
                           value={customEfficiency}
                           onChange={(e) => setCustomEfficiency(e.target.value)}
-                          className="w-24 rounded-xl border border-slate-700 bg-slate-950 p-3 text-white"
+                          className="w-28 rounded-xl border border-slate-700 bg-slate-950 p-3 text-white"
                         />
                         <span className="text-sm text-slate-400">mi/kWh</span>
                       </div>
 
-                      <div className="mt-4 border-t border-slate-800 pt-4">
+                      <div className="border-t border-slate-800 pt-4">
                         {!efficiencyShared ? (
-                          <>
-                            <div className="font-medium">
-                              Share this result with the GridMiles community?
+                          <div className="space-y-4">
+                            <div>
+                              <div className="font-medium">
+                                Share this result with the GridMiles community?
+                              </div>
+                              <p className="mt-1 text-sm text-slate-400">
+                                Tag your conditions so other UK drivers can see
+                                realistic solo, winter and towing figures.
+                              </p>
                             </div>
 
-                            <p className="mt-2 text-sm text-slate-400">
-                              Help build a real-world database of EV efficiency,
-                              including motorway, winter and towing
-                              performance.
-                            </p>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              <div>
+                                <label className="mb-1.5 block text-xs font-medium text-slate-400">
+                                  Driving Scenario
+                                </label>
+                                <select
+                                  value={scenario}
+                                  onChange={(e) =>
+                                    setScenario(
+                                      e.target.value as EfficiencyScenario
+                                    )
+                                  }
+                                  className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+                                >
+                                  {SCENARIO_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                      {opt.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
 
-                            <p className="mt-2 text-xs text-slate-500">
-                              No personal information is stored.
-                            </p>
+                              <div>
+                                <label className="mb-1.5 block text-xs font-medium text-slate-400">
+                                  Weather Conditions
+                                </label>
+                                <select
+                                  value={weather}
+                                  onChange={(e) =>
+                                    setWeather(
+                                      e.target.value as EfficiencyWeather
+                                    )
+                                  }
+                                  className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+                                >
+                                  {WEATHER_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                      {opt.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
 
-                            <button
-                              onClick={submitEfficiency}
-                              className="mt-4 cursor-pointer rounded-xl bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition duration-200 hover:bg-cyan-500 hover:shadow-lg hover:shadow-cyan-500/20"
-                            >
-                              Share My Efficiency
-                            </button>
-                          </>
+                              {isTowingScenario && (
+                                <div>
+                                  <label className="mb-1.5 block text-xs font-medium text-slate-400">
+                                    Towed Weight (kg, optional)
+                                  </label>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="3500"
+                                    placeholder="e.g. 1450"
+                                    value={towedWeightKg}
+                                    onChange={(e) =>
+                                      setTowedWeightKg(e.target.value)
+                                    }
+                                    className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+                                  />
+                                </div>
+                              )}
+
+                              <div>
+                                <label className="mb-1.5 block text-xs font-medium text-slate-400">
+                                  Sample Distance (miles, optional)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="1"
+                                  max="2000"
+                                  placeholder="e.g. 120"
+                                  value={distanceMiles}
+                                  onChange={(e) =>
+                                    setDistanceMiles(e.target.value)
+                                  }
+                                  className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+                                />
+                              </div>
+                            </div>
+
+                            {submitError && (
+                              <p className="text-xs text-red-400">
+                                {submitError}
+                              </p>
+                            )}
+
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <span className="text-xs text-slate-500">
+                                Anonymous contribution — no personal data stored.
+                              </span>
+
+                              <button
+                                type="button"
+                                disabled={isSubmitting}
+                                onClick={submitEfficiency}
+                                className="cursor-pointer rounded-xl bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition duration-200 hover:bg-cyan-500 hover:shadow-lg hover:shadow-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                {isSubmitting
+                                  ? "Sharing..."
+                                  : "Share My Efficiency"}
+                              </button>
+                            </div>
+                          </div>
                         ) : (
                           <div className="rounded-xl border border-green-500/25 bg-green-500/10 p-4">
                             <div className="font-medium text-green-400">
@@ -314,12 +525,21 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
                               efficiency recorded at{" "}
                               <strong>
                                 {effectiveEfficiency.toFixed(1)} mi/kWh
-                              </strong>
-                              .
+                              </strong>{" "}
+                              (
+                              {
+                                SCENARIO_OPTIONS.find(
+                                  (s) => s.value === scenario
+                                )?.label
+                              }
+                              {isTowingScenario && towedWeightKg
+                                ? ` • ${towedWeightKg} kg`
+                                : ""}
+                              ).
                             </p>
 
                             <p className="mt-2 text-sm text-slate-400">
-                              Your contribution has been added to the GridMiles
+                              Your contribution is now live in the GridMiles
                               community dataset.
                             </p>
                           </div>
@@ -344,36 +564,8 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
                   </Link>
                 </div>
               </div>
-            </div>
 
-            {/* Annual Mileage + Public Rate + Tariffs */}
-            <div className="space-y-4">
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Annual Mileage
-                </label>
-
-                <input
-                  type="number"
-                  value={annualMiles}
-                  onChange={(e) => setAnnualMiles(e.target.value)}
-                  className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Public Charging Cost (p/kWh)
-                </label>
-
-                <input
-                  type="number"
-                  value={publicRate}
-                  onChange={(e) => setPublicRate(Number(e.target.value))}
-                  className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
-                />
-              </div>
-
+              {/* Tariff Selector nested cleanly beneath Vehicle Baseline */}
               <TariffCard
                 selectedTariff={selectedTariff}
                 setSelectedTariff={setSelectedTariff}
@@ -383,54 +575,149 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
                 setCustomNightRate={setCustomNightRate}
               />
             </div>
-          </div>
 
-          {/* Home Charging Slider */}
-          <div className="mt-8">
-            <label className="mb-3 block text-sm font-medium">
-              Percentage Charged At Home
-            </label>
+            {/* Right Column: Mileage, Public Rate & Charging Split Sliders */}
+            <div className="space-y-6">
+              <div>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-sm font-medium">Annual Mileage</label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {MILEAGE_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setAnnualMiles(String(preset))}
+                        className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs transition ${
+                          Number(annualMiles) === preset
+                            ? "bg-cyan-600 text-white"
+                            : "bg-slate-800 text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        {preset.toLocaleString()}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value={homePercentage}
-              onChange={(e) => setHomePercentage(Number(e.target.value))}
-              className="w-full"
-            />
+                <input
+                  type="number"
+                  min="0"
+                  value={annualMiles}
+                  onChange={(e) => setAnnualMiles(e.target.value)}
+                  className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
+                />
+              </div>
 
-            <div className="mt-2 text-slate-400">
-              {homePercentage}% charged at home
-            </div>
-          </div>
+              <div>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-sm font-medium">
+                    Public Charging Cost (p/kWh)
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {PUBLIC_RATE_PRESETS.map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => setPublicRate(preset.rate)}
+                        className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs transition ${
+                          publicRate === preset.rate
+                            ? "bg-cyan-600 text-white"
+                            : "bg-slate-800 text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        {preset.label} ({preset.rate}p)
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-          <div className="mt-8">
-            <label className="mb-3 block text-sm font-medium">
-              Of Home Charging, How Much Is Overnight?
-            </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={publicRate}
+                  onChange={(e) => setPublicRate(Number(e.target.value))}
+                  className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
+                />
+              </div>
 
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value={overnightPercentage}
-              onChange={(e) => setOvernightPercentage(Number(e.target.value))}
-              className="w-full"
-            />
+              {/* Charging Mix Sliders Card */}
+              <div className="space-y-6 rounded-xl border border-slate-800 bg-slate-950 p-5">
+                <div className="text-sm font-medium text-slate-300">
+                  Your Charging Mix
+                </div>
 
-            <div className="mt-2 text-slate-400">
-              {overnightPercentage}% overnight charging
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <label className="text-sm text-slate-300">
+                      Percentage Charged At Home
+                    </label>
+                    <span className="text-sm font-semibold text-cyan-400">
+                      {homePercentage}% Home / {100 - homePercentage}% Public
+                    </span>
+                  </div>
+
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={homePercentage}
+                    onChange={(e) => setHomePercentage(Number(e.target.value))}
+                    className="w-full accent-cyan-500"
+                  />
+
+                  <div className="mt-1.5 flex justify-between text-xs text-slate-500">
+                    <span>0% (Public only)</span>
+                    <span>50/50 split</span>
+                    <span>100% (Home only)</span>
+                  </div>
+                </div>
+
+                <div
+                  className={`border-t border-slate-800/80 pt-5 ${
+                    homePercentage === 0 ? "opacity-50" : ""
+                  }`}
+                >
+                  <div className="mb-2 flex items-center justify-between">
+                    <label className="text-sm text-slate-300">
+                      Of Home Charging, How Much Is Overnight?
+                    </label>
+                    <span className="text-sm font-semibold text-amber-400">
+                      {overnightPercentage}% Off-Peak
+                    </span>
+                  </div>
+
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    disabled={homePercentage === 0}
+                    value={overnightPercentage}
+                    onChange={(e) =>
+                      setOvernightPercentage(Number(e.target.value))
+                    }
+                    className="w-full accent-amber-500 disabled:cursor-not-allowed"
+                  />
+
+                  <div className="mt-1.5 flex justify-between text-xs text-slate-500">
+                    <span>0% (All daytime)</span>
+                    <span>50%</span>
+                    <span>100% (Scheduled overnight)</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Results */}
-        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {/* Headline Results */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-green-500/25 bg-green-500/10 p-6">
             <div className="text-sm text-green-300">Annual EV Cost</div>
             <div className="mt-2 text-4xl font-bold text-green-400">
               £{annualCost.toFixed(0)}
+            </div>
+            <div className="mt-1 text-xs text-green-300/80">
+              ~£{monthlyCost.toFixed(0)} / month
             </div>
           </div>
 
@@ -439,6 +726,9 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
             <div className="mt-2 text-4xl font-bold text-cyan-400">
               {(costPerMile * 100).toFixed(1)}p
             </div>
+            <div className="mt-1 text-xs text-cyan-300/80">
+              vs ~14.3p/mi petrol
+            </div>
           </div>
 
           <div className="rounded-2xl border border-orange-500/25 bg-orange-500/10 p-6">
@@ -446,22 +736,38 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
             <div className="mt-2 text-4xl font-bold text-orange-400">
               £{petrolEquivalent.toFixed(0)}
             </div>
+            <div className="mt-1 text-xs text-orange-300/80">
+              At 45 mpg & £1.42/L
+            </div>
           </div>
 
           <div className="rounded-2xl border border-purple-500/25 bg-purple-500/10 p-6">
-            <div className="text-sm text-purple-300">Annual Saving</div>
+            <div className="text-sm text-purple-300">
+              {annualSaving >= 0 ? "Annual Saving" : "Annual Difference"}
+            </div>
             <div className="mt-2 text-4xl font-bold text-purple-400">
-              £{annualSaving.toFixed(0)}
+              {annualSaving >= 0
+                ? `£${annualSaving.toFixed(0)}`
+                : `-£${Math.abs(annualSaving).toFixed(0)}`}
+            </div>
+            <div className="mt-1 text-xs text-purple-300/80">
+              {annualSaving >= 0
+                ? `£${(annualSaving / 12).toFixed(0)}/mo saved vs petrol`
+                : "Try shifting more charging off-peak"}
             </div>
           </div>
         </div>
 
-        {/* Secondary Results */}
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        {/* Cost Split & Energy Profile */}
+        <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
             <div className="text-sm text-slate-400">Home Charging Cost</div>
             <div className="mt-2 text-3xl font-bold">
               £{(overnightCost + daytimeCost).toFixed(0)}
+            </div>
+            <div className="mt-1 text-xs text-slate-500">
+              £{overnightCost.toFixed(0)} overnight ({nightRate}p) + £
+              {daytimeCost.toFixed(0)} daytime ({dayRate}p)
             </div>
           </div>
 
@@ -470,16 +776,49 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
             <div className="mt-2 text-3xl font-bold">
               £{publicCost.toFixed(0)}
             </div>
+            <div className="mt-1 text-xs text-slate-500">
+              {Math.round(publicKWh).toLocaleString()} kWh at {publicRate}p/kWh
+            </div>
           </div>
         </div>
 
-        <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900 p-6">
-          <div className="text-sm text-slate-400">Charging Profile</div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-sm text-slate-400">Energy Mix Breakdown</div>
+            <div className="text-xs text-slate-500">
+              {Math.round(annualKWh).toLocaleString()} kWh total annual energy
+            </div>
+          </div>
 
-          <div className="mt-4 grid gap-4 md:grid-cols-4">
+          {/* Visual Stacked Bar */}
+          <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-slate-800">
+            {overnightShare > 0 && (
+              <div
+                className="bg-cyan-400 transition-all"
+                style={{ width: `${overnightShare}%` }}
+                title={`Overnight: ${overnightShare.toFixed(0)}%`}
+              />
+            )}
+            {daytimeShare > 0 && (
+              <div
+                className="bg-amber-400 transition-all"
+                style={{ width: `${daytimeShare}%` }}
+                title={`Daytime: ${daytimeShare.toFixed(0)}%`}
+              />
+            )}
+            {publicShare > 0 && (
+              <div
+                className="bg-purple-400 transition-all"
+                style={{ width: `${publicShare}%` }}
+                title={`Public: ${publicShare.toFixed(0)}%`}
+              />
+            )}
+          </div>
+
+          <div className="mt-5 grid gap-4 md:grid-cols-4">
             <div>
               <div className="text-xs uppercase tracking-wide text-slate-500">
-                Overnight
+                Overnight Home
               </div>
               <div className="mt-1 text-3xl font-bold text-cyan-400">
                 {overnightShare.toFixed(0)}%
@@ -488,7 +827,7 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
 
             <div>
               <div className="text-xs uppercase tracking-wide text-slate-500">
-                Daytime
+                Daytime Home
               </div>
               <div className="mt-1 text-3xl font-bold text-amber-400">
                 {daytimeShare.toFixed(0)}%
@@ -497,7 +836,7 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
 
             <div>
               <div className="text-xs uppercase tracking-wide text-slate-500">
-                Public
+                Public Rapid
               </div>
               <div className="mt-1 text-3xl font-bold text-purple-400">
                 {publicShare.toFixed(0)}%
@@ -509,46 +848,103 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
                 Annual Usage
               </div>
               <div className="mt-1 text-3xl font-bold text-white">
-                {Math.round(annualKWh)}
+                {Math.round(annualKWh).toLocaleString()}
               </div>
               <div className="text-xs text-slate-500">kWh</div>
             </div>
           </div>
         </div>
 
-        {/* Recommendation */}
-        <div className="mt-8 rounded-2xl border border-cyan-500/25 bg-cyan-500/10 p-6">
-          <div className="text-sm text-cyan-300">Recommended EV Tariff</div>
+        {/* Best Tariff Recommendation for This Exact Profile */}
+        <div className="rounded-2xl border border-cyan-500/25 bg-cyan-500/10 p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div>
+              <div className="text-sm text-cyan-300">
+                Best UK Tariff For Your Charging Profile
+              </div>
 
-          <div className="mt-2 text-3xl font-bold text-cyan-400">
-            {cheapestTariffName}
-          </div>
+              <div className="mt-2 text-3xl font-bold text-cyan-400">
+                {bestTariffName}
+              </div>
 
-          <div className="mt-2 text-slate-300">
-            {cheapestTariff.nightRate}p/kWh
-          </div>
+              <div className="mt-1 text-slate-300">
+                {bestTariffData.nightRate}p/kWh off-peak •{" "}
+                {bestTariffData.dayRate}p/kWh daytime • Est. £
+                {bestTariff.estAnnual.toFixed(0)}/yr total
+              </div>
 
-          {selectedTariff === cheapestTariffName ? (
-            <div className="text-green-300">
-              ✔ You're already on one of the most competitive EV tariffs
-              available.
+              <p className="mt-3 max-w-2xl text-sm text-slate-400">
+                Calculated dynamically using your{" "}
+                {overnightShare.toFixed(0)}% overnight /{" "}
+                {daytimeShare.toFixed(0)}% daytime / {publicShare.toFixed(0)}%
+                public charging split.
+              </p>
             </div>
-          ) : (
-            <>
-              <div className="mt-4 text-5xl font-bold text-green-400">
-                £{tariffSaving.toFixed(0)}
-              </div>
 
-              <div className="text-sm text-green-300">
-                Potential Saving Per Year
-              </div>
-            </>
-          )}
-
-          <div className="mt-4 text-sm text-slate-400">
-            Based on current UK EV tariffs, {cheapestTariffName} is one of the
-            most competitive options for high-mileage EV drivers.
+            <div className="lg:text-right">
+              {selectedTariff === bestTariffName || tariffSaving < 1 ? (
+                <div className="rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm font-medium text-green-300">
+                  ✔ You&apos;re already on the lowest-cost tariff for this
+                  charging mix.
+                </div>
+              ) : (
+                <div>
+                  <div className="text-4xl font-bold text-green-400">
+                    Save £{tariffSaving.toFixed(0)}/yr
+                  </div>
+                  <div className="mt-1 text-xs text-green-300">
+                    Compared with {selectedTariff}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTariff(bestTariffName)}
+                    className="mt-3 cursor-pointer rounded-xl bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-cyan-500"
+                  >
+                    Switch Calculator to {bestTariffName}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
+
+          {/* Top 3 Tariffs Comparison Strip */}
+          {rankedTariffs.length > 1 && (
+            <div className="mt-6 border-t border-cyan-500/20 pt-5">
+              <div className="mb-3 text-xs font-medium uppercase tracking-wide text-slate-400">
+                Top 3 Tariffs For Your Usage
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {rankedTariffs.slice(0, 3).map((item, idx) => {
+                  const isCurrent = selectedTariff === item.name;
+                  return (
+                    <button
+                      key={item.name}
+                      type="button"
+                      onClick={() => setSelectedTariff(item.name)}
+                      className={`cursor-pointer rounded-xl border p-3.5 text-left transition ${
+                        isCurrent
+                          ? "border-cyan-400 bg-slate-900/90"
+                          : "border-slate-800 bg-slate-950/60 hover:border-slate-700"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-xs text-slate-400">
+                        <span>#{idx + 1}</span>
+                        <span>
+                          {item.tariff.nightRate}p / {item.tariff.dayRate}p
+                        </span>
+                      </div>
+                      <div className="mt-1 font-semibold text-white">
+                        {item.name}
+                      </div>
+                      <div className="mt-1 text-sm font-bold text-emerald-400">
+                        £{item.estAnnual.toFixed(0)}/yr
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         <SiteFooter />
@@ -557,10 +953,16 @@ function CalculatorInner({ vehicles }: CalculatorClientProps) {
   );
 }
 
-export default function CalculatorClient({ vehicles }: CalculatorClientProps) {
+export default function CalculatorClient({
+  vehicles,
+  efficiencySummaries,
+}: CalculatorClientProps) {
   return (
     <Suspense fallback={null}>
-      <CalculatorInner vehicles={vehicles} />
+      <CalculatorInner
+        vehicles={vehicles}
+        efficiencySummaries={efficiencySummaries}
+      />
     </Suspense>
   );
 }
