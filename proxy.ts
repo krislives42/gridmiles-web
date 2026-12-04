@@ -25,6 +25,21 @@ export async function proxy(request: NextRequest) {
     }
   );
 
+  // Catch PKCE ?code= even if Supabase falls back to the root Site URL
+  const code = request.nextUrl.searchParams.get("code");
+  if (code && !request.nextUrl.pathname.startsWith("/auth/callback")) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) {
+      const cleanUrl = request.nextUrl.clone();
+      cleanUrl.searchParams.delete("code");
+      const redirectResponse = NextResponse.redirect(cleanUrl);
+      supabaseResponse.cookies.getAll().forEach((cookie) => {
+        redirectResponse.cookies.set(cookie.name, cookie.value, cookie);
+      });
+      return redirectResponse;
+    }
+  }
+
   await supabase.auth.getUser();
   return supabaseResponse;
 }

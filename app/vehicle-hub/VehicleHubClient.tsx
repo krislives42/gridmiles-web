@@ -17,7 +17,12 @@ export default function VehicleHubClient({
 }: VehicleHubClientProps) {
   const manufacturers = [...new Set(vehicles.map((v) => v.make))].sort();
   const [sortBy, setSortBy] = useState("name");
-  const [maxPrice, setMaxPrice] = useState(100000);
+
+  const maxAvailablePrice = Math.max(
+  100000,
+  Math.ceil(Math.max(...vehicles.map((v) => v.price ?? 0)) / 10000) * 10000
+);
+  const [maxPrice, setMaxPrice] = useState<number>(maxAvailablePrice);
 
   const bodyTypes = [
     "All",
@@ -329,7 +334,7 @@ export default function VehicleHubClient({
               min="20000"
               max="100000"
               step="5000"
-              value={maxPrice}
+              value={maxAvailablePrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               className="w-full"
             />

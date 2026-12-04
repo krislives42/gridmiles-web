@@ -16,7 +16,11 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
   const [mainUse, setMainUse] = useState("Long Distance Travel");
   const [annualMileage, setAnnualMileage] = useState(12000);
   const [towing, setTowing] = useState(false);
-  const [maxPrice, setMaxPrice] = useState(50000);
+  const maxAvailablePrice = Math.max(
+  100000,
+  Math.ceil(Math.max(...vehicles.map((v) => v.price ?? 0)) / 10000) * 10000
+);
+  const [maxPrice, setMaxPrice] = useState<number>(maxAvailablePrice);
 
   const vehicleTypes = [
     "Any",
@@ -220,7 +224,7 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                 min="20000"
                 max="100000"
                 step="2500"
-                value={maxPrice}
+                value={maxAvailablePrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
                 className="w-full"
               />
