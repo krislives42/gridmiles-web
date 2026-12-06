@@ -74,14 +74,14 @@ export async function generateMetadata({
     openGraph: {
       title: `${vehicleName} Review, Range & Charging Data | GridMiles`,
       description: `Real-world range, charging speeds, efficiency, towing capacity and specifications for the ${vehicleName}.`,
-      url: `https://gridmiles.co.uk/vehicles/${vehicle.slug}`,
+      url: `https://www.gridmiles.co.uk/vehicles/${vehicle.slug}`,
       siteName: "GridMiles",
       locale: "en_GB",
       type: "article",
     },
 
     alternates: {
-      canonical: `https://gridmiles.co.uk/vehicles/${vehicle.slug}`,
+      canonical: `https://www.gridmiles.co.uk/vehicles/${vehicle.slug}`,
     },
   };
 }
@@ -116,7 +116,7 @@ function buildVehicleJsonLd(vehicle: Vehicle) {
             priceCurrency: "GBP",
             price: effectivePrice,
             availability: "https://schema.org/InStock",
-            url: `https://gridmiles.co.uk/vehicles/${vehicle.slug}`,
+            url: `https://www.gridmiles.co.uk/vehicles/${vehicle.slug}`,
           },
         }
       : {}),

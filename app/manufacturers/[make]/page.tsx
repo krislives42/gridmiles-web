@@ -78,13 +78,13 @@ export async function generateMetadata({
     openGraph: {
       title: `${manufacturer} Electric Vehicles | GridMiles`,
       description: `Compare every ${manufacturer} electric vehicle by real-world range, charging speeds, towing capacity and UK pricing.`,
-      url: `https://gridmiles.co.uk/manufacturers/${canonicalSlug}`,
+      url: `https://www.gridmiles.co.uk/manufacturers/${canonicalSlug}`,
       siteName: "GridMiles",
       locale: "en_GB",
       type: "website",
     },
     alternates: {
-      canonical: `https://gridmiles.co.uk/manufacturers/${canonicalSlug}`,
+      canonical: `https://www.gridmiles.co.uk/manufacturers/${canonicalSlug}`,
     },
   };
 }

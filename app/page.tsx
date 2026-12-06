@@ -26,13 +26,13 @@ export const metadata: Metadata = {
     title: "GridMiles | UK EV Route Planner, Towing Estimator & Cost Tools",
     description:
       "Plan UK EV journeys, model caravan towing range, locate rapid chargers, compare electric vehicles and calculate real UK off-peak charging costs.",
-    url: "https://gridmiles.co.uk",
+    url: "https://www.gridmiles.co.uk",
     siteName: "GridMiles",
     locale: "en_GB",
     type: "website",
   },
   alternates: {
-    canonical: "https://gridmiles.co.uk",
+    canonical: "https://www.gridmiles.co.uk",
   },
 };
 

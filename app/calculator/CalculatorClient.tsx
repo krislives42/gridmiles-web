@@ -1,572 +1,968 @@
-import SiteLayout from "@/app/components/layouts/SiteLayout";
-import SiteFooter from "@/app/components/layouts/SiteFooter";
+"use client";
+
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
-export default function WhatsNewPage() {
+import { Vehicle } from "@/app/types/vehicle";
+import { tariffs, TariffName } from "../lib/tariffs";
+import TariffCard from "../components/TariffCard";
+import SiteFooter from "../components/layouts/SiteFooter";
+import SiteLayout from "@/app/components/layouts/SiteLayout";
+import {
+  EfficiencyScenario,
+  EfficiencyWeather,
+  VehicleEfficiencySummary,
+} from "@/app/lib/efficiency";
+import { submitEfficiencyAction } from "@/app/actions/efficiency";
+
+type CalculatorClientProps = {
+  vehicles: Vehicle[];
+  efficiencySummaries?: Record<string, VehicleEfficiencySummary>;
+};
+
+const SCENARIO_OPTIONS: { value: EfficiencyScenario; label: string }[] = [
+  { value: "solo", label: "Solo Driving" },
+  { value: "caravan", label: "Towing Caravan" },
+  { value: "trailer", label: "Towing Trailer" },
+  { value: "roof_box", label: "Roof Box / Rack" },
+];
+
+const WEATHER_OPTIONS: { value: EfficiencyWeather; label: string }[] = [
+  { value: "mild", label: "Mild & Dry (12°C+)" },
+  { value: "cold", label: "Cold / Winter (<7°C)" },
+  { value: "wet_windy", label: "Wet & Windy" },
+];
+
+const MILEAGE_PRESETS = [6000, 9000, 12000, 18000];
+
+const PUBLIC_RATE_PRESETS = [
+  { label: "Tesla / Off-Peak", rate: 48 },
+  { label: "Supermarket", rate: 65 },
+  { label: "Motorway Rapid", rate: 79 },
+];
+
+function CalculatorInner({
+  vehicles,
+  efficiencySummaries = {},
+}: CalculatorClientProps) {
+  const searchParams = useSearchParams();
+  const initialSlug = searchParams.get("vehicle");
+
+  const defaultVehicle =
+    vehicles.find((v) => v.slug === initialSlug) ??
+    vehicles.find((v) => v.slug === "byd-dolphin-comfort") ??
+    vehicles[0];
+
+  const [selectedManufacturer, setSelectedManufacturer] = useState(
+    defaultVehicle?.make ?? "BYD"
+  );
+
+  const [selectedVehicleSlug, setSelectedVehicleSlug] = useState(
+    defaultVehicle?.slug ?? ""
+  );
+
+  useEffect(() => {
+    if (!initialSlug) return;
+    const matched = vehicles.find((v) => v.slug === initialSlug);
+    if (matched) {
+      setSelectedManufacturer(matched.make);
+      setSelectedVehicleSlug(matched.slug);
+    }
+  }, [initialSlug, vehicles]);
+
+  const vehicle =
+    vehicles.find((v) => v.slug === selectedVehicleSlug) ?? defaultVehicle;
+
+  const manufacturers = [...new Set(vehicles.map((v) => v.make))].sort();
+
+  const manufacturerVehicles = vehicles
+    .filter((v) => v.make === selectedManufacturer)
+    .sort((a, b) =>
+      `${a.model} ${a.variant}`.localeCompare(`${b.model} ${b.variant}`)
+    );
+
+  const updateUrlParam = (slug: string) => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("vehicle", slug);
+    window.history.replaceState(null, "", url.toString());
+  };
+
+  const handleManufacturerChange = (newMake: string) => {
+    setSelectedManufacturer(newMake);
+    const firstForMake = vehicles
+      .filter((v) => v.make === newMake)
+      .sort((a, b) =>
+        `${a.model} ${a.variant}`.localeCompare(`${b.model} ${b.variant}`)
+      )[0];
+
+    if (firstForMake) {
+      setSelectedVehicleSlug(firstForMake.slug);
+      setUseCustomEfficiency(false);
+      updateUrlParam(firstForMake.slug);
+    }
+  };
+
+  const handleVehicleChange = (newSlug: string) => {
+    setSelectedVehicleSlug(newSlug);
+    setUseCustomEfficiency(false);
+    updateUrlParam(newSlug);
+  };
+
+  const [annualMiles, setAnnualMiles] = useState("9000");
+  const [publicRate, setPublicRate] = useState(79);
+  const [homePercentage, setHomePercentage] = useState(90);
+  const [overnightPercentage, setOvernightPercentage] = useState(90);
+
+  const [selectedTariff, setSelectedTariff] =
+    useState<TariffName>("E.ON Next Drive");
+  const [customDayRate, setCustomDayRate] = useState(31);
+  const [customNightRate, setCustomNightRate] = useState(7);
+
+  // Custom efficiency & community contribution state
+  const [useCustomEfficiency, setUseCustomEfficiency] = useState(false);
+  const [customEfficiency, setCustomEfficiency] = useState("4");
+  const [scenario, setScenario] = useState<EfficiencyScenario>("solo");
+  const [towedWeightKg, setTowedWeightKg] = useState("");
+  const [weather, setWeather] = useState<EfficiencyWeather>("mild");
+  const [distanceMiles, setDistanceMiles] = useState("");
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [efficiencyShared, setEfficiencyShared] = useState(false);
+
+  useEffect(() => {
+    setEfficiencyShared(false);
+    setSubmitError(null);
+  }, [
+    selectedVehicleSlug,
+    customEfficiency,
+    scenario,
+    towedWeightKg,
+    weather,
+    distanceMiles,
+  ]);
+
+  if (!vehicle) {
+    return null;
+  }
+
+  const communitySummary = efficiencySummaries[vehicle.slug];
+  const communityDisplayAvg =
+    communitySummary?.soloAverage ?? communitySummary?.overallAverage ?? null;
+
+  const tariff = tariffs[selectedTariff];
+
+  const dayRate =
+    selectedTariff === "Custom" ? customDayRate : tariff.dayRate;
+  const nightRate =
+    selectedTariff === "Custom" ? customNightRate : tariff.nightRate;
+
+  const effectiveEfficiency = useCustomEfficiency
+    ? Math.max(0.1, Number(customEfficiency) || 4)
+    : (vehicle.efficiency ?? 4);
+
+  const isTowingScenario = scenario === "caravan" || scenario === "trailer";
+
+  const applyCommunityEfficiency = (avg: number) => {
+    setUseCustomEfficiency(true);
+    setCustomEfficiency(avg.toFixed(1));
+  };
+
+  const handleToggleCustomEfficiency = (checked: boolean) => {
+    setUseCustomEfficiency(checked);
+    if (checked) {
+      const seedValue = communityDisplayAvg ?? vehicle.efficiency ?? 4;
+      setCustomEfficiency(seedValue.toFixed(1));
+    }
+  };
+
+  const submitEfficiency = async () => {
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    const result = await submitEfficiencyAction({
+      vehicleSlug: vehicle.slug,
+      efficiency: effectiveEfficiency,
+      scenario,
+      towedWeightKg:
+        isTowingScenario && towedWeightKg ? Number(towedWeightKg) : null,
+      weather,
+      distanceMiles: distanceMiles ? Number(distanceMiles) : null,
+    });
+
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setSubmitError(result.error ?? "Unable to save efficiency data.");
+      return;
+    }
+
+    setEfficiencyShared(true);
+  };
+
+  const miles = Math.max(0, Number(annualMiles) || 0);
+  const annualKWh = miles / effectiveEfficiency;
+  const homeKWh = annualKWh * (homePercentage / 100);
+  const publicKWh = annualKWh - homeKWh;
+  const overnightKWh = homeKWh * (overnightPercentage / 100);
+  const daytimeKWh = homeKWh - overnightKWh;
+
+  const overnightCost = overnightKWh * (nightRate / 100);
+  const daytimeCost = daytimeKWh * (dayRate / 100);
+  const publicCost = publicKWh * (publicRate / 100);
+  const annualCost = overnightCost + daytimeCost + publicCost;
+  const monthlyCost = annualCost / 12;
+
+  const costPerMile = miles > 0 ? annualCost / miles : 0;
+  const petrolEquivalent = (miles / 45) * 4.546 * 1.42;
+  const annualSaving = petrolEquivalent - annualCost;
+
+  const rankedTariffs = Object.entries(tariffs)
+    .filter(([name]) => name !== "Custom")
+    .map(([name, t]) => {
+      const estAnnual =
+        overnightKWh * (t.nightRate / 100) +
+        daytimeKWh * (t.dayRate / 100) +
+        publicKWh * (publicRate / 100);
+
+      return {
+        name: name as TariffName,
+        tariff: t,
+        estAnnual,
+      };
+    })
+    .sort((a, b) => a.estAnnual - b.estAnnual);
+
+  const bestTariff = rankedTariffs[0];
+  const bestTariffName = bestTariff.name;
+  const bestTariffData = bestTariff.tariff;
+  const tariffSaving = Math.max(0, annualCost - bestTariff.estAnnual);
+
+  const overnightShare = (homePercentage * overnightPercentage) / 100;
+  const daytimeShare = homePercentage - overnightShare;
+  const publicShare = 100 - homePercentage;
+
   return (
-    <>
-      <SiteLayout>
-        <div className="mx-auto max-w-4xl">
-          <Link
-            href="/"
-            className="mb-6 inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-cyan-400"
-          >
-            ← Back to Home
-          </Link>
+    <SiteLayout>
+      <div className="space-y-12">
+        <div className="mb-8">
+          <h1 className="mb-4 text-5xl font-bold">
+            Know Exactly What Your EV Costs To Run
+          </h1>
 
-          <div className="mb-12">
-            <div className="mb-3 text-sm font-semibold tracking-widest text-cyan-400">
-              GRIDMILES
+          <p className="max-w-3xl text-slate-400">
+            Compare UK EV charging tariffs against your real home and public
+            charging split, estimate annual costs and see how much you could
+            save compared with petrol.
+          </p>
+        </div>
+
+        {/* Calculator */}
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+          <div className="grid items-start gap-8 lg:grid-cols-2">
+            {/* Left Column: Vehicle Selection + Vehicle Baseline + Tariff Card */}
+            <div className="space-y-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-2 block text-sm font-medium">
+                    Manufacturer
+                  </label>
+                  <select
+                    value={selectedManufacturer}
+                    onChange={(e) => handleManufacturerChange(e.target.value)}
+                    className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
+                  >
+                    {manufacturers.map((make) => (
+                      <option key={make} value={make}>
+                        {make}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-medium">
+                    Model & Variant
+                  </label>
+                  <select
+                    value={selectedVehicleSlug}
+                    onChange={(e) => handleVehicleChange(e.target.value)}
+                    className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
+                  >
+                    {manufacturerVehicles.map((v) => (
+                      <option key={v.slug} value={v.slug}>
+                        {v.model} {v.variant}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-800 bg-slate-950 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-sm font-medium text-slate-300">
+                    Vehicle Baseline
+                  </div>
+
+                  {communityDisplayAvg !== null && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        applyCommunityEfficiency(communityDisplayAvg)
+                      }
+                      className="cursor-pointer rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/20"
+                    >
+                      Community Real-World: {communityDisplayAvg.toFixed(2)}{" "}
+                      mi/kWh ({communitySummary.validSubmissions}{" "}
+                      {communitySummary.validSubmissions === 1 ? "log" : "logs"})
+                      — Apply
+                    </button>
+                  )}
+                </div>
+
+                <div className="mt-3 grid grid-cols-3 gap-3 text-sm sm:grid-cols-5">
+                  <div>
+                    <div className="text-slate-500">Efficiency</div>
+                    <div className="font-medium">
+                      {effectiveEfficiency.toFixed(1)} mi/kWh
+                    </div>
+                    {useCustomEfficiency && (
+                      <span className="mt-1 inline-flex rounded-full bg-cyan-500/10 px-2 py-0.5 text-xs text-cyan-400">
+                        Custom
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="text-slate-500">Battery</div>
+                    <div className="font-medium">
+                      {vehicle.batterySize ?? "N/A"} kWh
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-slate-500">Range</div>
+                    <div className="font-medium">
+                      {vehicle.rangeReal ?? "N/A"} mi
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-slate-500">Towing</div>
+                    <div className="font-medium">
+                      {vehicle.towLimit !== null
+                        ? `${vehicle.towLimit}kg`
+                        : "N/A"}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-slate-500">Power</div>
+                    <div className="font-medium">
+                      {vehicle.powerBhp ?? "N/A"} bhp
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-xl bg-slate-900 p-4">
+                  <label className="flex cursor-pointer items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={useCustomEfficiency}
+                      onChange={(e) =>
+                        handleToggleCustomEfficiency(e.target.checked)
+                      }
+                      className="h-4 w-4 rounded border-slate-600 bg-slate-900"
+                    />
+                    <span className="font-medium">
+                      Use real-world / custom efficiency
+                    </span>
+                  </label>
+
+                  {useCustomEfficiency && (
+                    <div className="mt-4 space-y-4">
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="number"
+                          step="0.1"
+                          min="0.5"
+                          max="8.0"
+                          value={customEfficiency}
+                          onChange={(e) => setCustomEfficiency(e.target.value)}
+                          className="w-28 rounded-xl border border-slate-700 bg-slate-950 p-3 text-white"
+                        />
+                        <span className="text-sm text-slate-400">mi/kWh</span>
+                      </div>
+
+                      <div className="border-t border-slate-800 pt-4">
+                        {!efficiencyShared ? (
+                          <div className="space-y-4">
+                            <div>
+                              <div className="font-medium">
+                                Share this result with the GridMiles community?
+                              </div>
+                              <p className="mt-1 text-sm text-slate-400">
+                                Tag your conditions so other UK drivers can see
+                                realistic solo, winter and towing figures.
+                              </p>
+                            </div>
+
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              <div>
+                                <label className="mb-1.5 block text-xs font-medium text-slate-400">
+                                  Driving Scenario
+                                </label>
+                                <select
+                                  value={scenario}
+                                  onChange={(e) =>
+                                    setScenario(
+                                      e.target.value as EfficiencyScenario
+                                    )
+                                  }
+                                  className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+                                >
+                                  {SCENARIO_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                      {opt.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div>
+                                <label className="mb-1.5 block text-xs font-medium text-slate-400">
+                                  Weather Conditions
+                                </label>
+                                <select
+                                  value={weather}
+                                  onChange={(e) =>
+                                    setWeather(
+                                      e.target.value as EfficiencyWeather
+                                    )
+                                  }
+                                  className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+                                >
+                                  {WEATHER_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                      {opt.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              {isTowingScenario && (
+                                <div>
+                                  <label className="mb-1.5 block text-xs font-medium text-slate-400">
+                                    Towed Weight (kg, optional)
+                                  </label>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="3500"
+                                    placeholder="e.g. 1450"
+                                    value={towedWeightKg}
+                                    onChange={(e) =>
+                                      setTowedWeightKg(e.target.value)
+                                    }
+                                    className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+                                  />
+                                </div>
+                              )}
+
+                              <div>
+                                <label className="mb-1.5 block text-xs font-medium text-slate-400">
+                                  Sample Distance (miles, optional)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="1"
+                                  max="2000"
+                                  placeholder="e.g. 120"
+                                  value={distanceMiles}
+                                  onChange={(e) =>
+                                    setDistanceMiles(e.target.value)
+                                  }
+                                  className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+                                />
+                              </div>
+                            </div>
+
+                            {submitError && (
+                              <p className="text-xs text-red-400">
+                                {submitError}
+                              </p>
+                            )}
+
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <span className="text-xs text-slate-500">
+                                Anonymous contribution — no personal data stored.
+                              </span>
+
+                              <button
+                                type="button"
+                                disabled={isSubmitting}
+                                onClick={submitEfficiency}
+                                className="cursor-pointer rounded-xl bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition duration-200 hover:bg-cyan-500 hover:shadow-lg hover:shadow-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                {isSubmitting
+                                  ? "Sharing..."
+                                  : "Share My Efficiency"}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="rounded-xl border border-green-500/25 bg-green-500/10 p-4">
+                            <div className="font-medium text-green-400">
+                              ✅ Thank you for contributing
+                            </div>
+
+                            <p className="mt-2 text-sm text-slate-300">
+                              <strong>
+                                {vehicle.make} {vehicle.model} {vehicle.variant}
+                              </strong>{" "}
+                              efficiency recorded at{" "}
+                              <strong>
+                                {effectiveEfficiency.toFixed(1)} mi/kWh
+                              </strong>{" "}
+                              (
+                              {
+                                SCENARIO_OPTIONS.find(
+                                  (s) => s.value === scenario
+                                )?.label
+                              }
+                              {isTowingScenario && towedWeightKg
+                                ? ` • ${towedWeightKg} kg`
+                                : ""}
+                              ).
+                            </p>
+
+                            <p className="mt-2 text-sm text-slate-400">
+                              Your contribution is now live in the GridMiles
+                              community dataset.
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
+                  <Link
+                    href={`/vehicles/${vehicle.slug}`}
+                    className="text-cyan-400 hover:text-cyan-300"
+                  >
+                    View Full Vehicle Profile →
+                  </Link>
+                  <Link
+                    href={`/compare?vehicle=${vehicle.slug}`}
+                    className="text-slate-400 hover:text-white"
+                  >
+                    Compare This EV →
+                  </Link>
+                </div>
+              </div>
+
+              {/* Tariff Selector nested cleanly beneath Vehicle Baseline */}
+              <TariffCard
+                selectedTariff={selectedTariff}
+                setSelectedTariff={setSelectedTariff}
+                customDayRate={customDayRate}
+                setCustomDayRate={setCustomDayRate}
+                customNightRate={customNightRate}
+                setCustomNightRate={setCustomNightRate}
+              />
             </div>
 
-            <h1 className="mb-4 text-5xl font-bold">What&apos;s New</h1>
+            {/* Right Column: Mileage, Public Rate & Charging Split Sliders */}
+            <div className="space-y-6">
+              <div>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-sm font-medium">Annual Mileage</label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {MILEAGE_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setAnnualMiles(String(preset))}
+                        className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs transition ${
+                          Number(annualMiles) === preset
+                            ? "bg-cyan-600 text-white"
+                            : "bg-slate-800 text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        {preset.toLocaleString()}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-            <p className="max-w-2xl text-slate-400">
-              GridMiles is evolving quickly. Here&apos;s a look at the latest
-              improvements, tools and features added to help UK drivers make
-              better EV ownership decisions.
-            </p>
-          </div>
-
-          <div className="space-y-8">
-            <section className="rounded-2xl border border-cyan-500/40 bg-cyan-500/10 p-8">
-              <div className="mb-3 text-sm font-semibold text-cyan-400">
-                DECEMBER 2026 — LATEST RELEASE
+                <input
+                  type="number"
+                  min="0"
+                  value={annualMiles}
+                  onChange={(e) => setAnnualMiles(e.target.value)}
+                  className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
+                />
               </div>
 
-              <h2 className="mb-4 text-3xl font-bold">
-                GOV.UK Electric Car Grant, Company Car BiK Calculator, True
-                10–80% Charging Curves &amp; V2L / Heat Pump Specs
-              </h2>
+              <div>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-sm font-medium">
+                    Public Charging Cost (p/kWh)
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {PUBLIC_RATE_PRESETS.map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => setPublicRate(preset.rate)}
+                        className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs transition ${
+                          publicRate === preset.rate
+                            ? "bg-cyan-600 text-white"
+                            : "bg-slate-800 text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        {preset.label} ({preset.rate}p)
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-              <p className="mb-4 text-slate-300">
-                GridMiles now models the GOV.UK Electric Car Grant, official
-                2026/27–2029/30 HMRC Benefit-in-Kind &amp; Salary Sacrifice tax,
-                real-world 10–80% DC rapid charging curves, standard heat pumps,
-                Vehicle-to-Load (V2L) off-grid power, and Thatcham Vehicle Risk
-                Ratings across the entire platform.
-              </p>
+                <input
+                  type="number"
+                  min="0"
+                  value={publicRate}
+                  onChange={(e) => setPublicRate(Number(e.target.value))}
+                  className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white"
+                />
+              </div>
 
-              <div className="mb-6 rounded-xl border border-slate-800 bg-slate-950/50 p-5">
-                <div className="grid gap-4 md:grid-cols-4">
-                  <div>
-                    <div className="text-2xl font-bold text-cyan-400">
-                      UK Grant
-                    </div>
-                    <div className="text-sm text-slate-400">
-                      Band 1 &amp; 2 Pricing
-                    </div>
+              {/* Charging Mix Sliders Card */}
+              <div className="space-y-6 rounded-xl border border-slate-800 bg-slate-950 p-5">
+                <div className="text-sm font-medium text-slate-300">
+                  Your Charging Mix
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <label className="text-sm text-slate-300">
+                      Percentage Charged At Home
+                    </label>
+                    <span className="text-sm font-semibold text-cyan-400">
+                      {homePercentage}% Home / {100 - homePercentage}% Public
+                    </span>
                   </div>
 
-                  <div>
-                    <div className="text-2xl font-bold text-cyan-400">
-                      4%–9%
-                    </div>
-                    <div className="text-sm text-slate-400">
-                      HMRC BiK &amp; Sal-Sac
-                    </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={homePercentage}
+                    onChange={(e) => setHomePercentage(Number(e.target.value))}
+                    className="w-full accent-cyan-500"
+                  />
+
+                  <div className="mt-1.5 flex justify-between text-xs text-slate-500">
+                    <span>0% (Public only)</span>
+                    <span>50/50 split</span>
+                    <span>100% (Home only)</span>
+                  </div>
+                </div>
+
+                <div
+                  className={`border-t border-slate-800/80 pt-5 ${
+                    homePercentage === 0 ? "opacity-50" : ""
+                  }`}
+                >
+                  <div className="mb-2 flex items-center justify-between">
+                    <label className="text-sm text-slate-300">
+                      Of Home Charging, How Much Is Overnight?
+                    </label>
+                    <span className="text-sm font-semibold text-amber-400">
+                      {overnightPercentage}% Off-Peak
+                    </span>
                   </div>
 
-                  <div>
-                    <div className="text-2xl font-bold text-cyan-400">
-                      10–80%
-                    </div>
-                    <div className="text-sm text-slate-400">
-                      Real Charge Curves
-                    </div>
-                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    disabled={homePercentage === 0}
+                    value={overnightPercentage}
+                    onChange={(e) =>
+                      setOvernightPercentage(Number(e.target.value))
+                    }
+                    className="w-full accent-amber-500 disabled:cursor-not-allowed"
+                  />
 
-                  <div>
-                    <div className="text-2xl font-bold text-cyan-400">
-                      V2L &amp; HP
-                    </div>
-                    <div className="text-sm text-slate-400">
-                      Towing &amp; Winter Specs
-                    </div>
+                  <div className="mt-1.5 flex justify-between text-xs text-slate-500">
+                    <span>0% (All daytime)</span>
+                    <span>50%</span>
+                    <span>100% (Scheduled overnight)</span>
                   </div>
                 </div>
               </div>
-
-              <ul className="mb-4 space-y-2 text-slate-300">
-                <li>
-                  • Launched the{" "}
-                  <Link
-                    href="/company-car-bik"
-                    className="text-cyan-300 underline hover:text-cyan-200"
-                  >
-                    UK EV Company Car &amp; Salary Sacrifice BiK Calculator
-                  </Link>{" "}
-                  with England/Wales/NI and Scottish tax bands, £5,000 capital
-                  contribution rules, and 2026/27 (4%) to 2029/30 (9%) HMRC
-                  forecasts
-                </li>
-                <li>
-                  • Integrated GOV.UK Electric Car Grant Band 1 (£3,750) and
-                  Band 2 (£1,500) discounts across the Vehicle Hub, Vehicle
-                  Profiles, Compare EVs, Cost Calculator, and Recommendation
-                  Wizard
-                </li>
-                <li>
-                  • Upgraded the Route &amp; Towing Estimator and{" "}
-                  <Link
-                    href="/guide/fastest-charging-electric-cars"
-                    className="text-cyan-300 underline hover:text-cyan-200"
-                  >
-                    Fastest Charging EVs Guide
-                  </Link>{" "}
-                  to calculate rapid charge dwell times and 15-minute miles
-                  added from true 10–80% charging curves rather than peak kW
-                  alone
-                </li>
-                <li>
-                  • Added Vehicle-to-Load (V2L) off-grid power filtering and
-                  campsite callouts to the{" "}
-                  <Link
-                    href="/guide/best-electric-cars-for-towing"
-                    className="text-cyan-300 underline hover:text-cyan-200"
-                  >
-                    Best Electric Cars for Towing Guide
-                  </Link>
-                  , Route Estimator, and Recommendation Wizard
-                </li>
-                <li>
-                  • Added standard-fit Heat Pump tracking with winter range
-                  retention adjustments in cold-weather route modelling
-                </li>
-                <li>
-                  • Added Thatcham Vehicle Risk Ratings (VRR 1–99) alongside
-                  traditional UK Insurance Groups (1–50) across vehicle pages,
-                  comparisons, and running cost baselines
-                </li>
-              </ul>
-
-              <p className="text-slate-400">
-                From checking whether a new EV qualifies for the GOV.UK grant
-                or modelling your exact net take-home pay on a salary sacrifice
-                scheme, to planning off-grid caravan trips with V2L, GridMiles
-                now covers the full UK ownership picture.
-              </p>
-
-              <div className="mt-6 flex flex-wrap gap-6">
-                <Link
-                  href="/company-car-bik"
-                  className="inline-flex font-medium text-cyan-400 hover:text-cyan-300"
-                >
-                  Try the Company Car BiK Calculator →
-                </Link>
-                <Link
-                  href="/recommend"
-                  className="inline-flex text-slate-300 hover:text-white"
-                >
-                  Find Your Ideal EV →
-                </Link>
-              </div>
-            </section>
-
-            <section className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-8">
-              <div className="mb-3 text-sm font-semibold text-emerald-400">
-                DECEMBER 2026 — MAJOR UPDATE
-              </div>
-
-              <h2 className="mb-4 text-3xl font-bold">
-                Route &amp; Caravan Towing Estimator, UK Rapid Networks &amp;
-                Live Share Cards
-              </h2>
-
-              <p className="mb-4 text-slate-300">
-                GridMiles now includes a dedicated UK EV Route &amp; Towing
-                Estimator alongside upgraded side-by-side journey modelling,
-                real UK rapid charger network pricing, scenario-specific
-                community efficiency data, and dynamic social share cards for
-                every vehicle.
-              </p>
-
-              <div className="mb-6 rounded-xl border border-slate-800 bg-slate-950/50 p-5">
-                <div className="grid gap-4 md:grid-cols-4">
-                  <div>
-                    <div className="text-2xl font-bold text-emerald-400">
-                      New
-                    </div>
-                    <div className="text-sm text-slate-400">
-                      Route &amp; Tow Planner
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-2xl font-bold text-emerald-400">
-                      5 Tiers
-                    </div>
-                    <div className="text-sm text-slate-400">
-                      UK Rapid Networks
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-2xl font-bold text-emerald-400">
-                      IQR
-                    </div>
-                    <div className="text-sm text-slate-400">
-                      Outlier-Filtered Logs
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-2xl font-bold text-emerald-400">
-                      Live
-                    </div>
-                    <div className="text-sm text-slate-400">
-                      Social Share Cards
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <ul className="mb-4 space-y-2 text-slate-300">
-                <li>
-                  • Launched the dedicated{" "}
-                  <Link
-                    href="/route-estimator"
-                    className="text-emerald-300 underline hover:text-emerald-200"
-                  >
-                    EV Route &amp; Caravan Towing Estimator
-                  </Link>{" "}
-                  with interactive UK postcode routing, live rapid charger map
-                  pins, and shareable URL deep-linking
-                </li>
-                <li>
-                  • Added load &amp; aerodynamic presets for Solo Driving, Roof
-                  Box / Bikes, Utility Trailers, and Touring Caravans with
-                  adjustable laden weight (300–2,500 kg)
-                </li>
-                <li>
-                  • Added UK weather impact modelling (Mild &amp; Dry, Wet
-                  &amp; Windy, Cold / Winter) and departure/arrival buffer
-                  controls
-                </li>
-                <li>
-                  • Added UK rapid charging network pricing tiers (Tesla
-                  Supercharger Open-to-All, Sainsbury&apos;s Smart Charge,
-                  Gridserve, InstaVolt / Osprey, and Custom p/kWh)
-                </li>
-                <li>
-                  • Added automatic UK braked towing limit alerts and
-                  non-homologated vehicle warnings
-                </li>
-                <li>
-                  • Upgraded the Compare EVs tool with the dual-vehicle Route
-                  &amp; Charging Breakdown engine
-                </li>
-                <li>
-                  • Added scenario and weather breakdowns to community
-                  efficiency logs with automatic outlier filtering and instant
-                  post-trip logging
-                </li>
-                <li>
-                  • Added automated dynamic social share cards for every vehicle
-                  profile displaying live community efficiency, range, DC
-                  charging speed, and tow limits
-                </li>
-              </ul>
-
-              <p className="text-slate-400">
-                Whether you&apos;re planning a 200-mile family holiday towing a
-                1,450 kg tourer or comparing rapid charging costs across UK
-                motorway networks, GridMiles now models real-world trips using
-                verified owner data.
-              </p>
-
-              <div className="mt-6 flex flex-wrap gap-6">
-                <Link
-                  href="/route-estimator"
-                  className="inline-flex font-medium text-emerald-400 hover:text-emerald-300"
-                >
-                  Try the Route &amp; Tow Estimator →
-                </Link>
-                <Link
-                  href="/feedback"
-                  className="inline-flex text-slate-300 hover:text-white"
-                >
-                  Help shape the next update →
-                </Link>
-              </div>
-            </section>
-
-            <section className="rounded-2xl border border-green-500/25 bg-green-500/10 p-8">
-              <div className="mb-3 text-sm font-semibold text-green-400">
-                DECEMBER 2026
-              </div>
-
-              <h2 className="mb-4 text-3xl font-bold">
-                113+ Vehicles, 29 Manufacturers &amp; Smarter EV Planning
-              </h2>
-
-              <p className="mb-4 text-slate-300">
-                GridMiles has passed 113 electric vehicles across 29
-                manufacturers, while introducing smarter journey analysis, more
-                personalised recommendations and community-powered efficiency
-                data.
-              </p>
-
-              <div className="mb-6 rounded-xl border border-slate-800 bg-slate-950/50 p-5">
-                <div className="grid gap-4 md:grid-cols-4">
-                  <div>
-                    <div className="text-2xl font-bold text-green-400">113+</div>
-                    <div className="text-sm text-slate-400">Vehicles</div>
-                  </div>
-
-                  <div>
-                    <div className="text-2xl font-bold text-green-400">29</div>
-                    <div className="text-sm text-slate-400">Manufacturers</div>
-                  </div>
-
-                  <div>
-                    <div className="text-2xl font-bold text-green-400">New</div>
-                    <div className="text-sm text-slate-400">
-                      Journey Analysis
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-2xl font-bold text-green-400">
-                      Smart
-                    </div>
-                    <div className="text-sm text-slate-400">
-                      Recommendations
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <ul className="mb-4 space-y-2 text-slate-300">
-                <li>
-                  • Expanded the vehicle database to 113+ EVs across 29
-                  manufacturers including 2026/2027 UK releases
-                </li>
-                <li>
-                  • Added support for XPENG, Smart, Genesis, Lexus, Nissan,
-                  Subaru, Omoda and more
-                </li>
-                <li>
-                  • Added manufacturer and model selection to the EV Calculator
-                </li>
-                <li>
-                  • Added custom efficiency inputs for real-world range and cost
-                  calculations
-                </li>
-                <li>• Introduced anonymous community efficiency sharing</li>
-                <li>
-                  • Created the first GridMiles community efficiency dataset
-                </li>
-                <li>
-                  • Added journey distance analysis to the EV comparison tool
-                </li>
-                <li>• Added arrival battery reserve planning</li>
-                <li>• Added caravan and trailer towing scenarios</li>
-                <li>
-                  • Added charging stop calculations and energy usage estimates
-                </li>
-                <li>• Introduced Journey Winner scoring and draw support</li>
-                <li>
-                  • Added budget filtering and smarter vehicle matching to the
-                  recommendation engine
-                </li>
-                <li>
-                  • Added dynamic recommendation explanations based on vehicle
-                  strengths and user requirements
-                </li>
-                <li>
-                  • Improved consistency across Vehicle Hub, Calculator, Compare
-                  and Recommend tools
-                </li>
-              </ul>
-
-              <p className="text-slate-400">
-                GridMiles is evolving beyond a simple EV calculator into an EV
-                ownership platform. Drivers can now research over 100 electric
-                vehicles, compare real-world journeys, explore towing
-                scenarios, receive personalised recommendations and contribute
-                community efficiency data to help shape future ownership
-                insights.
-              </p>
-
-              <div className="mt-6">
-                <Link
-                  href="/feedback"
-                  className="inline-flex text-green-400 hover:text-green-300"
-                >
-                  Help shape the next update →
-                </Link>
-              </div>
-            </section>
-
-            <section className="rounded-2xl border border-cyan-500/25 bg-cyan-500/10 p-8">
-              <div className="mb-3 text-sm font-semibold text-cyan-400">
-                NOVEMBER 2026
-              </div>
-
-              <h2 className="mb-4 text-3xl font-bold">
-                Vehicle Hub Launch &amp; Major Database Expansion
-              </h2>
-
-              <p className="mb-4 text-slate-300">
-                Today marks one of the biggest GridMiles updates so far. The new
-                Vehicle Hub is now live, providing a central place to browse,
-                search and filter the growing electric vehicle database.
-              </p>
-
-              <div className="mb-6 rounded-xl border border-slate-800 bg-slate-950/50 p-5">
-                <div className="grid gap-4 md:grid-cols-4">
-                  <div>
-                    <div className="text-2xl font-bold text-cyan-400">63</div>
-                    <div className="text-sm text-slate-400">Vehicles</div>
-                  </div>
-
-                  <div>
-                    <div className="text-2xl font-bold text-cyan-400">15</div>
-                    <div className="text-sm text-slate-400">Manufacturers</div>
-                  </div>
-
-                  <div>
-                    <div className="text-2xl font-bold text-cyan-400">
-                      Search
-                    </div>
-                    <div className="text-sm text-slate-400">
-                      Filtering &amp; Discovery
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-2xl font-bold text-cyan-400">New</div>
-                    <div className="text-sm text-slate-400">Vehicle Hub</div>
-                  </div>
-                </div>
-              </div>
-
-              <ul className="mb-4 space-y-2 text-slate-300">
-                <li>• Introduced the new Vehicle Hub</li>
-                <li>• Expanded the vehicle database to 63 EVs</li>
-                <li>• Added support for 15 manufacturers</li>
-                <li>• Added manufacturer filtering</li>
-                <li>• Added body type filtering</li>
-                <li>• Added real-world range filtering</li>
-                <li>• Added towing capacity filtering</li>
-                <li>• Added a dynamic maximum-budget slider</li>
-                <li>
-                  • Added result sorting by price, range, towing, charging speed
-                  and efficiency
-                </li>
-                <li>• Added sitemap support for all vehicle pages</li>
-              </ul>
-
-              <p className="text-slate-400">
-                GridMiles can now help answer practical questions such as:
-                &quot;Which EVs can tow 1500kg+, offer over 300 miles of
-                real-world range and cost less than £65,000?&quot;.
-              </p>
-              <div className="mt-6">
-                <Link
-                  href="/feedback"
-                  className="inline-flex text-cyan-400 hover:text-cyan-300"
-                >
-                  Suggest a feature or leave feedback →
-                </Link>
-              </div>
-            </section>
-
-            <section className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
-              <div className="mb-3 text-sm font-semibold text-cyan-400">
-                NOVEMBER 2026
-              </div>
-
-              <h2 className="mb-4 text-3xl font-bold">
-                Smarter EV Recommendations
-              </h2>
-
-              <p className="mb-4 text-slate-300">
-                The recommendation engine has been upgraded to consider vehicle
-                type, driving habits, annual mileage and towing requirements.
-              </p>
-
-              <p className="text-slate-400">
-                Rather than simply showing the most popular EVs, GridMiles now
-                attempts to match vehicles to real-world ownership
-                requirements.
-              </p>
-            </section>
-
-            <section className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
-              <div className="mb-3 text-sm font-semibold text-cyan-400">
-                NOVEMBER 2026
-              </div>
-
-              <h2 className="mb-4 text-3xl font-bold">
-                Expanded EV Comparison Tool
-              </h2>
-
-              <p className="mb-4 text-slate-300">
-                The comparison tool now uses the same central vehicle database
-                as the rest of GridMiles.
-              </p>
-
-              <p className="text-slate-400">
-                Compare battery sizes, efficiency, running costs, long-distance
-                journeys, towing scenarios and real world range using a single
-                source of EV data.
-              </p>
-            </section>
-
-            <section className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
-              <div className="mb-3 text-sm font-semibold text-cyan-400">
-                NOVEMBER 2026
-              </div>
-
-              <h2 className="mb-4 text-3xl font-bold">
-                More Charging Tariffs Added
-              </h2>
-
-              <p className="mb-4 text-slate-300">
-                Added support for additional UK EV electricity tariffs
-                including smart charging information, off-peak charging windows
-                and supplier details.
-              </p>
-
-              <p className="text-slate-400">
-                This helps provide more realistic charging cost estimates and
-                allows drivers to identify suitable EV-specific tariffs more
-                easily.
-              </p>
-            </section>
-
-            <section className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
-              <div className="mb-3 text-sm font-semibold text-cyan-400">
-                COMING SOON
-              </div>
-
-              <h2 className="mb-4 text-3xl font-bold">What&apos;s Next?</h2>
-
-              <ul className="space-y-3 text-slate-300">
-                <li>
-                  • Expanded towing specs including noseweight (S-value),
-                  payload and gross train weight (GTW)
-                </li>
-                <li>
-                  • Vehicle confidence scoring based on community log sample
-                  depth
-                </li>
-                <li>
-                  • Multi-stop route planning and caravan-friendly drive-through
-                  charger filtering
-                </li>
-                <li>
-                  • Total Cost of Ownership (TCO) modelling including VED road
-                  tax, depreciation, and insurance estimates
-                </li>
-              </ul>
-            </section>
+            </div>
           </div>
         </div>
+
+        {/* Headline Results */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-2xl border border-green-500/25 bg-green-500/10 p-6">
+            <div className="text-sm text-green-300">Annual EV Cost</div>
+            <div className="mt-2 text-4xl font-bold text-green-400">
+              £{annualCost.toFixed(0)}
+            </div>
+            <div className="mt-1 text-xs text-green-300/80">
+              ~£{monthlyCost.toFixed(0)} / month
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-cyan-500/25 bg-cyan-500/10 p-6">
+            <div className="text-sm text-cyan-300">Cost Per Mile</div>
+            <div className="mt-2 text-4xl font-bold text-cyan-400">
+              {(costPerMile * 100).toFixed(1)}p
+            </div>
+            <div className="mt-1 text-xs text-cyan-300/80">
+              vs ~14.3p/mi petrol
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-orange-500/25 bg-orange-500/10 p-6">
+            <div className="text-sm text-orange-300">Petrol Equivalent</div>
+            <div className="mt-2 text-4xl font-bold text-orange-400">
+              £{petrolEquivalent.toFixed(0)}
+            </div>
+            <div className="mt-1 text-xs text-orange-300/80">
+              At 45 mpg & £1.42/L
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-purple-500/25 bg-purple-500/10 p-6">
+            <div className="text-sm text-purple-300">
+              {annualSaving >= 0 ? "Annual Saving" : "Annual Difference"}
+            </div>
+            <div className="mt-2 text-4xl font-bold text-purple-400">
+              {annualSaving >= 0
+                ? `£${annualSaving.toFixed(0)}`
+                : `-£${Math.abs(annualSaving).toFixed(0)}`}
+            </div>
+            <div className="mt-1 text-xs text-purple-300/80">
+              {annualSaving >= 0
+                ? `£${(annualSaving / 12).toFixed(0)}/mo saved vs petrol`
+                : "Try shifting more charging off-peak"}
+            </div>
+          </div>
+        </div>
+
+        {/* Cost Split & Energy Profile */}
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+            <div className="text-sm text-slate-400">Home Charging Cost</div>
+            <div className="mt-2 text-3xl font-bold">
+              £{(overnightCost + daytimeCost).toFixed(0)}
+            </div>
+            <div className="mt-1 text-xs text-slate-500">
+              £{overnightCost.toFixed(0)} overnight ({nightRate}p) + £
+              {daytimeCost.toFixed(0)} daytime ({dayRate}p)
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+            <div className="text-sm text-slate-400">Public Charging Cost</div>
+            <div className="mt-2 text-3xl font-bold">
+              £{publicCost.toFixed(0)}
+            </div>
+            <div className="mt-1 text-xs text-slate-500">
+              {Math.round(publicKWh).toLocaleString()} kWh at {publicRate}p/kWh
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-sm text-slate-400">Energy Mix Breakdown</div>
+            <div className="text-xs text-slate-500">
+              {Math.round(annualKWh).toLocaleString()} kWh total annual energy
+            </div>
+          </div>
+
+          {/* Visual Stacked Bar */}
+          <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-slate-800">
+            {overnightShare > 0 && (
+              <div
+                className="bg-cyan-400 transition-all"
+                style={{ width: `${overnightShare}%` }}
+                title={`Overnight: ${overnightShare.toFixed(0)}%`}
+              />
+            )}
+            {daytimeShare > 0 && (
+              <div
+                className="bg-amber-400 transition-all"
+                style={{ width: `${daytimeShare}%` }}
+                title={`Daytime: ${daytimeShare.toFixed(0)}%`}
+              />
+            )}
+            {publicShare > 0 && (
+              <div
+                className="bg-purple-400 transition-all"
+                style={{ width: `${publicShare}%` }}
+                title={`Public: ${publicShare.toFixed(0)}%`}
+              />
+            )}
+          </div>
+
+          <div className="mt-5 grid gap-4 md:grid-cols-4">
+            <div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">
+                Overnight Home
+              </div>
+              <div className="mt-1 text-3xl font-bold text-cyan-400">
+                {overnightShare.toFixed(0)}%
+              </div>
+            </div>
+
+            <div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">
+                Daytime Home
+              </div>
+              <div className="mt-1 text-3xl font-bold text-amber-400">
+                {daytimeShare.toFixed(0)}%
+              </div>
+            </div>
+
+            <div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">
+                Public Rapid
+              </div>
+              <div className="mt-1 text-3xl font-bold text-purple-400">
+                {publicShare.toFixed(0)}%
+              </div>
+            </div>
+
+            <div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">
+                Annual Usage
+              </div>
+              <div className="mt-1 text-3xl font-bold text-white">
+                {Math.round(annualKWh).toLocaleString()}
+              </div>
+              <div className="text-xs text-slate-500">kWh</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Best Tariff Recommendation for This Exact Profile */}
+        <div className="rounded-2xl border border-cyan-500/25 bg-cyan-500/10 p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div>
+              <div className="text-sm text-cyan-300">
+                Best UK Tariff For Your Charging Profile
+              </div>
+
+              <div className="mt-2 text-3xl font-bold text-cyan-400">
+                {bestTariffName}
+              </div>
+
+              <div className="mt-1 text-slate-300">
+                {bestTariffData.nightRate}p/kWh off-peak •{" "}
+                {bestTariffData.dayRate}p/kWh daytime • Est. £
+                {bestTariff.estAnnual.toFixed(0)}/yr total
+              </div>
+
+              <p className="mt-3 max-w-2xl text-sm text-slate-400">
+                Calculated dynamically using your{" "}
+                {overnightShare.toFixed(0)}% overnight /{" "}
+                {daytimeShare.toFixed(0)}% daytime / {publicShare.toFixed(0)}%
+                public charging split.
+              </p>
+            </div>
+
+            <div className="lg:text-right">
+              {selectedTariff === bestTariffName || tariffSaving < 1 ? (
+                <div className="rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm font-medium text-green-300">
+                  ✔ You&apos;re already on the lowest-cost tariff for this
+                  charging mix.
+                </div>
+              ) : (
+                <div>
+                  <div className="text-4xl font-bold text-green-400">
+                    Save £{tariffSaving.toFixed(0)}/yr
+                  </div>
+                  <div className="mt-1 text-xs text-green-300">
+                    Compared with {selectedTariff}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTariff(bestTariffName)}
+                    className="mt-3 cursor-pointer rounded-xl bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-cyan-500"
+                  >
+                    Switch Calculator to {bestTariffName}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Top 3 Tariffs Comparison Strip */}
+          {rankedTariffs.length > 1 && (
+            <div className="mt-6 border-t border-cyan-500/20 pt-5">
+              <div className="mb-3 text-xs font-medium uppercase tracking-wide text-slate-400">
+                Top 3 Tariffs For Your Usage
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {rankedTariffs.slice(0, 3).map((item, idx) => {
+                  const isCurrent = selectedTariff === item.name;
+                  return (
+                    <button
+                      key={item.name}
+                      type="button"
+                      onClick={() => setSelectedTariff(item.name)}
+                      className={`cursor-pointer rounded-xl border p-3.5 text-left transition ${
+                        isCurrent
+                          ? "border-cyan-400 bg-slate-900/90"
+                          : "border-slate-800 bg-slate-950/60 hover:border-slate-700"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-xs text-slate-400">
+                        <span>#{idx + 1}</span>
+                        <span>
+                          {item.tariff.nightRate}p / {item.tariff.dayRate}p
+                        </span>
+                      </div>
+                      <div className="mt-1 font-semibold text-white">
+                        {item.name}
+                      </div>
+                      <div className="mt-1 text-sm font-bold text-emerald-400">
+                        £{item.estAnnual.toFixed(0)}/yr
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
         <SiteFooter />
-      </SiteLayout>
-    </>
+      </div>
+    </SiteLayout>
+  );
+}
+
+export default function CalculatorClient({
+  vehicles,
+  efficiencySummaries,
+}: CalculatorClientProps) {
+  return (
+    <Suspense fallback={null}>
+      <CalculatorInner
+        vehicles={vehicles}
+        efficiencySummaries={efficiencySummaries}
+      />
+    </Suspense>
   );
 }

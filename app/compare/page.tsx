@@ -24,13 +24,13 @@ export const metadata: Metadata = {
     title: "EV Comparison Tool | Compare Electric Cars Side-by-Side | GridMiles",
     description:
       "Compare electric vehicles side-by-side including range, efficiency, battery size, charging speeds, towing capability and real-world ownership costs.",
-    url: "https://gridmiles.co.uk/compare",
+    url: "https://www.gridmiles.co.uk/compare",
     siteName: "GridMiles",
     locale: "en_GB",
     type: "website",
   },
   alternates: {
-    canonical: "https://gridmiles.co.uk/compare",
+    canonical: "https://www.gridmiles.co.uk/compare",
   },
 };
 

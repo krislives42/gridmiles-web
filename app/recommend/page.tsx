@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Find the best electric vehicle for your budget, mileage and lifestyle. Get personalised EV recommendations based on range requirements, charging habits and ownership preferences.",
   alternates: {
-    canonical: "https://gridmiles.co.uk/recommend",
+    canonical: "https://www.gridmiles.co.uk/recommend",
   },
 };
 

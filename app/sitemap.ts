@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   cacheLife("hours");
   cacheTag("vehicles");
 
-  const baseUrl = "https://www.gridmiles.co.uk";
+  const baseUrl = "https://gridmiles.co.uk";
 
   const [vehicles, manufacturers] = await Promise.all([
     getAllVehicleSlugs(),

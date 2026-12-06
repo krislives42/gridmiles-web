@@ -26,13 +26,13 @@ export const metadata: Metadata = {
       "EV Route & Caravan Towing Estimator UK | Rapid Charging Costs | GridMiles",
     description:
       "Calculate real-world EV range, rapid charging stops, and trip costs for solo driving, roof boxes, trailers, and touring caravans across UK charging networks.",
-    url: "https://gridmiles.co.uk/route-estimator",
+    url: "https://www.gridmiles.co.uk/route-estimator",
     siteName: "GridMiles",
     locale: "en_GB",
     type: "website",
   },
   alternates: {
-    canonical: "https://gridmiles.co.uk/route-estimator",
+    canonical: "https://www.gridmiles.co.uk/route-estimator",
   },
 };
 
