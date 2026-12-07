@@ -57,6 +57,15 @@ export default function SiteFooter() {
 
             <li>
               <Link
+                href="/towing-matcher"
+                className="transition hover:text-cyan-400"
+              >
+                Caravan Outfit Matcher
+              </Link>
+            </li>
+
+            <li>
+              <Link
                 href="/recommend"
                 className="transition hover:text-cyan-400"
               >

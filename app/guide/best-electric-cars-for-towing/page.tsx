@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Compare the best electric cars for towing caravans, trailers and horseboxes. Ranked by towing capacity, real-world range and efficiency.",
   alternates: {
-    canonical: "https://gridmiles.co.uk/guide/best-electric-cars-for-towing",
+    canonical: "https://www.gridmiles.co.uk/guide/best-electric-cars-for-towing",
   },
 };
 

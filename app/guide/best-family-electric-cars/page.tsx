@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Compare the best 7-seat and large-boot family electric cars in the UK. Explore seating capacity, boot space (litres), real-world range and pricing.",
   alternates: {
-    canonical: "https://gridmiles.co.uk/guide/best-family-electric-cars",
+    canonical: "https://www.gridmiles.co.uk/guide/best-family-electric-cars",
   },
 };
 

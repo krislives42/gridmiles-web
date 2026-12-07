@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Compare electric cars with 200+ miles of real-world range. Explore battery sizes, efficiency, charging speeds and ownership costs.",
   alternates: {
-    canonical: "https://gridmiles.co.uk/guide/electric-cars-with-200-mile-range",
+    canonical: "https://www.gridmiles.co.uk/guide/electric-cars-with-200-mile-range",
   },
 };
 

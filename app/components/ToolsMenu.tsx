@@ -10,6 +10,11 @@ const TOOLS = [
     description: "UK postcode trips, caravan range & rapid chargers",
   },
   {
+    href: "/towing-matcher",
+    title: "Caravan Outfit Matcher",
+    description: "Free 85% kerbweight ratio, plated tow limit & range check",
+  },
+  {
     href: "/calculator",
     title: "Running Cost Calculator",
     description: "Home smart tariffs vs public rapid charging costs",
@@ -17,7 +22,7 @@ const TOOLS = [
   {
     href: "/company-car-bik",
     title: "Company Car & BiK Calculator",
-    description: "2026/27–2029/30 BiK tax & salary sacrifice net pay",
+    description: "2026/27–2029/30 BiK tax, salary sacrifice & 4-yr TCO",
   },
 ];
 

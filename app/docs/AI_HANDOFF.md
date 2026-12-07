@@ -61,3 +61,25 @@
 
 ## First Step for Next Session
 Pick the next feature from the roadmap above and tell me which existing files you want to upload first so I can provide complete, drop-in replacement files.
+
+Continue building GridMiles (gridmiles.co.uk) — our independent, 100% free UK EV intelligence, BiK tax, running-cost, and caravan towing platform (Next.js 16 App Router, TypeScript, Tailwind CSS, Supabase, Vercel).
+
+### Current Project & Business Context
+1. **Business & Brand Strategy:**
+   - **Model:** Keep all B2C driver calculators and tools 100% free (no club logins or paywalls) to win UK organic traffic, trust, and community efficiency logs; monetise later via B2B channels (salary sacrifice referrals, caravan dealership embed widgets, mobile 13-pin towbar fitters, smart tariff/charger referrals).
+   - **Domains & Trademark:** Primary canonical domain is `https://www.gridmiles.co.uk`, plus `gridmiles.uk` secured for 308 redirect consolidation. UK IPO trademark search for `GridMiles` is clear (note: an unrelated German Bluetooth trip-logger app holds `gridmiles.com`).
+   - **SEO Status:** GSC shows ~1.58K daily impressions (~82% UK) led by `/guide/cheapest-electric-cars-to-run` and `/guide/best-electric-cars-for-towing`. Canonical tags on `/vehicles/[slug]` and `/guide/best-electric-cars-for-towing` are aligned to `www.gridmiles.co.uk`.
+
+2. **What Is Live in Code:**
+   - **Database:** 276 UK EVs across 47 manufacturers (`app/types/vehicle.ts`, `app/lib/vehicles.ts`) + community efficiency submissions (`app/lib/efficiency.ts` with `solo`, `caravan`, `trailer`, `roof_box` scenarios).
+   - **Core Tools:**
+     - `/towing-matcher` (`app/lib/towingMatcher.ts`, `app/towing-matcher/page.tsx`, `TowingMatcherClient.tsx`) — Free UK EV Caravan Outfit Matcher evaluating plated braked tow limits, 85% novice vs. 100% experienced kerbweight ratios (battery/body-estimated + optional V5C kerbweight override), UK Category B 3,500 kg MAM notes, real-world caravan towing range, 10–80% rapid stop cadence, V2L off-grid readiness, and compatible 85% EV alternatives. Wired into `ToolsMenu.tsx`, `SiteFooter.tsx`, `app/sitemap.ts`, and `BestTowingClient.tsx`.
+     - `/route-estimator` — UK postcode trip & caravan towing range planner.
+     - `/company-car-bik` (`app/lib/tco.ts`) — 2026/27–2029/30 HMRC BiK & 4-year TCO engine.
+     - `/compare/[slug]` — Programmatic head-to-head comparison pages with dynamic `next/og` cards.
+
+3. **Today's Next Two Priorities (Caravan Niche Expansion):**
+   - **Priority A — Expanded Towing & Caravan Specs on Vehicle Profile Pages (`/vehicles/[slug]`):** Surface a dedicated EV Caravan & Towing Readiness block on every vehicle profile showing plated braked tow limit, estimated kerbweight & 85% max caravan MTPLM guideline, estimated motorway towing range (for a 1,450 kg caravan), V2L off-grid pitch capability, and a deep link straight into `/towing-matcher?vehicle=[slug]`.
+   - **Priority B — "No-Unhitch" Drive-Through Charging Corridor Mode in `RouteEstimator`:** When caravan towing mode is active, highlight UK drive-through / long-bay rapid charging hubs (e.g., Gridserve Electric Forecourts, Moto/Welcome Break drive-through hubs, Tesla V4 long bays) and add community bay-access tagging (`Drive-Through / No Unhitch`, `Pull-Alongside Possible`, `Standard Bay — Must Unhitch`) so caravanners know where they can charge without unhitching.
+
+Start with **Priority A**: ask me for `app/vehicles/[slug]/page.tsx` so we can wire the EV Caravan & Towing Readiness card and `/towing-matcher` deep link directly into the vehicle profile pages.

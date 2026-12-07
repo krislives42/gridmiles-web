@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Explore EV ownership guides covering towing, range, rapid charging, family practicality, city driving, VED tax rules and running costs. Independent electric vehicle research from GridMiles.",
   alternates: {
-    canonical: "https://gridmiles.co.uk/guide",
+    canonical: "https://www.gridmiles.co.uk/guide",
   },
 };
 

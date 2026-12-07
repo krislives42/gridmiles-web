@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Compare the best UK electric cars priced at £50,000 or less to avoid the £440/year Expensive Car Supplement (luxury VED) while maximising range, boot space and charging speed.",
   alternates: {
     canonical:
-      "https://gridmiles.co.uk/guide/electric-cars-under-50000-luxury-tax",
+      "https://www.gridmiles.co.uk/guide/electric-cars-under-50000-luxury-tax",
   },
 };
 

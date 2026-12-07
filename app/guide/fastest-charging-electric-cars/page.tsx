@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Compare the fastest charging electric cars in the UK by peak DC rapid charging speed (kW), battery size, efficiency and estimated miles added per 15-minute stop.",
   alternates: {
-    canonical: "https://gridmiles.co.uk/guide/fastest-charging-electric-cars",
+    canonical: "https://www.gridmiles.co.uk/guide/fastest-charging-electric-cars",
   },
 };
 

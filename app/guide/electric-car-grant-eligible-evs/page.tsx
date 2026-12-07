@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "Compare every electric car eligible for the UK Government Electric Car Grant (ECG). Filter Band 1 (£3,750 off) and Band 2 (£1,500 off) models under the £37,000 price cap.",
   alternates: {
     canonical:
-      "https://gridmiles.co.uk/guide/electric-car-grant-eligible-evs",
+      "https://www.gridmiles.co.uk/guide/electric-car-grant-eligible-evs",
   },
 };
 

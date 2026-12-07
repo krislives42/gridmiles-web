@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Compare the best small and compact electric cars in the UK for city driving, tight parking and low running costs. Ranked by efficiency, footprint, range and price.",
   alternates: {
     canonical:
-      "https://gridmiles.co.uk/guide/best-small-city-electric-cars",
+      "https://www.gridmiles.co.uk/guide/best-small-city-electric-cars",
   },
 };
 

@@ -121,6 +121,30 @@ export default function BestTowingClient({ vehicles }: BestTowingClientProps) {
           </p>
         </div>
 
+        {/* Free Outfit Matcher Callout Banner */}
+        <div className="mb-8 flex flex-col justify-between gap-4 rounded-2xl border border-cyan-500/40 bg-cyan-950/25 p-5 sm:flex-row sm:items-center">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+              Free UK Caravan Outfit Checker
+            </span>
+            <h2 className="mt-0.5 text-lg font-bold text-white">
+              Already own a {towWeight.toLocaleString()} kg caravan? Check 85%
+              kerbweight stability &amp; exact range
+            </h2>
+            <p className="mt-1 text-sm text-slate-300">
+              Test any EV against your caravan’s MTPLM with zero club logins or
+              paywalls.
+            </p>
+          </div>
+
+          <Link
+            href={`/towing-matcher?weight=${towWeight}`}
+            className="shrink-0 rounded-xl bg-cyan-500 px-5 py-3 text-center text-sm font-bold text-black transition hover:bg-cyan-400"
+          >
+            Open Outfit Matcher →
+          </Link>
+        </div>
+
         {/* Moved-up Editorial Explainer Box */}
         <section className="mb-8 rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
           <h2 className="mb-3 text-lg font-bold text-white">

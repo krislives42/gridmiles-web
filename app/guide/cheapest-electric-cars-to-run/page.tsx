@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Compare the cheapest electric cars to run in the UK. Explore efficiency, battery size, range and charging data to find the most economical EV.",
   alternates: {
-    canonical: "https://gridmiles.co.uk/guide/cheapest-electric-cars-to-run",
+    canonical: "https://www.gridmiles.co.uk/guide/cheapest-electric-cars-to-run",
   },
 };
 
