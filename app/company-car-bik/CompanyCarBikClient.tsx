@@ -10,7 +10,10 @@ import {
   TaxRegion,
   UK_BIK_SCHEDULE,
   UK_TAX_BANDS,
+  UK_TAX_CONSTANTS_2026_27,
 } from "@/app/lib/ukTaxConstants";
+import { tariffs } from "@/app/lib/tariffs";
+import { calculateFourYearUkTco } from "@/app/lib/tco";
 import { Vehicle } from "@/app/types/vehicle";
 
 type CompanyCarBikClientProps = {
@@ -45,7 +48,7 @@ export default function CompanyCarBikClient({
   const [customP11d, setCustomP11d] = useState<number>(
     defaultVehicle?.price ?? 45995
   );
-  const [schemeMode, setSchemeMode] = useState<SchemeMode>("company-car");
+  const [schemeMode, setSchemeMode] = useState<SchemeMode>("salary-sacrifice");
   const [taxRegion, setTaxRegion] = useState<TaxRegion>("england-ni-wales");
   const [taxBandId, setTaxBandId] = useState<string>("higher-40");
 
@@ -58,6 +61,14 @@ export default function CompanyCarBikClient({
   const [iceComparisonBikRate, setIceComparisonBikRate] =
     useState<number>(0.33);
 
+  // 4-Year Total Cost of Ownership (TCO) Comparison Inputs
+  const [annualMileage, setAnnualMileage] = useState<number>(10000);
+  const [homeChargePercent, setHomeChargePercent] = useState<number>(85);
+  const [selectedTariffName, setSelectedTariffName] = useState<string>(
+    "Intelligent Octopus Go"
+  );
+  const [publicRapidRatePence, setPublicRapidRatePence] = useState<number>(79);
+
   const selectedVehicle = useMemo(
     () => sortedVehicles.find((v) => v.slug === selectedSlug) ?? null,
     [sortedVehicles, selectedSlug]
@@ -67,11 +78,22 @@ export default function CompanyCarBikClient({
   const activeBand =
     activeTaxBands.find((b) => b.id === taxBandId) ?? activeTaxBands[1];
 
+  const tariffNames = useMemo(
+    () => Object.keys(tariffs).filter((name) => name !== "Custom"),
+    []
+  );
+
+  const activeTariff =
+    tariffs[selectedTariffName as keyof typeof tariffs] ??
+    Object.values(tariffs)[0];
+
   const handleVehicleSelect = (slug: string) => {
     setSelectedSlug(slug);
     const found = sortedVehicles.find((v) => v.slug === slug);
     if (found?.price) {
       setCustomP11d(found.price);
+      // Scale sensible default gross salary sacrifice quote (~1.35% of P11D)
+      setGrossMonthlySacrifice(Math.round((found.price * 0.0135) / 5) * 5);
     }
   };
 
@@ -94,14 +116,12 @@ export default function CompanyCarBikClient({
       const annualBikTax = annualBikValue * activeBand.incomeTaxRate;
       const monthlyBikTax = annualBikTax / 12;
 
-      // Salary sacrifice net monthly cost = Gross sacrifice - (Tax + NI saved) + Monthly BiK tax
       const monthlyTaxAndNiSaved =
         grossMonthlySacrifice *
         (activeBand.incomeTaxRate + activeBand.employeeNiRate);
       const netSalarySacrificeMonthly =
         grossMonthlySacrifice - monthlyTaxAndNiSaved + monthlyBikTax;
 
-      // Equivalent ICE company car BiK tax for comparison
       const iceAnnualBikTax =
         iceComparisonP11d * iceComparisonBikRate * activeBand.incomeTaxRate;
       const iceMonthlyBikTax = iceAnnualBikTax / 12;
@@ -136,6 +156,32 @@ export default function CompanyCarBikClient({
     0
   );
 
+  // 4-Year Salary Sacrifice vs Buy New vs Buy Used TCO Matrix
+  const tcoResult = useMemo(() => {
+    if (!selectedVehicle) return null;
+    return calculateFourYearUkTco({
+      vehicle: selectedVehicle,
+      p11dPrice: customP11d,
+      taxBand: activeBand,
+      grossMonthlySacrifice,
+      employeeCapitalContribution,
+      annualMileage,
+      homeChargeSharePercent: homeChargePercent,
+      homeOffPeakPencePerKwh: activeTariff?.nightRate ?? 7,
+      publicRapidPencePerKwh: publicRapidRatePence,
+    });
+  }, [
+    selectedVehicle,
+    customP11d,
+    activeBand,
+    grossMonthlySacrifice,
+    employeeCapitalContribution,
+    annualMileage,
+    homeChargePercent,
+    activeTariff,
+    publicRapidRatePence,
+  ]);
+
   const grantAmount = selectedVehicle
     ? getElectricCarGrantAmount(selectedVehicle.electricCarGrantBand)
     : 0;
@@ -146,34 +192,25 @@ export default function CompanyCarBikClient({
         {/* Header */}
         <div>
           <p className="text-sm font-medium uppercase tracking-wider text-cyan-400">
-            UK Fleet & Salary Sacrifice Tool
+            UK Fleet, Salary Sacrifice &amp; TCO Engine
           </p>
           <h1 className="mt-2 text-4xl font-bold lg:text-5xl">
-            EV Company Car & Salary Sacrifice BiK Calculator
+            EV Company Car, Salary Sacrifice &amp; 4-Year Ownership Calculator
           </h1>
           <p className="mt-3 max-w-3xl text-lg text-slate-300">
             Calculate your exact HMRC Benefit-in-Kind (BiK) tax from{" "}
             <strong className="text-white">2026/27 (4%)</strong> through{" "}
-            <strong className="text-white">2029/30 (9%)</strong>, or work out
-            your true net take-home pay drop on an employer Salary Sacrifice EV
-            scheme.
+            <strong className="text-white">2029/30 (9%)</strong>, and compare{" "}
+            <strong className="text-cyan-300">Salary Sacrifice</strong>{" "}
+            side-by-side against{" "}
+            <strong className="text-white">Buying New</strong> or{" "}
+            <strong className="text-emerald-300">Buying 2-Year-Old Used</strong>
+            .
           </p>
         </div>
 
         {/* Mode Switcher */}
         <div className="inline-flex rounded-2xl border border-slate-800 bg-slate-900 p-1.5">
-          <button
-            type="button"
-            onClick={() => setSchemeMode("company-car")}
-            className={`cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
-              schemeMode === "company-car"
-                ? "bg-cyan-600 text-white"
-                : "text-slate-400 hover:text-white"
-            }`}
-          >
-            Company Car (BiK Tax Only)
-          </button>
-
           <button
             type="button"
             onClick={() => setSchemeMode("salary-sacrifice")}
@@ -185,13 +222,25 @@ export default function CompanyCarBikClient({
           >
             Salary Sacrifice (Net Take-Home Cost)
           </button>
+
+          <button
+            type="button"
+            onClick={() => setSchemeMode("company-car")}
+            className={`cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
+              schemeMode === "company-car"
+                ? "bg-cyan-600 text-white"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            Company Car (BiK Tax Only)
+          </button>
         </div>
 
         {/* Main Grid */}
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Left Controls */}
           <section className="space-y-6 rounded-3xl border border-slate-800 bg-slate-900 p-6 lg:col-span-5">
-            <h2 className="text-xl font-bold">1. Vehicle & Tax Profile</h2>
+            <h2 className="text-xl font-bold">1. Vehicle &amp; Tax Profile</h2>
 
             {/* Vehicle Picker */}
             <div>
@@ -245,7 +294,7 @@ export default function CompanyCarBikClient({
                 htmlFor="p11dInput"
                 className="mb-1.5 block text-sm font-medium text-slate-300"
               >
-                P11D Value (£ incl. VAT, delivery & factory options)
+                P11D Value (£ incl. VAT, delivery &amp; factory options)
               </label>
               <input
                 id="p11dInput"
@@ -259,10 +308,9 @@ export default function CompanyCarBikClient({
               />
               {grantAmount > 0 && (
                 <p className="mt-1.5 text-xs text-emerald-400">
-                  Note: If your leasing provider passes on the £
-                  {grantAmount.toLocaleString()} UK Electric Car Grant as a
-                  capital reduction, check whether your fleet P11D reflects list
-                  RRP or discounted cap.
+                  Eligible for £{grantAmount.toLocaleString()} GOV.UK Electric
+                  Car Grant on private purchase (check if your lease quotes
+                  discounted P11D).
                 </p>
               )}
             </div>
@@ -282,7 +330,7 @@ export default function CompanyCarBikClient({
                       : "border-slate-700 bg-slate-950 text-slate-400 hover:text-white"
                   }`}
                 >
-                  England, Wales & NI
+                  England, Wales &amp; NI
                 </button>
                 <button
                   type="button"
@@ -321,38 +369,137 @@ export default function CompanyCarBikClient({
             </div>
 
             {/* Salary Sacrifice Monthly Gross Input */}
-            {schemeMode === "salary-sacrifice" && (
-              <div className="rounded-2xl border border-cyan-500/30 bg-cyan-500/5 p-4">
-                <label
-                  htmlFor="grossSacrificeInput"
-                  className="mb-1.5 block text-sm font-medium text-cyan-300"
-                >
-                  Monthly Gross Salary Sacrifice (£/month)
-                </label>
-                <input
-                  id="grossSacrificeInput"
-                  type="number"
-                  min={100}
-                  max={3000}
-                  step={10}
-                  value={grossMonthlySacrifice}
-                  onChange={(e) =>
-                    setGrossMonthlySacrifice(Number(e.target.value) || 0)
-                  }
-                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-white focus:border-cyan-500 focus:outline-none"
-                />
-                <p className="mt-1.5 text-xs text-slate-400">
-                  Enter the gross monthly lease quote from Octopus EV, Tusker,
-                  Lex, Zenith, or Arval (usually includes insurance, tyres &
-                  servicing).
-                </p>
+            <div className="rounded-2xl border border-cyan-500/30 bg-cyan-500/5 p-4">
+              <label
+                htmlFor="grossSacrificeInput"
+                className="mb-1.5 block text-sm font-medium text-cyan-300"
+              >
+                Monthly Gross Salary Sacrifice (£/month)
+              </label>
+              <input
+                id="grossSacrificeInput"
+                type="number"
+                min={100}
+                max={3000}
+                step={10}
+                value={grossMonthlySacrifice}
+                onChange={(e) =>
+                  setGrossMonthlySacrifice(Number(e.target.value) || 0)
+                }
+                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-white focus:border-cyan-500 focus:outline-none"
+              />
+              <p className="mt-1.5 text-xs text-slate-400">
+                Enter your gross quote from Octopus EV, Tusker, Lex, Zenith, or
+                Arval (used for net pay &amp; 4-year TCO comparison).
+              </p>
+            </div>
+
+            {/* Mileage & Charging Inputs for 4-Year TCO */}
+            <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-950 p-4">
+              <h3 className="text-sm font-semibold text-white">
+                2. Mileage &amp; Charging Mix (For 4-Year TCO)
+              </h3>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="annualMileageInput"
+                    className="mb-1 block text-xs text-slate-400"
+                  >
+                    Annual Miles
+                  </label>
+                  <input
+                    id="annualMileageInput"
+                    type="number"
+                    min={2000}
+                    max={40000}
+                    step={500}
+                    value={annualMileage}
+                    onChange={(e) =>
+                      setAnnualMileage(Number(e.target.value) || 0)
+                    }
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="homeShareInput"
+                    className="mb-1 block text-xs text-slate-400"
+                  >
+                    Home Charging (%)
+                  </label>
+                  <input
+                    id="homeShareInput"
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={homeChargePercent}
+                    onChange={(e) =>
+                      setHomeChargePercent(
+                        Math.min(100, Math.max(0, Number(e.target.value) || 0))
+                      )
+                    }
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                  />
+                </div>
               </div>
-            )}
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="tariffSelect"
+                    className="mb-1 block text-xs text-slate-400"
+                  >
+                    Home EV Tariff
+                  </label>
+                  <select
+                    id="tariffSelect"
+                    value={selectedTariffName}
+                    onChange={(e) => setSelectedTariffName(e.target.value)}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                  >
+                    {tariffNames.map((name) => (
+                      <option key={name} value={name}>
+                        {name} (
+                        {
+                          tariffs[name as keyof typeof tariffs]
+                            .nightRate
+                        }
+                        p)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="publicRateInput"
+                    className="mb-1 block text-xs text-slate-400"
+                  >
+                    Public Rapid (p/kWh)
+                  </label>
+                  <input
+                    id="publicRateInput"
+                    type="number"
+                    min={30}
+                    max={120}
+                    step={1}
+                    value={publicRapidRatePence}
+                    onChange={(e) =>
+                      setPublicRapidRatePence(Number(e.target.value) || 79)
+                    }
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+              </div>
+            </div>
 
             {/* Advanced / Optional Inputs */}
             <details className="rounded-2xl border border-slate-800 bg-slate-950 p-4">
               <summary className="cursor-pointer text-sm font-semibold text-slate-300">
-                Optional: Capital Contribution & Petrol Comparison
+                Optional: Capital Contribution &amp; Petrol Comparison
               </summary>
 
               <div className="mt-4 space-y-4">
@@ -458,7 +605,8 @@ export default function CompanyCarBikClient({
                       Tax Saved vs Petrol Company Car
                     </p>
                     <p className="mt-2 text-4xl font-bold text-emerald-400">
-                      £{Math.round(currentYear.annualSavingVsIce).toLocaleString()}
+                      £
+                      {Math.round(currentYear.annualSavingVsIce).toLocaleString()}
                       <span className="text-base font-normal text-slate-400">
                         {" "}
                         /yr
@@ -486,8 +634,8 @@ export default function CompanyCarBikClient({
                     </p>
                     <p className="mt-2 text-sm text-slate-400">
                       Saves £{currentYear.monthlyTaxAndNiSaved.toFixed(2)}/mo in
-                      Tax & NI, minus £{currentYear.monthlyBikTax.toFixed(2)}/mo
-                      BiK
+                      Tax &amp; NI, minus £{currentYear.monthlyBikTax.toFixed(2)}
+                      /mo BiK
                     </p>
                   </div>
 
@@ -523,6 +671,181 @@ export default function CompanyCarBikClient({
                 </>
               )}
             </div>
+
+            {/* NEW: True 4-Year UK Ownership Matrix (Salary Sacrifice vs New vs Used) */}
+            {tcoResult && (
+              <div className="rounded-3xl border border-cyan-500/35 bg-slate-900 p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
+                      4-Year UK Total Cost of Ownership Matrix
+                    </span>
+                    <h2 className="mt-1 text-xl font-bold text-white">
+                      Salary Sacrifice vs. Buy New vs. Buy 2-Year-Old Used
+                    </h2>
+                    <p className="mt-1 text-sm text-slate-400">
+                      All-in 48-month UK cost at{" "}
+                      {annualMileage.toLocaleString()} mi/yr ({homeChargePercent}
+                      % {selectedTariffName} / {100 - homeChargePercent}% rapid
+                      charging).
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-right">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                      4-Year Lowest Cost Path
+                    </div>
+                    <div className="text-sm font-bold text-white">
+                      {tcoResult.winner.title} (£
+                      {Math.round(
+                        tcoResult.winner.effectiveMonthlyCost
+                      ).toLocaleString()}
+                      /mo)
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3 Acquisition Cards */}
+                <div className="mt-5 grid gap-4 md:grid-cols-3">
+                  {tcoResult.paths.map((path) => {
+                    const isWinner = path.id === tcoResult.winner.id;
+                    return (
+                      <div
+                        key={path.id}
+                        className={`flex flex-col justify-between rounded-2xl border p-4 ${
+                          isWinner
+                            ? "border-emerald-500 bg-emerald-950/20"
+                            : "border-slate-800 bg-slate-950"
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="text-sm font-bold text-white">
+                              {path.title}
+                            </h3>
+                            {isWinner && (
+                              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-300">
+                                Best Value
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 text-xs text-slate-400">
+                            {path.subtitle}
+                          </p>
+
+                          <div className="mt-4">
+                            <div className="text-2xl font-extrabold text-white">
+                              £{Math.round(path.effectiveMonthlyCost).toLocaleString()}
+                              <span className="text-xs font-normal text-slate-400">
+                                {" "}
+                                /mo avg
+                              </span>
+                            </div>
+                            <div className="text-xs text-slate-400">
+                              £{Math.round(path.fourYearNetCost).toLocaleString()}{" "}
+                              4-year net total
+                            </div>
+                          </div>
+
+                          <dl className="mt-4 space-y-1.5 border-t border-slate-800 pt-3 text-xs">
+                            <div className="flex justify-between">
+                              <dt className="text-slate-400">
+                                {path.id === "salary-sacrifice"
+                                  ? "Net Lease (48m):"
+                                  : "4-Yr Depreciation:"}
+                              </dt>
+                              <dd className="font-medium text-slate-200">
+                                £
+                                {Math.round(
+                                  path.netDepreciationOrLease
+                                ).toLocaleString()}
+                              </dd>
+                            </div>
+                            <div className="flex justify-between">
+                              <dt className="text-slate-400">
+                                {path.id === "salary-sacrifice"
+                                  ? "4-Yr BiK Tax:"
+                                  : "4-Yr VED & ECS:"}
+                              </dt>
+                              <dd className="font-medium text-slate-200">
+                                £
+                                {Math.round(
+                                  path.fourYearTaxAndVed
+                                ).toLocaleString()}
+                              </dd>
+                            </div>
+                            <div className="flex justify-between">
+                              <dt className="text-slate-400">
+                                Ins. &amp; Servicing:
+                              </dt>
+                              <dd className="font-medium text-slate-200">
+                                {path.id === "salary-sacrifice"
+                                  ? "Included"
+                                  : `£${Math.round(path.fourYearInsuranceAndMaintenance).toLocaleString()}`}
+                              </dd>
+                            </div>
+                            <div className="flex justify-between">
+                              <dt className="text-slate-400">4-Yr Charging:</dt>
+                              <dd className="font-medium text-cyan-300">
+                                £
+                                {Math.round(
+                                  path.fourYearElectricity
+                                ).toLocaleString()}
+                              </dd>
+                            </div>
+                          </dl>
+                        </div>
+
+                        <ul className="mt-3 space-y-1 border-t border-slate-800/80 pt-2.5 text-[11px] leading-snug text-slate-400">
+                          {path.notes.map((note) => (
+                            <li key={note}>• {note}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* UK Tax Edge-Case Alerts */}
+                {(tcoResult.triggersExpensiveCarSupplement ||
+                  tcoResult.isInTaperZone) && (
+                  <div className="mt-4 space-y-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
+                    {tcoResult.triggersExpensiveCarSupplement && (
+                      <p>
+                        <strong>£50k Expensive Car VED Trap:</strong> Because
+                        this vehicle&apos;s P11D exceeds £
+                        {UK_TAX_CONSTANTS_2026_27.expensiveCarSupplementThreshold.toLocaleString()}
+                        , both new private buyers (Years 2–4) and 2-year-old
+                        used buyers (Years 3–5) pay an extra{" "}
+                        <strong>
+                          £
+                          {(
+                            UK_TAX_CONSTANTS_2026_27.expensiveCarSupplementAnnual *
+                            3
+                          ).toLocaleString()}
+                        </strong>{" "}
+                        in VED over this 4-year window—whereas Salary Sacrifice
+                        absorbs it inside the corporate lease.
+                      </p>
+                    )}
+                    {tcoResult.isInTaperZone && (
+                      <p>
+                        <strong>£100k–£125k Personal Allowance Taper:</strong>{" "}
+                        Sacrificing £
+                        {(grossMonthlySacrifice * 12).toLocaleString()}/yr
+                        restores up to £
+                        {Math.min(
+                          12570,
+                          Math.round((grossMonthlySacrifice * 12) / 2)
+                        ).toLocaleString()}{" "}
+                        of lost Personal Allowance, unlocking 60%+ effective tax
+                        relief.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* 4-Year HMRC BiK Trajectory Table */}
             <div className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900">
@@ -590,7 +913,7 @@ export default function CompanyCarBikClient({
             {/* Key UK Fleet Rules Explainer */}
             <div className="rounded-3xl border border-slate-800 bg-slate-900 p-6">
               <h3 className="text-lg font-bold">
-                Key UK EV Company Car & Salary Sacrifice Rules
+                Key UK EV Company Car &amp; Salary Sacrifice Rules
               </h3>
               <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-300">
                 <li>
@@ -613,7 +936,7 @@ export default function CompanyCarBikClient({
                 </li>
                 <li>
                   <strong className="text-white">
-                    Home & Public Charging Reimbursement:
+                    Home &amp; Public Charging Reimbursement:
                   </strong>{" "}
                   Employers can reimburse business miles tax-free using HMRC’s
                   Advisory Electric Rate (AER), or reimburse actual home
@@ -628,7 +951,7 @@ export default function CompanyCarBikClient({
                     href={`/calculator?vehicle=${selectedVehicle.slug}`}
                     className="rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-cyan-700"
                   >
-                    Compare Charging & Running Costs →
+                    Compare Charging &amp; Running Costs →
                   </Link>
                   <Link
                     href={`/compare?vehicle=${selectedVehicle.slug}`}

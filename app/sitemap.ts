@@ -14,20 +14,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const baseUrl = "https://www.gridmiles.co.uk";
 
-   const [vehicles, manufacturers, mappedVehicles] = await Promise.all([
+  const [vehicles, manufacturers, mappedVehicles] = await Promise.all([
     getAllVehicleSlugs(),
     getAllManufacturers(),
     getMappedVehicles(),
   ]);
 
   const comparePairs = buildCuratedComparePairs(mappedVehicles, 250);
-  
-const compareEntries = comparePairs.map((pair) => ({
-  url: `https://www.gridmiles.co.uk/compare/${pair.slug}`,
-  lastModified: new Date(),
-  changeFrequency: "weekly" as const,
-  priority: 0.7,
-}));
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -192,5 +185,17 @@ const compareEntries = comparePairs.map((pair) => ({
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...manufacturerRoutes, ...vehicleRoutes];
+  const compareEntries: MetadataRoute.Sitemap = comparePairs.map((pair) => ({
+    url: `${baseUrl}/compare/${pair.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.7,
+  }));
+
+  return [
+    ...staticRoutes,
+    ...manufacturerRoutes,
+    ...vehicleRoutes,
+    ...compareEntries,
+  ];
 }

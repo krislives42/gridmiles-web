@@ -10,6 +10,7 @@ import {
   getEffectivePurchasePrice,
   getElectricCarGrantAmount,
 } from "@/app/lib/ukTaxConstants";
+import { buildCuratedComparePairs } from "@/app/lib/comparePairs";
 import SiteFooter from "../components/layouts/SiteFooter";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import { VehicleEfficiencySummary } from "@/app/lib/efficiency";
@@ -33,7 +34,6 @@ function formatInsuranceComparison(v: Vehicle): {
   if (v.insuranceGroup !== null) {
     return {
       label: `Group ${v.insuranceGroup} / 50`,
-      // Normalise 1-50 scale onto ~1-99 only when comparing against another group
       score: v.insuranceGroup * 2,
     };
   }
@@ -87,6 +87,7 @@ function CompareInner({
         setVehicleB(matchB.slug);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramVehicleA, paramVehicleB]);
 
   const updateUrlParams = (slugA: string, slugB: string) => {
@@ -233,6 +234,8 @@ function CompareInner({
 
   const insuranceA = formatInsuranceComparison(dataA);
   const insuranceB = formatInsuranceComparison(dataB);
+
+  const popularComparePairs = buildCuratedComparePairs(vehicles, 12);
 
   const comparisonRows = [
     {
@@ -783,6 +786,38 @@ function CompareInner({
           useCommunityData={useCommunityData}
           initialDistance={200}
         />
+
+        {/* Crawlable Popular 2026 UK EV Comparisons Hub */}
+        {popularComparePairs.length > 0 && (
+          <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 sm:p-8">
+            <div className="mb-5">
+              <h2 className="text-xl font-bold text-white">
+                Popular 2026 UK EV Comparisons
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                Direct head-to-head breakdowns covering 4% Company Car BiK tax,
+                GOV.UK Electric Car Grant pricing, real-world efficiency and
+                caravan towing limits.
+              </p>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {popularComparePairs.map((pair) => (
+                <Link
+                  key={pair.slug}
+                  href={`/compare/${pair.slug}`}
+                  className="rounded-xl border border-slate-800 bg-slate-950/90 p-4 text-sm transition hover:border-cyan-500/60"
+                >
+                  <div className="font-semibold text-white">{pair.titleA}</div>
+                  <div className="my-0.5 text-xs text-slate-500">vs</div>
+                  <div className="font-semibold text-cyan-400">
+                    {pair.titleB}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         <div className="mt-6 text-center">
           <Link

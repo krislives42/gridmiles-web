@@ -328,14 +328,6 @@ export default async function Image({ params }: Props) {
               padding: "20px 24px",
             }}
           >
-                        <span
-              style={{ fontSize: "16px", color: "#64748b", marginTop: "2px" }}
-            >
-              {vehicle.charging10to80Mins
-                ? `10–80% in ${vehicle.charging10to80Mins} mins`
-                : "Rapid peak"}
-            </span>
-
             <span
               style={{ fontSize: "18px", color: "#94a3b8", fontWeight: 600 }}
             >
@@ -388,7 +380,9 @@ export default async function Image({ params }: Props) {
             <span
               style={{ fontSize: "16px", color: "#64748b", marginTop: "2px" }}
             >
-              Rapid peak
+              {vehicle.charging10to80Mins
+                ? `10–80% in ${vehicle.charging10to80Mins} mins`
+                : "Rapid peak"}
             </span>
           </div>
 

@@ -7,11 +7,11 @@ import { getMappedVehicles } from "@/app/lib/vehicles";
 
 export const metadata: Metadata = {
   title:
-    "UK EV Company Car & Salary Sacrifice BiK Calculator (2026/27–2029/30) | GridMiles",
+    "UK EV Company Car, Salary Sacrifice & 4-Year Ownership Calculator | GridMiles",
   description:
-    "Calculate your exact UK Benefit-in-Kind (BiK) company car tax and net salary sacrifice take-home cost for any electric car using official 4% (2026/27) to 9% (2029/30) HMRC rates.",
+    "Calculate your exact UK Benefit-in-Kind (BiK) company car tax (2026/27–2029/30) and compare Salary Sacrifice net pay against buying new or 2-year-old used EVs.",
   alternates: {
-    canonical: "https://gridmiles.co.uk/company-car-bik",
+    canonical: "https://www.gridmiles.co.uk/company-car-bik",
   },
 };
 

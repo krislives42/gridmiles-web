@@ -7,7 +7,7 @@
 
 ---
 
-## Current State (Live — Phases 1 through 4 + UK Fleet/Grant Expansion Complete)
+## Current State (Live — Phases 1 through 5 + Programmatic SEO & 4-Year UK TCO Complete)
 
 ### 1. Core Data, Vehicle Schema & Caching
 - All pages, tools, guides, and `app/sitemap.ts` are 100% Supabase-backed via `app/lib/vehicles.ts` (`"use cache"`, `cacheLife("hours")`, `cacheTag("vehicles")`).
@@ -29,32 +29,33 @@
 - Built dual-mode shared client engine `app/components/RouteEstimator.tsx` supporting single-vehicle and side-by-side comparison modes, load presets (`solo`, `roof_box`, `trailer`, `caravan` with `300–2,500 kg` slider), UK weather multipliers (accounting for `heatPumpStandard`), braked tow-limit alerts, 10–80% rapid dwell-time estimates, V2L off-grid callouts, postcode-to-postcode UK route lookup, and an inline post-trip **Log Actual Efficiency** form wired to `submitEfficiencyAction`.
 - Dedicated `/route-estimator` (`app/route-estimator/page.tsx` + `RouteEstimatorClient.tsx`) and integrated `RouteEstimator` into `/compare` (`app/compare/CompareClient.tsx`).
 
-### 4. Dynamic OG Social Cards & Release Docs (Phase 3)
-- Automated `1200x630` dynamic OpenGraph cards at `app/vehicles/[slug]/opengraph-image.tsx` using `ImageResponse` (`next/og`), embedding `public/GridMiles-Logo.png` via Base64 alongside live community solo/towing efficiency, real-world range, peak DC charge, and plated tow limit.
+### 4. Dynamic OG Social Cards, Programmatic SEO & Crawl Hygiene (Phase 3 & 4)
+- Automated `1200x630` dynamic OpenGraph cards at `app/vehicles/[slug]/opengraph-image.tsx` and split-screen comparison cards at `app/compare/[slug]/opengraph-image.tsx` using `ImageResponse` (`next/og`).
+- Built programmatic comparison pair builder (`app/lib/comparePairs.ts`), dedicated SEO comparison pages (`app/compare/[slug]/page.tsx`), internal comparison links on vehicle profiles, and the crawlable **"Popular 2026 UK EV Comparisons"** link hub inside `app/compare/CompareClient.tsx`.
+- Updated `app/robots.ts` to disallow `/account`, `/admin`, `/login`, and `/api/` while pointing `sitemap` to `https://www.gridmiles.co.uk/sitemap.xml`.
 - Updated `app/whats-new/page.tsx`, `CHANGELOG.md`, and `ROADMAP.md`.
 
-### 5. UK Company Car BiK Calculator, Grant Pricing & Spec Rollout (Latest)
-- **Company Car & Salary Sacrifice BiK Calculator (`/company-car-bik`):**
-  - `app/company-car-bik/page.tsx` & `CompanyCarBikClient.tsx` using `UK_BIK_SCHEDULE` (`4%` in 2026/27 through `9%` in 2029/30) and `UK_TAX_BANDS` (England/Wales/NI + Scottish tax jurisdictions).
-  - Supports both **Company Car (BiK Tax Only)** and **Salary Sacrifice (Net Take-Home Cost)** modes, £5,000 HMRC employee capital contribution cap, ICE comparison savings, and GOV.UK Electric Car Grant notes.
+### 5. UK Company Car BiK Calculator & True 4-Year UK TCO Matrix (Latest)
+- **4-Year UK TCO Engine (`app/lib/tco.ts`):**
+  - Pure deterministic module (`calculateFourYearUkTco`) comparing **Salary Sacrifice (Net Take-Home)** vs. **Buy New (Private)** vs. **Buy 2-Year-Old Used** over a 48-month UK ownership window (`2026/27`–`2029/30`).
+  - Factors in HMRC BiK escalation (`4% → 5% → 7% → 9%`), England/Wales/NI and Scottish marginal income tax + NI bands, GOV.UK Electric Car Grant discounts, Year 1 VED (`£10`) + Years 2–6 VED (`£200/yr`) + `£440/yr` Expensive Car Supplement (`>£50,000` RRP—including remaining Years 3–5 liability on 2-year-old used EVs), Thatcham VRR / ABI insurance estimates, and blended home off-peak vs. public rapid electricity costs.
+- **Company Car, Salary Sacrifice & 4-Year Ownership Calculator (`/company-car-bik`):**
+  - `app/company-car-bik/page.tsx` & `CompanyCarBikClient.tsx` featuring the 3-way 4-Year Ownership Matrix, £50k Expensive Car VED Trap alerts, £100k–£125k Personal Allowance taper callouts, £5,000 HMRC employee capital contribution cap, and ICE comparison savings.
 - **Full Platform Rollout of UK Grant, V2L, Heat Pump, 10–80% Curves & VRR:**
-  - `app/vehicles/[slug]/page.tsx`: Displays `GrantPriceBlock`, V2L & Heat Pump badges, 10–80% rapid charge subtext, VRR/Insurance Group rating, Company Car BiK link, and Community Real-World Efficiency breakdown.
-  - `app/guide/best-electric-cars-for-towing/BestTowingClient.tsx`: Includes **AWD Only** and **⚡ V2L Off-Grid Only** filters, `⚡ V2L Ready` pills, and `10–80%` rapid charge times.
-  - `app/calculator/CalculatorClient.tsx`: Displays 10–80% DC charge times plus a Spec & UK Grant badge strip (Effective Grant Price, Standard Heat Pump, V2L Power, and VRR/Insurance Group) inside Vehicle Baseline.
-  - Also integrated across `Vehicle Hub`, `Compare`, `Recommend`, and `Fastest Charging Guide`.
+  - Live across `Vehicle Profile`, `Vehicle Hub`, `Compare`, `Calculator`, `Recommend`, `Best Towing Guide`, and `Fastest Charging Guide`.
 
 ---
 
 ## Remaining Roadmap (Next Up)
 
-### Phase 5 & 6 — Towing Engineering & Community Intelligence
+### Phase 6 — Towing Engineering & Community Intelligence
+- **Caravan-Friendly Charging Corridor Filter:** Flag drive-through / trailer-accessible UK rapid charging hubs along planned routes in `RouteEstimator`, allowing members to tag hubs as *"Caravan Friendly (No Unhitch)"* or *"Must Unhitch"*.
 - **Expanded Towing Engineering Specs:** Add noseweight limits (S-value), vehicle payload, Gross Train Weight (GTW), and an 85% caravan kerbweight match indicator for UK tourers.
 - **Community Sample Confidence:** Add confidence badges (`High / Medium / Early Data`) based on community log sample depth and a **"Most-Logged UK EVs"** leaderboard/widget.
-- **Caravan-Friendly Charging Filter:** Flag drive-through / trailer-accessible UK rapid charging hubs along planned routes.
 
-### Phase 7 & 8 — Accounts, Personalisation & Total Cost of Ownership (TCO)
-- **Supabase Auth User Accounts:** Saved garage vehicles, saved side-by-side comparisons, and saved caravan/rig presets synced across devices.
-- **Full 3–5 Year TCO Modelling:** Combine depreciation curves, £195/yr VED + Expensive Car Supplement (>£50k), insurance risk tier estimates, servicing, and charging/BiK costs into a single ownership dashboard.
+### Phase 7 — Live UK Weather Range Radar & Personalisation
+- **Live UK Weather Range Adjustment:** Pair route coordinates or saved `My Garage` postcode with Open-Meteo live UK temperature/wind data to dynamically adjust solo and towing range predictions (highlighting real-world heat pump savings).
+- **My Garage Cloud Sync & TCO Presets:** Persist saved garage vehicles, caravan weights, home tariff, and tax band across devices and pre-fill `/company-car-bik` and `/route-estimator`.
 
 ---
 

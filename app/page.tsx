@@ -226,7 +226,7 @@ async function HomeContent() {
                 </p>
               </div>
               <Link
-                href="/guides"
+                href="/guide"
                 className="inline-flex font-semibold text-cyan-400 hover:text-cyan-300"
               >
                 Read Towing Guides →

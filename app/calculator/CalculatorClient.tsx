@@ -15,6 +15,7 @@ import {
   VehicleEfficiencySummary,
 } from "@/app/lib/efficiency";
 import { submitEfficiencyAction } from "@/app/actions/efficiency";
+import { getUserGarageAction } from "@/app/actions/garage";
 
 type CalculatorClientProps = {
   vehicles: Vehicle[];
@@ -61,6 +62,8 @@ function CalculatorInner({
   const [selectedVehicleSlug, setSelectedVehicleSlug] = useState(
     defaultVehicle?.slug ?? ""
   );
+
+  const [garageApplied, setGarageApplied] = useState(false);
 
   useEffect(() => {
     if (!initialSlug) return;
@@ -135,7 +138,63 @@ function CalculatorInner({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [efficiencyShared, setEfficiencyShared] = useState(false);
-  
+
+  // Hydrate saved user garage defaults on mount
+  useEffect(() => {
+    let active = true;
+
+    getUserGarageAction().then(({ garage }) => {
+      if (!active || !garage) return;
+
+      if (!initialSlug && garage.primaryVehicleSlug) {
+        const savedCar = vehicles.find(
+          (v) => v.slug === garage.primaryVehicleSlug
+        );
+        if (savedCar) {
+          setSelectedManufacturer(savedCar.make);
+          setSelectedVehicleSlug(savedCar.slug);
+        }
+      }
+
+      if (garage.homeTariffId) {
+        const tariffKeys = Object.keys(tariffs) as TariffName[];
+        const normalizedId = garage.homeTariffId
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
+
+        const matchedTariff = tariffKeys.find(
+          (key) =>
+            key === garage.homeTariffId ||
+            key.toLowerCase().replace(/[^a-z0-9]/g, "") === normalizedId
+        );
+
+        if (matchedTariff) {
+          setSelectedTariff(matchedTariff);
+          if (
+            matchedTariff === "Custom" &&
+            garage.customHomePence !== null &&
+            garage.customHomePence !== undefined
+          ) {
+            setCustomNightRate(garage.customHomePence);
+          }
+        }
+      }
+
+      if (garage.defaultScenario) {
+        setScenario(garage.defaultScenario);
+      }
+
+      if (garage.towedWeightKg && garage.towedWeightKg > 0) {
+        setTowedWeightKg(String(garage.towedWeightKg));
+      }
+
+      setGarageApplied(true);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [initialSlug, vehicles]);
 
   useEffect(() => {
     setEfficiencyShared(false);
@@ -205,11 +264,10 @@ function CalculatorInner({
     }
 
     setEfficiencyShared(true);
-        setSubmitMeta({
+    setSubmitMeta({
       authenticated: result.authenticated,
       potentialPoints: result.potentialPoints,
     });
-
   };
 
   const miles = Math.max(0, Number(annualMiles) || 0);
@@ -312,8 +370,15 @@ function CalculatorInner({
 
               <div className="rounded-xl border border-slate-800 bg-slate-950 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-sm font-medium text-slate-300">
-                    Vehicle Baseline
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-slate-300">
+                      Vehicle Baseline
+                    </span>
+                    {garageApplied && (
+                      <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-medium text-cyan-300">
+                        🚙 Garage defaults loaded
+                      </span>
+                    )}
                   </div>
 
                   {communityDisplayAvg !== null && (
@@ -523,7 +588,7 @@ function CalculatorInner({
                             </div>
                           </div>
                         ) : (
-                                                    <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-4">
+                          <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-4">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="font-medium text-amber-300">
                                 ⏳ Submitted for Verification
@@ -576,7 +641,6 @@ function CalculatorInner({
                               )}
                             </p>
                           </div>
-
                         )}
                       </div>
                     </div>

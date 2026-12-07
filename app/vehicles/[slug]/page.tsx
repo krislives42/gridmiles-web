@@ -8,6 +8,7 @@ import GrantPriceBlock from "@/app/components/vehicles/GrantPriceBlock";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import SiteFooter from "@/app/components/layouts/SiteFooter";
 import {
+  UK_TAX_CONSTANTS_2026_27,
   getEffectivePurchasePrice,
   getElectricCarGrantAmount,
 } from "@/app/lib/ukTaxConstants";
@@ -21,6 +22,7 @@ import {
   getVehicleEfficiencySummary,
   VehicleEfficiencySummary,
 } from "@/app/lib/efficiency";
+import { buildCuratedComparePairs } from "@/app/lib/comparePairs";
 import { Vehicle } from "@/app/types/vehicle";
 
 export async function generateMetadata({
@@ -154,6 +156,23 @@ async function VehicleContent({
     getVehicleEfficiencySummary(slug),
   ]);
 
+  const vehicleBySlug = new Map(allVehicles.map((v) => [v.slug, v]));
+
+  // Pull curated head-to-head comparison pairs involving this vehicle
+  const allComparePairs = buildCuratedComparePairs(allVehicles, 300);
+  const headToHeadComparisons = allComparePairs
+    .filter((pair) => pair.slugA === vehicle.slug || pair.slugB === vehicle.slug)
+    .map((pair) => {
+      const rivalSlug = pair.slugA === vehicle.slug ? pair.slugB : pair.slugA;
+      const rival = vehicleBySlug.get(rivalSlug);
+      return rival ? { pair, rival } : null;
+    })
+    .filter(
+      (item): item is { pair: (typeof allComparePairs)[number]; rival: Vehicle } =>
+        item !== null
+    )
+    .slice(0, 4);
+
   const similarVehicles = allVehicles
     .filter(
       (v) =>
@@ -220,7 +239,9 @@ async function VehicleContent({
 
               <div className="lg:text-right">
                 <p className="mb-1 text-sm text-slate-400">
-                  {grantDiscount > 0 ? "Effective Price After Grant" : "Starting From"}
+                  {grantDiscount > 0
+                    ? "Effective Price After Grant"
+                    : "Starting From"}
                 </p>
 
                 <div className="flex flex-col lg:items-end">
@@ -245,25 +266,26 @@ async function VehicleContent({
               >
                 Calculate Running Costs
               </Link>
+
               <Link
-  href={`/company-car-bik?vehicle=${vehicle.slug}`}
-  className="rounded-xl border border-slate-700 px-5 py-3 hover:bg-slate-800"
->
-  Company Car BiK
-</Link>
+                href={`/route-estimator?vehicle=${vehicle.slug}`}
+                className="rounded-xl border border-slate-700 px-5 py-3 hover:bg-slate-800"
+              >
+                Plan Towing / Road Trip
+              </Link>
+
+              <Link
+                href={`/company-car-bik?vehicle=${vehicle.slug}`}
+                className="rounded-xl border border-slate-700 px-5 py-3 hover:bg-slate-800"
+              >
+                Company Car BiK
+              </Link>
 
               <Link
                 href={`/compare?vehicle=${vehicle.slug}`}
                 className="rounded-xl border border-slate-700 px-5 py-3 hover:bg-slate-800"
               >
                 Add to Compare
-              </Link>
-
-              <Link
-                href="/recommend"
-                className="rounded-xl border border-slate-700 px-5 py-3 hover:bg-slate-800"
-              >
-                Find Similar EVs
               </Link>
 
               {grantDiscount > 0 && (
@@ -386,6 +408,96 @@ async function VehicleContent({
               </div>
             </section>
           </div>
+
+          {/* Head-to-Head Programmatic Comparison Cross-Links */}
+          {headToHeadComparisons.length > 0 && (
+            <section className="rounded-3xl border border-slate-800 bg-slate-900 p-6 lg:p-8">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-bold text-white">
+                    Head-to-Head {vehicle.make} {vehicle.model} Comparisons
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-400">
+                    Side-by-side UK range, 4% Company Car BiK tax, charging
+                    speeds and caravan towing limits against key rivals.
+                  </p>
+                </div>
+
+                <Link
+                  href={`/compare?vehicle=${vehicle.slug}`}
+                  className="text-sm font-medium text-cyan-400 hover:text-cyan-300"
+                >
+                  Custom Comparison Tool →
+                </Link>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                {headToHeadComparisons.map(({ pair, rival }) => {
+                  const rivalBik40 = rival.price
+                    ? Math.round(
+                        (rival.price *
+                          UK_TAX_CONSTANTS_2026_27.bikRateCurrent *
+                          0.4) /
+                          12
+                      )
+                    : null;
+
+                  return (
+                    <Link
+                      key={pair.slug}
+                      href={`/compare/${pair.slug}`}
+                      className="group rounded-2xl border border-slate-800 bg-slate-950/90 p-5 transition hover:border-cyan-500/60"
+                    >
+                      <div className="flex items-center justify-between text-xs text-slate-500">
+                        <span className="font-semibold uppercase tracking-wider text-cyan-400">
+                          {vehicle.model} vs {rival.make}
+                        </span>
+                        <span>2026 UK Spec Match</span>
+                      </div>
+
+                      <h3 className="mt-1.5 text-base font-bold text-white group-hover:text-cyan-300">
+                        {vehicle.make} {vehicle.model} {vehicle.variant} vs{" "}
+                        {rival.make} {rival.model} {rival.variant}
+                      </h3>
+
+                      <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-400">
+                        <span>
+                          Rival Range:{" "}
+                          <strong className="text-slate-200">
+                            {rival.rangeReal ?? rival.rangeWltp ?? "N/A"} mi
+                          </strong>
+                        </span>
+                        <span>•</span>
+                        <span>
+                          Tow:{" "}
+                          <strong className="text-slate-200">
+                            {rival.towLimit
+                              ? `${rival.towLimit.toLocaleString()} kg`
+                              : "None"}
+                          </strong>
+                        </span>
+                        {rivalBik40 !== null && (
+                          <>
+                            <span>•</span>
+                            <span>
+                              40% BiK:{" "}
+                              <strong className="text-emerald-400">
+                                £{rivalBik40}/mo
+                              </strong>
+                            </span>
+                          </>
+                        )}
+                      </div>
+
+                      <div className="mt-3 text-xs font-semibold text-cyan-400">
+                        Compare Side-by-Side →
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {similarVehicles.length > 0 && (
             <section className="mt-10">

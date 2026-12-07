@@ -1,13 +1,14 @@
-// app/robots.ts
-
 import { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-    },
-    sitemap: "https://gridmiles.co.uk/sitemap.xml",
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: ["/account", "/admin", "/login", "/api/"],
+      },
+    ],
+    sitemap: "https://www.gridmiles.co.uk/sitemap.xml",
   };
 }
