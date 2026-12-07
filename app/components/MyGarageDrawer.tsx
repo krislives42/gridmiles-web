@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -207,15 +208,12 @@ export default function MyGarageDrawer() {
                     />
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={isSendingLink}
-                    className="h-11 w-full cursor-pointer rounded-xl bg-cyan-500 text-sm font-bold text-black transition hover:bg-cyan-400 disabled:opacity-50"
-                  >
-                    {isSendingLink
-                      ? "Sending Magic Link..."
-                      : "Send Sign-In Link →"}
-                  </button>
+                  <Link
+  href="/login?next=/"
+  className="block w-full rounded-xl bg-cyan-600 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-cyan-500"
+>
+  Sign In or Create Account
+</Link>
 
                   {magicLinkSent && (
                     <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 text-xs text-emerald-200">

@@ -3,19 +3,31 @@ import { cacheLife, cacheTag } from "next/cache";
 import {
   getAllManufacturers,
   getAllVehicleSlugs,
+  getMappedVehicles,
 } from "@/app/lib/vehicles";
+import { buildCuratedComparePairs } from "@/app/lib/comparePairs";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   cacheLife("hours");
   cacheTag("vehicles");
 
-  const baseUrl = "https://gridmiles.co.uk";
+  const baseUrl = "https://www.gridmiles.co.uk";
 
-  const [vehicles, manufacturers] = await Promise.all([
+   const [vehicles, manufacturers, mappedVehicles] = await Promise.all([
     getAllVehicleSlugs(),
     getAllManufacturers(),
+    getMappedVehicles(),
   ]);
+
+  const comparePairs = buildCuratedComparePairs(mappedVehicles, 250);
+  
+const compareEntries = comparePairs.map((pair) => ({
+  url: `https://www.gridmiles.co.uk/compare/${pair.slug}`,
+  lastModified: new Date(),
+  changeFrequency: "weekly" as const,
+  priority: 0.7,
+}));
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {

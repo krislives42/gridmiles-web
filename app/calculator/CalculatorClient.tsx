@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { Vehicle } from "@/app/types/vehicle";
 import { tariffs, TariffName } from "../lib/tariffs";
 import TariffCard from "../components/TariffCard";
-import SiteFooter from "../components/layouts/SiteFooter";
+import SiteFooter from "@/app/components/layouts/SiteFooter";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import {
   EfficiencyScenario,
@@ -123,6 +123,10 @@ function CalculatorInner({
   // Custom efficiency & community contribution state
   const [useCustomEfficiency, setUseCustomEfficiency] = useState(false);
   const [customEfficiency, setCustomEfficiency] = useState("4");
+  const [submitMeta, setSubmitMeta] = useState<{
+    authenticated?: boolean;
+    potentialPoints?: number;
+  } | null>(null);
   const [scenario, setScenario] = useState<EfficiencyScenario>("solo");
   const [towedWeightKg, setTowedWeightKg] = useState("");
   const [weather, setWeather] = useState<EfficiencyWeather>("mild");
@@ -131,6 +135,7 @@ function CalculatorInner({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [efficiencyShared, setEfficiencyShared] = useState(false);
+  
 
   useEffect(() => {
     setEfficiencyShared(false);
@@ -200,6 +205,11 @@ function CalculatorInner({
     }
 
     setEfficiencyShared(true);
+        setSubmitMeta({
+      authenticated: result.authenticated,
+      potentialPoints: result.potentialPoints,
+    });
+
   };
 
   const miles = Math.max(0, Number(annualMiles) || 0);
@@ -513,16 +523,24 @@ function CalculatorInner({
                             </div>
                           </div>
                         ) : (
-                          <div className="rounded-xl border border-green-500/25 bg-green-500/10 p-4">
-                            <div className="font-medium text-green-400">
-                              ✅ Thank you for contributing
+                                                    <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-medium text-amber-300">
+                                ⏳ Submitted for Verification
+                              </span>
+                              {submitMeta?.authenticated &&
+                                submitMeta.potentialPoints && (
+                                  <span className="rounded-full border border-cyan-500/30 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-semibold text-cyan-300">
+                                    ⚡ +{submitMeta.potentialPoints} pts pending approval
+                                  </span>
+                                )}
                             </div>
 
                             <p className="mt-2 text-sm text-slate-300">
                               <strong>
                                 {vehicle.make} {vehicle.model} {vehicle.variant}
                               </strong>{" "}
-                              efficiency recorded at{" "}
+                              efficiency logged at{" "}
                               <strong>
                                 {effectiveEfficiency.toFixed(1)} mi/kWh
                               </strong>{" "}
@@ -538,11 +556,27 @@ function CalculatorInner({
                               ).
                             </p>
 
-                            <p className="mt-2 text-sm text-slate-400">
-                              Your contribution is now live in the GridMiles
-                              community dataset.
+                            <p className="mt-2 text-xs text-slate-400">
+                              All community logs are reviewed before going live to
+                              protect dataset accuracy.{" "}
+                              {submitMeta?.authenticated ? (
+                                <Link
+                                  href="/account"
+                                  className="text-cyan-400 underline hover:text-cyan-300"
+                                >
+                                  Track status in your Member Hub →
+                                </Link>
+                              ) : (
+                                <Link
+                                  href="/login?next=/calculator"
+                                  className="text-cyan-400 underline hover:text-cyan-300"
+                                >
+                                  Sign in next time to earn GridMiles points →
+                                </Link>
+                              )}
                             </p>
                           </div>
+
                         )}
                       </div>
                     </div>

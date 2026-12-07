@@ -35,6 +35,7 @@ export interface WeatherBreakdown {
 }
 
 export interface VehicleEfficiencySummary {
+  
   vehicleSlug: string;
   overallAverage: number | null;
   soloAverage: number | null;
@@ -232,6 +233,7 @@ function aggregateVehicleRows(
 export const getVehicleEfficiencySummary = cache(
   async (slug: string): Promise<VehicleEfficiencySummary> => {
     "use cache";
+    
     cacheLife("hours");
     cacheTag("efficiency", `efficiency:${slug}`);
 
@@ -242,6 +244,7 @@ export const getVehicleEfficiencySummary = cache(
       )
       .eq("vehicle_slug", slug)
       .eq("share_enabled", true)
+      .eq("status", "approved")
       .order("created_at", { ascending: false });
 
     if (error || !data) {
@@ -277,6 +280,7 @@ export const getAllEfficiencySummaries = cache(
         "id, vehicle_slug, efficiency, scenario, towed_weight_kg, weather, distance_miles, created_at"
       )
       .eq("share_enabled", true)
+      .eq("status", "approved")
       .order("created_at", { ascending: false });
 
     if (error || !data) {

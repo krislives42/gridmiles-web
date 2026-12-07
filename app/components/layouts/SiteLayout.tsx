@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import MyGarageDrawer from "@/app/components/MyGarageDrawer";
 import ToolsMenu from "@/app/components/ToolsMenu";
+import MemberNavPill from "@/app/components/MemberNavPill";
 
 export default function SiteLayout({
   children,
@@ -55,7 +56,9 @@ export default function SiteLayout({
                 Guides
               </Link>
 
-              <MyGarageDrawer />
+                            <MyGarageDrawer />
+              <MemberNavPill />
+
             </nav>
           </div>
         </header>

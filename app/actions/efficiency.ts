@@ -1,7 +1,7 @@
 "use server";
 
-import { revalidateTag } from "next/cache";
-import { publicSupabase } from "@/app/lib/supabase/public";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/app/lib/supabase/server";
 import type {
   EfficiencyScenario,
   EfficiencyWeather,
@@ -18,6 +18,8 @@ export interface SubmitEfficiencyInput {
 
 export interface SubmitEfficiencyResult {
   ok: boolean;
+  authenticated?: boolean;
+  potentialPoints?: number;
   error?: string;
 }
 
@@ -99,7 +101,12 @@ export async function submitEfficiencyAction(
     distanceMiles = parsedDistance;
   }
 
-  const { error } = await publicSupabase.from("efficiency_submissions").insert([
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { error } = await supabase.from("efficiency_submissions").insert([
     {
       vehicle_slug: vehicleSlug,
       efficiency: Math.round(efficiency * 100) / 100,
@@ -108,6 +115,8 @@ export async function submitEfficiencyAction(
       weather: input.weather,
       distance_miles: distanceMiles,
       share_enabled: true,
+      status: "pending",
+      user_id: user?.id ?? null,
     },
   ]);
 
@@ -118,8 +127,21 @@ export async function submitEfficiencyAction(
     };
   }
 
-  revalidateTag("efficiency", "max");
-  revalidateTag(`efficiency:${vehicleSlug}`, "max");
+  const potentialPoints =
+    input.scenario === "caravan" || towedWeightKg !== null
+      ? 25
+      : input.weather === "cold"
+      ? 15
+      : 10;
 
-  return { ok: true };
+  revalidatePath("/admin/submissions");
+  if (user) {
+    revalidatePath("/account");
+  }
+
+  return {
+    ok: true,
+    authenticated: Boolean(user),
+    potentialPoints,
+  };
 }
