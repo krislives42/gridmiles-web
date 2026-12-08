@@ -13,7 +13,18 @@ import {
   UK_CHARGING_NETWORKS,
   UK_RAPID_CHARGER_AVERAGE_PENCE,
 } from "@/app/lib/chargingNetworks";
+import {
+  BAY_ACCESS_META,
+  BayAccessSummary,
+  BayAccessType,
+  findCuratedHubsNearRoute,
+  inferHubBayAccess,
+} from "@/app/lib/towingCorridors";
 import { submitEfficiencyAction } from "@/app/actions/efficiency";
+import {
+  getChargerBaySummariesAction,
+  submitChargerBayReportAction,
+} from "@/app/actions/chargerBay";
 import type { RouteChargerHub } from "@/app/api/chargers/route";
 import RouteMap from "@/app/components/routemap";
 
@@ -221,7 +232,7 @@ export default function RouteEstimator({
   const [isRouting, setIsRouting] = useState(hasUrlRoute);
   const [routeError, setRouteError] = useState<string | null>(null);
 
-  // Controls whether results are shown (true once route calculated, hydrated from URL, or custom settings used)
+  // Controls whether results are shown
   const [hasActivatedTrip, setHasActivatedTrip] = useState(hasUrlRoute);
 
   // Progressive disclosure toggle for advanced/custom settings
@@ -232,6 +243,23 @@ export default function RouteEstimator({
   const [selectedHubId, setSelectedHubId] = useState<string | null>(null);
   const [targetStopMile, setTargetStopMile] = useState<number | null>(null);
   const [isLoadingHubs, setIsLoadingHubs] = useState(false);
+
+  // "No-Unhitch" Towing Corridor Mode & Community Bay Tagging State
+  const [onlyNoUnhitchHubs, setOnlyNoUnhitchHubs] = useState(false);
+  const [baySummaries, setBaySummaries] = useState<
+    Record<string, BayAccessSummary>
+  >({});
+  const [taggingHubId, setTaggingHubId] = useState<string | null>(null);
+  const [tagBayAccess, setTagBayAccess] =
+    useState<BayAccessType>("drive_through");
+  const [tagOutfitLength, setTagOutfitLength] = useState("12.5");
+  const [tagNote, setTagNote] = useState("");
+  const [tagFeedback, setTagFeedback] = useState<{
+    hubId: string;
+    ok: boolean;
+    message: string;
+  } | null>(null);
+  const [isTagPending, startTagTransition] = useTransition();
 
   // Core Route Parameters
   const [journeyDistance, setJourneyDistance] = useState(initialDistance);
@@ -293,7 +321,6 @@ export default function RouteEstimator({
     }
   };
 
-  // Auto-reconstruct map & route on page reload when `from` & `to` exist in URL
   useEffect(() => {
     if (didAutoHydrateRef.current) return;
     if (initialFrom.trim() && initialTo.trim()) {
@@ -413,6 +440,9 @@ export default function RouteEstimator({
           : defaultWeight
         : 0;
     setTowedWeightKg(nextWeight);
+    if (nextScenario !== "caravan" && nextScenario !== "trailer") {
+      setOnlyNoUnhitchHubs(false);
+    }
     notifyChange(journeyDistance, nextScenario, nextWeight, weather);
   };
 
@@ -443,7 +473,6 @@ export default function RouteEstimator({
       const baseSoloEff =
         useCommunityData && communitySolo !== null ? communitySolo : listedEff;
 
-      // Look for exact scenario match in community logs
       const matchingScenarioLog = summary?.byScenario.find(
         (s) => s.scenario === scenario
       );
@@ -490,7 +519,6 @@ export default function RouteEstimator({
             )
       );
 
-      // Towing legality & plated limit check
       let towWarning: string | null = null;
       if (isTowingScenario) {
         if (!vehicle.towLimit || vehicle.towLimit <= 0) {
@@ -500,7 +528,6 @@ export default function RouteEstimator({
         }
       }
 
-      // Battery & stop calculations
       const usableStartPct = Math.max(0, startSocPct - targetArrivalPct);
       const firstLegMiles = effectiveRange * (usableStartPct / 100);
       const rapidLegMiles = Math.max(1, effectiveRange * 0.7);
@@ -534,7 +561,6 @@ export default function RouteEstimator({
 
       const displayedArrivalPct = noStop ? arrivalSocIfNoStop : targetArrivalPct;
 
-      // Use real 10–80% charging curve duration when available, falling back to 65% of peak kW
       let estimatedChargeMins: number | null = null;
       let usedRealChargeCurve = false;
 
@@ -582,7 +608,6 @@ export default function RouteEstimator({
       };
     });
 
-  // Collect active towing warnings to show immediately below the weight slider
   const activeTowWarnings = results
     .filter((r) => Boolean(r.towWarning))
     .map((r) => ({
@@ -591,6 +616,7 @@ export default function RouteEstimator({
     }));
 
   // Fetch real UK rapid chargers near the primary vehicle's first stop window
+  // + merge curated UK No-Unhitch corridor hubs when towing
   const primaryResult = results[0];
   const needsStopWithRoute = Boolean(
     resolvedRoute?.geometry?.coordinates &&
@@ -631,15 +657,48 @@ export default function RouteEstimator({
       `/api/chargers?lat=${point.lat.toFixed(4)}&lng=${point.lng.toFixed(4)}`
     )
       .then((r) => r.json())
-      .then((data) => {
-        if (!cancelled) {
-          const fetchedHubs: RouteChargerHub[] = Array.isArray(data.hubs)
-            ? data.hubs
-            : [];
-          setSuggestedHubs(fetchedHubs);
-          setSelectedHubId((prevId) =>
-            prevId && fetchedHubs.some((h) => h.id === prevId) ? prevId : null
+      .then(async (data) => {
+        if (cancelled) return;
+
+        const apiHubs: RouteChargerHub[] = Array.isArray(data.hubs)
+          ? data.hubs
+          : [];
+
+        // Merge curated UK No-Unhitch hubs along the route polyline (deduplicated by postcode/name)
+        const curatedAlongRoute = isTowingScenario
+          ? findCuratedHubsNearRoute(resolvedRoute.geometry!.coordinates, 12)
+          : [];
+
+        const mergedHubs: RouteChargerHub[] = [...apiHubs];
+        for (const curated of curatedAlongRoute) {
+          const alreadyPresent = mergedHubs.some(
+            (existing) =>
+              (existing.postcode &&
+                curated.postcode &&
+                existing.postcode.replace(/\s+/g, "").toUpperCase() ===
+                  curated.postcode.replace(/\s+/g, "").toUpperCase()) ||
+              existing.name
+                .toLowerCase()
+                .includes(curated.town.toLowerCase())
           );
+          if (!alreadyPresent) {
+            mergedHubs.push(curated);
+          }
+        }
+
+        setSuggestedHubs(mergedHubs);
+        setSelectedHubId((prevId) =>
+          prevId && mergedHubs.some((h) => h.id === prevId) ? prevId : null
+        );
+
+        // Fetch Supabase community bay-access reports for all displayed hubs
+        if (mergedHubs.length > 0) {
+          const summaries = await getChargerBaySummariesAction(
+            mergedHubs.map((h) => h.id)
+          );
+          if (!cancelled) {
+            setBaySummaries(summaries);
+          }
         }
       })
       .catch(() => {
@@ -652,7 +711,91 @@ export default function RouteEstimator({
     return () => {
       cancelled = true;
     };
-  }, [needsStopWithRoute, resolvedRoute, idealStopMile]);
+  }, [needsStopWithRoute, resolvedRoute, idealStopMile, isTowingScenario]);
+
+  // Enrich & sort hubs for Towing Corridor Mode
+  const enrichedHubs = suggestedHubs
+    .map((hub) => {
+      const bayInfo = inferHubBayAccess(hub, baySummaries[hub.id]);
+      return {
+        hub,
+        bayInfo,
+      };
+    })
+    .sort((a, b) => {
+      if (!isTowingScenario) return a.hub.distanceMiles - b.hub.distanceMiles;
+      const rank: Record<BayAccessType, number> = {
+        drive_through: 0,
+        pull_alongside: 1,
+        must_unhitch: 2,
+      };
+      const diff = rank[a.bayInfo.bayAccess] - rank[b.bayInfo.bayAccess];
+      return diff !== 0 ? diff : a.hub.distanceMiles - b.hub.distanceMiles;
+    });
+
+  const displayedHubs =
+    isTowingScenario && onlyNoUnhitchHubs
+      ? enrichedHubs.filter(
+          (item) =>
+            item.bayInfo.bayAccess === "drive_through" ||
+            item.bayInfo.bayAccess === "pull_alongside"
+        )
+      : enrichedHubs;
+
+  const noUnhitchHubCount = enrichedHubs.filter(
+    (item) =>
+      item.bayInfo.bayAccess === "drive_through" ||
+      item.bayInfo.bayAccess === "pull_alongside"
+  ).length;
+
+  const handleOpenBayTagger = (
+    hub: RouteChargerHub,
+    currentAccess: BayAccessType
+  ) => {
+    setTaggingHubId((prev) => (prev === hub.id ? null : hub.id));
+    setTagBayAccess(currentAccess);
+    setTagNote("");
+    setTagFeedback(null);
+  };
+
+  const handleSubmitBayTag = (e: React.FormEvent, hub: RouteChargerHub) => {
+    e.preventDefault();
+    setTagFeedback(null);
+
+    startTagTransition(async () => {
+      const res = await submitChargerBayReportAction({
+        hubKey: hub.id,
+        hubName: hub.name,
+        operator: hub.operator,
+        postcode: hub.postcode,
+        lat: hub.lat,
+        lng: hub.lng,
+        bayAccess: tagBayAccess,
+        outfitLengthM: tagOutfitLength ? Number(tagOutfitLength) : null,
+        notes: tagNote || null,
+      });
+
+      if (!res.ok) {
+        setTagFeedback({
+          hubId: hub.id,
+          ok: false,
+          message: res.error ?? "Could not save bay report.",
+        });
+        return;
+      }
+
+      const refreshed = await getChargerBaySummariesAction(
+        suggestedHubs.map((h) => h.id)
+      );
+      setBaySummaries(refreshed);
+      setTaggingHubId(null);
+      setTagFeedback({
+        hubId: hub.id,
+        ok: true,
+        message: "Bay access tag saved — thank you for helping UK caravanners!",
+      });
+    });
+  };
 
   // Determine head-to-head winner when 2 vehicles are present
   const isDualMode = results.length === 2;
@@ -749,7 +892,7 @@ export default function RouteEstimator({
           <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto]">
             <input
               type="text"
-              placeholder="Start postcode or town (e.g. M16 0RA)"
+              placeholder="Start postcode or town (e.g. MK3 5FB)"
               value={fromInput}
               onChange={(e) => setFromInput(e.target.value)}
               className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
@@ -1090,7 +1233,7 @@ export default function RouteEstimator({
         </div>
       )}
 
-      {/* Interactive Route Map (Appears right below Route & Load once calculated) */}
+      {/* Interactive Route Map */}
       {resolvedRoute && (
         <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200">
@@ -1106,42 +1249,94 @@ export default function RouteEstimator({
 
           <RouteMap
             route={resolvedRoute}
-            hubs={suggestedHubs}
+            hubs={displayedHubs.map((d) => d.hub)}
             selectedHubId={selectedHubId}
             onSelectHub={handleSelectHubRate}
           />
         </div>
       )}
 
-      {/* Real UK Rapid Charger Suggestions Near First Stop Window */}
+      {/* Real UK Rapid Charger Suggestions Near First Stop Window + No-Unhitch Corridor Mode */}
       {needsStopWithRoute && targetStopMile !== null && (
-        <div className="rounded-2xl border border-cyan-500/30 bg-slate-900/95 p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div
+          className={`rounded-2xl border p-6 ${
+            isTowingScenario
+              ? "border-amber-500/40 bg-slate-900/95"
+              : "border-cyan-500/30 bg-slate-900/95"
+          }`}
+        >
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-white">
-                ⚡ Real UK Rapid Hubs Around Mile {targetStopMile}
-              </h2>
-              <p className="text-xs text-slate-400">
-                50 kW+ DC rapid chargers near your first charge stop window —
-                select a hub below (or click its map pin) to apply its rate.
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-bold text-white">
+                  {isTowingScenario
+                    ? `🏕️ "No-Unhitch" Towing Corridor Hubs Around Mile ${targetStopMile}`
+                    : `⚡ Real UK Rapid Hubs Around Mile ${targetStopMile}`}
+                </h2>
+                {isTowingScenario && (
+                  <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                    {noUnhitchHubCount} Drive-Through / Pull-Alongside
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-xs text-slate-400">
+                {isTowingScenario
+                  ? "Sorted by caravan bay access first. Tag any hub after your stop to help other UK caravanners avoid unhitching."
+                  : "50 kW+ DC rapid chargers near your first charge stop window — select a hub below (or click its map pin) to apply its rate."}
               </p>
             </div>
-            {isLoadingHubs && (
-              <span className="text-xs font-medium text-cyan-300">
-                Scanning UK rapid chargers...
-              </span>
-            )}
+
+            <div className="flex flex-wrap items-center gap-3">
+              {isTowingScenario && (
+                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-200">
+                  <input
+                    type="checkbox"
+                    checked={onlyNoUnhitchHubs}
+                    onChange={(e) => setOnlyNoUnhitchHubs(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-950 accent-emerald-400"
+                  />
+                  <span>No-Unhitch / Pull-Alongside only</span>
+                </label>
+              )}
+
+              {isLoadingHubs && (
+                <span className="text-xs font-medium text-cyan-300">
+                  Scanning UK rapid chargers...
+                </span>
+              )}
+            </div>
           </div>
 
-          {!isLoadingHubs && suggestedHubs.length === 0 ? (
-            <p className="text-xs text-slate-400">
-              No 50 kW+ hubs returned within 8 miles of mile {targetStopMile}.
-              Try checking Zapmap or Electroverse along your corridor.
-            </p>
+          {!isLoadingHubs && displayedHubs.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-400">
+              {onlyNoUnhitchHubs ? (
+                <span>
+                  No verified drive-through or pull-alongside hubs matched this
+                  filter. Untick{" "}
+                  <button
+                    type="button"
+                    onClick={() => setOnlyNoUnhitchHubs(false)}
+                    className="cursor-pointer font-semibold text-cyan-400 underline"
+                  >
+                    No-Unhitch only
+                  </button>{" "}
+                  to view all standard rapid hubs near mile {targetStopMile}.
+                </span>
+              ) : (
+                <span>
+                  No 50 kW+ hubs returned within 8 miles of mile{" "}
+                  {targetStopMile}. Try checking Zapmap or Electroverse along
+                  your corridor.
+                </span>
+              )}
+            </div>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {suggestedHubs.map((hub) => {
+              {displayedHubs.map(({ hub, bayInfo }) => {
                 const isHubSelected = selectedHubId === hub.id;
+                const bayMeta = BAY_ACCESS_META[bayInfo.bayAccess];
+                const isTaggingThis = taggingHubId === hub.id;
+
                 return (
                   <div
                     key={hub.id}
@@ -1161,6 +1356,24 @@ export default function RouteEstimator({
                         </span>
                       </div>
 
+                      {/* Caravan Bay Access Pill (shown prominently in towing mode) */}
+                      {isTowingScenario && (
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${bayMeta.badgeClasses}`}
+                          >
+                            <span>{bayMeta.icon}</span>
+                            <span>{bayMeta.label}</span>
+                          </span>
+                          {bayInfo.isCommunityVerified && (
+                            <span className="text-[10px] text-slate-400">
+                              ({bayInfo.reportCount}{" "}
+                              {bayInfo.reportCount === 1 ? "report" : "reports"})
+                            </span>
+                          )}
+                        </div>
+                      )}
+
                       <div className="mt-2 line-clamp-1 text-sm font-bold text-white">
                         {hub.name}
                       </div>
@@ -1171,18 +1384,132 @@ export default function RouteEstimator({
                         {hub.postcode ? ` (${hub.postcode})` : ""}
                       </div>
 
-                      {isTowingScenario && hub.caravanNote && (
-                        <p className="mt-2 rounded bg-amber-500/10 px-2 py-1 text-[11px] text-amber-200">
-                          🏕️ {hub.caravanNote}
+                      {isTowingScenario && bayInfo.note && (
+                        <p className="mt-2 rounded bg-slate-900/90 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-300">
+                          {bayInfo.note}
                         </p>
+                      )}
+
+                      {tagFeedback && tagFeedback.hubId === hub.id && (
+                        <p
+                          className={`mt-2 text-[11px] font-medium ${
+                            tagFeedback.ok
+                              ? "text-emerald-300"
+                              : "text-rose-300"
+                          }`}
+                        >
+                          {tagFeedback.message}
+                        </p>
+                      )}
+
+                      {/* Inline Community Bay-Access Tagging Form */}
+                      {isTowingScenario && isTaggingThis && (
+                        <form
+                          onSubmit={(e) => handleSubmitBayTag(e, hub)}
+                          className="mt-3 space-y-2.5 rounded-lg border border-slate-700 bg-slate-900 p-2.5 text-xs"
+                        >
+                          <div className="font-semibold text-white">
+                            Report Caravan Bay Layout
+                          </div>
+
+                          <div className="space-y-1">
+                            {(
+                              [
+                                "drive_through",
+                                "pull_alongside",
+                                "must_unhitch",
+                              ] as BayAccessType[]
+                            ).map((option) => (
+                              <label
+                                key={option}
+                                className="flex cursor-pointer items-center gap-2 text-[11px] text-slate-200"
+                              >
+                                <input
+                                  type="radio"
+                                  name={`bay-${hub.id}`}
+                                  checked={tagBayAccess === option}
+                                  onChange={() => setTagBayAccess(option)}
+                                  className="accent-cyan-400"
+                                />
+                                <span>
+                                  {BAY_ACCESS_META[option].icon}{" "}
+                                  {BAY_ACCESS_META[option].label}
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="mb-0.5 block text-[10px] text-slate-400">
+                                Total Rig Length (m)
+                              </label>
+                              <input
+                                type="number"
+                                step="0.1"
+                                min="5"
+                                max="18"
+                                value={tagOutfitLength}
+                                onChange={(e) =>
+                                  setTagOutfitLength(e.target.value)
+                                }
+                                className="h-7 w-full rounded border border-slate-700 bg-slate-950 px-2 text-xs text-white"
+                              />
+                            </div>
+                            <div>
+                              <label className="mb-0.5 block text-[10px] text-slate-400">
+                                Bay / Access Note
+                              </label>
+                              <input
+                                type="text"
+                                maxLength={200}
+                                placeholder="e.g. Bay 1 & 2 end pull-in"
+                                value={tagNote}
+                                onChange={(e) => setTagNote(e.target.value)}
+                                className="h-7 w-full rounded border border-slate-700 bg-slate-950 px-2 text-xs text-white"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setTaggingHubId(null)}
+                              className="cursor-pointer rounded px-2 py-1 text-[11px] text-slate-400 hover:text-white"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="submit"
+                              disabled={isTagPending}
+                              className="cursor-pointer rounded bg-cyan-500 px-2.5 py-1 text-[11px] font-bold text-black hover:bg-cyan-400 disabled:opacity-50"
+                            >
+                              {isTagPending ? "Saving..." : "Save Tag"}
+                            </button>
+                          </div>
+                        </form>
                       )}
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-slate-800 pt-2.5">
-                      <span className="text-[11px] text-slate-500">
-                        {hub.totalPoints} connector
-                        {hub.totalPoints === 1 ? "" : "s"}
-                      </span>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] text-slate-500">
+                          {hub.totalPoints} pt
+                          {hub.totalPoints === 1 ? "" : "s"}
+                        </span>
+
+                        {isTowingScenario && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleOpenBayTagger(hub, bayInfo.bayAccess)
+                            }
+                            className="cursor-pointer rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-slate-300 transition hover:border-cyan-500 hover:text-white"
+                          >
+                            {isTaggingThis ? "Close" : "+ Tag Bay"}
+                          </button>
+                        )}
+                      </div>
 
                       {hub.estimatedRatePence !== null && (
                         <button
@@ -1208,7 +1535,7 @@ export default function RouteEstimator({
         </div>
       )}
 
-      {/* Journey Results Section (Shown once route is resolved or manual settings opened) */}
+      {/* Journey Results Section */}
       {hasActivatedTrip && (!isRouting || resolvedRoute) && (
         <div className="rounded-2xl bg-gradient-to-r from-cyan-600/20 to-green-600/20 p-6 sm:p-8">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
@@ -1390,10 +1717,16 @@ export default function RouteEstimator({
                   {isTowingScenario && (
                     <div className="mt-4 space-y-2">
                       <p className="rounded-lg bg-slate-950/70 p-2.5 text-xs text-slate-400">
-                        💡 <strong>Towing Tip:</strong> Most UK motorway rapid
-                        bays require unhitching a {towedWeightKg.toLocaleString()}{" "}
-                        kg rig unless using a drive-through hub (e.g. select
-                        Gridserve forecourts or Tesla V4 sites).
+                        💡 <strong>Towing Tip:</strong> Select a{" "}
+                        <span className="text-emerald-300">
+                          Drive-Through / No Unhitch
+                        </span>{" "}
+                        hub above (e.g. Gridserve Electric Forecourts or Moto
+                        Rugby/Exeter) and click{" "}
+                        <span className="text-slate-200">
+                          Google Maps / Apple Maps
+                        </span>{" "}
+                        under the map to route directly via that waypoint.
                       </p>
 
                       {res.vehicle.v2lCapable && (

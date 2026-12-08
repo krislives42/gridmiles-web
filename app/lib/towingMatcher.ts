@@ -181,6 +181,9 @@ export function evaluateCaravanOutfit(
   // 70% battery window (10% to 80%) added per rapid charging stop
   const milesAddedPer10to80Stop = Math.round(estimatedTowingRangeMiles * 0.7);
 
+  const vehicleName =
+    `${vehicle.make} ${vehicle.model} ${vehicle.variant}`.trim();
+
   // Verdict logic
   let verdict: MatchVerdict;
   let verdictTitle: string;
@@ -189,15 +192,15 @@ export function evaluateCaravanOutfit(
   if (platedTowLimitKg <= 0) {
     verdict = "not-rated";
     verdictTitle = "Not Type-Approved for Towing";
-    verdictSummary = `${vehicle.make} ${vehicle.model}${vehicle.variant} has no braked towing rating in the UK. Fitting a towbar to pull a caravan is illegal.`;
+    verdictSummary = `${vehicleName} has no braked towing rating in the UK. Fitting a towbar to pull a caravan is illegal.`;
   } else if (!isLegalTowLimit) {
     verdict = "illegal-over-limit";
     verdictTitle = `Over Plated Tow Limit by ${Math.abs(towLimitMarginKg).toLocaleString()} kg`;
-    verdictSummary = `Your ${caravanMtplmKg.toLocaleString()} kg caravan exceeds this EV's${platedTowLimitKg.toLocaleString()} kg manufacturer braked tow limit and cannot be towed legally on UK roads.`;
+    verdictSummary = `Your ${caravanMtplmKg.toLocaleString()} kg caravan exceeds this EV's ${platedTowLimitKg.toLocaleString()} kg manufacturer braked tow limit and cannot be towed legally on UK roads.`;
   } else if (kerbWeightRatioPercent > 100) {
     verdict = "over-100-kerbweight";
     verdictTitle = `Heavy Ratio (${kerbWeightRatioPercent}% of Kerbweight)`;
-    verdictSummary = `Legally within the ${platedTowLimitKg.toLocaleString()} kg plated limit, but the caravan exceeds 100\% of the car's${kerbWeightKg.toLocaleString()} kg kerbweight—demanding careful noseweight loading and speed discipline.`;
+    verdictSummary = `Legally within the ${platedTowLimitKg.toLocaleString()} kg plated limit, but the caravan exceeds 100% of the car's ${kerbWeightKg.toLocaleString()} kg kerbweight—demanding careful noseweight loading and speed discipline.`;
   } else if (kerbWeightRatioPercent > 85) {
     verdict = "experienced-only-85-to-100";
     verdictTitle =
@@ -206,19 +209,21 @@ export function evaluateCaravanOutfit(
         : `Approved Experienced Match (${kerbWeightRatioPercent}% Ratio)`;
     verdictSummary =
       experienceLevel === "novice-85"
-        ? `Legally within the ${platedTowLimitKg.toLocaleString()} kg limit, but sits above the UK 85\% beginner guideline (max${recommendedMaxMtplm85Kg.toLocaleString()} kg recommended for novice towers).`
+        ? `Legally within the ${platedTowLimitKg.toLocaleString()} kg limit, but sits above the UK 85% beginner guideline (max ${recommendedMaxMtplm85Kg.toLocaleString()} kg recommended for novice towers).`
         : `Legally within the ${platedTowLimitKg.toLocaleString()} kg limit and under 100% kerbweight—well suited for experienced towers with AL-KO ATC / stabiliser hitch.`;
   } else {
     verdict = "ideal-match";
     verdictTitle = `Ideal UK Outfit Match (${kerbWeightRatioPercent}% Ratio)`;
-    verdictSummary = `Passes both the UK 85% stability guideline (${recommendedMaxMtplm85Kg.toLocaleString()} kg max) and the manufacturer's ${platedTowLimitKg.toLocaleString()} kg braked towing limit with${towLimitMarginKg.toLocaleString()} kg to spare.`;
+    verdictSummary = `Passes both the UK 85% stability guideline (${recommendedMaxMtplm85Kg.toLocaleString()} kg max) and the manufacturer's ${platedTowLimitKg.toLocaleString()} kg braked towing limit with ${towLimitMarginKg.toLocaleString()} kg to spare.`;
   }
 
   const checklistNotes: string[] = [];
 
   if (hasCommunityCaravan && caravanBreakdown) {
     checklistNotes.push(
-      `Towing range uses ${caravanBreakdown.sampleCount} community-verified caravan ${caravanBreakdown.sampleCount === 1 ? "log" : "logs"} (${caravanBreakdown.average.toFixed(2)} mi/kWh).`
+      `Towing range uses ${caravanBreakdown.sampleCount} community-verified caravan ${
+        caravanBreakdown.sampleCount === 1 ? "log" : "logs"
+      } (${caravanBreakdown.average.toFixed(2)} mi/kWh).`
     );
   }
 

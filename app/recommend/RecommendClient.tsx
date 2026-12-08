@@ -1,100 +1,54 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import SiteLayout from "@/app/components/layouts/SiteLayout";
+import SiteFooter from "@/app/components/layouts/SiteFooter";
 import { Vehicle } from "@/app/types/vehicle";
+import { getEffectivePurchasePrice } from "@/app/lib/ukTaxConstants";
 import {
-  getEffectivePurchasePrice,
-  getElectricCarGrantAmount,
-} from "@/app/lib/ukTaxConstants";
-import SiteFooter from "../components/layouts/SiteFooter";
+  BuyingRoute,
+  ChargingAccess,
+  DEFAULT_MATCHER_INPUT,
+  DRIVING_PATTERNS,
+  DrivingPattern,
+  EvMatcherInput,
+  scoreVehiclesForMatcher,
+  serializeMatcherParams,
+  SpaceNeed,
+  TowingNeed,
+} from "@/app/lib/evMatcher";
 
 type RecommendClientProps = {
   vehicles: Vehicle[];
+  initialInput?: EvMatcherInput;
+  startOnResults?: boolean;
 };
 
-type BuyingRoute = "new" | "used";
-type ChargingAccess = "smart-home" | "standard-home" | "public";
-type DrivingPattern = "commute" | "mixed" | "motorway";
-type SpaceNeed = "compact" | "family" | "large-boot" | "seven-seats";
-type TowingNeed = "none" | "light" | "caravan";
-
-type ScoredVehicle = {
-  vehicle: Vehicle;
-  score: number;
-  matchPercentage: number;
-  effectivePrice: number;
-  grantAmount: number;
-  annualFuelCost: number | null;
-  rapidTopUpMinutes: number | null;
-  reasons: string[];
-};
-
-const TARIFF_RATES: Record<
-  ChargingAccess,
-  { pencePerKwh: number; label: string; shortLabel: string }
-> = {
-  "smart-home": {
-    pencePerKwh: 6.5,
-    label: "Home charger + smart overnight tariff (~6.5p/kWh)",
-    shortLabel: "6.5p/kWh smart tariff",
-  },
-  "standard-home": {
-    pencePerKwh: 26.32,
-    label: "Home charger on standard tariff (~26.3p/kWh)",
-    shortLabel: "26.3p/kWh home rate",
-  },
-  public: {
-    pencePerKwh: 72,
-    label: "Public & rapid charging only (~72p/kWh blended)",
-    shortLabel: "Public network rates",
-  },
-};
-
-const DRIVING_PATTERNS: Record<
-  DrivingPattern,
-  {
-    title: string;
-    subtitle: string;
-    typicalLegMiles: number;
-    defaultAnnualMiles: number;
-  }
-> = {
-  commute: {
-    title: "Local & Daily Commuting",
-    subtitle: "Mostly under 50 miles/day around town & A-roads",
-    typicalLegMiles: 80,
-    defaultAnnualMiles: 7500,
-  },
-  mixed: {
-    title: "Mixed Weekdays + Weekend Trips",
-    subtitle: "Regular 120–180 mile family visits or day trips",
-    typicalLegMiles: 160,
-    defaultAnnualMiles: 10500,
-  },
-  motorway: {
-    title: "Frequent Long-Distance Motorway",
-    subtitle: "Regular 220+ mile runs in all UK weather",
-    typicalLegMiles: 230,
-    defaultAnnualMiles: 16000,
-  },
-};
-
-export default function RecommendClient({ vehicles }: RecommendClientProps) {
-  const [step, setStep] = useState<number>(0);
-  const [showAllQuestions, setShowAllQuestions] = useState<boolean>(false);
+export default function RecommendClient({
+  vehicles,
+  initialInput = DEFAULT_MATCHER_INPUT,
+  startOnResults = false,
+}: RecommendClientProps) {
+  const [step, setStep] = useState<number>(startOnResults ? 4 : 0);
+  const [showAllQuestions, setShowAllQuestions] =
+    useState<boolean>(startOnResults);
+  const [copiedShareLink, setCopiedShareLink] = useState<boolean>(false);
 
   // 1. Budget & Buying Route
-  const [buyingRoute, setBuyingRoute] = useState<BuyingRoute>("new");
+  const [buyingRoute, setBuyingRoute] = useState<BuyingRoute>(
+    initialInput.buyingRoute
+  );
 
   const maxAvailablePrice = useMemo(() => {
     const prices = vehicles
       .map((v) =>
         buyingRoute === "used"
           ? (v.estimatedUsedPrice ?? v.price ?? 0)
-          : (getEffectivePurchasePrice(v.price, v.electricCarGrantBand) ?? 0)
+          : buyingRoute === "salary-sacrifice"
+            ? (v.price ?? 0)
+            : (getEffectivePurchasePrice(v.price, v.electricCarGrantBand) ?? 0)
       )
       .filter((p) => p > 0);
 
@@ -102,27 +56,70 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
     return Math.max(50000, Math.ceil(highest / 10000) * 10000);
   }, [vehicles, buyingRoute]);
 
-  const [maxPrice, setMaxPrice] = useState<number>(45000);
+  const [maxPrice, setMaxPrice] = useState<number>(initialInput.maxPrice);
   const clampedMaxPrice = Math.min(maxPrice, maxAvailablePrice);
 
   // 2. Charging Setup
-  const [chargingAccess, setChargingAccess] =
-    useState<ChargingAccess>("smart-home");
+  const [chargingAccess, setChargingAccess] = useState<ChargingAccess>(
+    initialInput.chargingAccess
+  );
 
   // 3. Driving Pattern & Mileage
-  const [drivingPattern, setDrivingPattern] =
-    useState<DrivingPattern>("mixed");
-  const [annualMileage, setAnnualMileage] = useState<number>(10500);
+  const [drivingPattern, setDrivingPattern] = useState<DrivingPattern>(
+    initialInput.drivingPattern
+  );
+  const [annualMileage, setAnnualMileage] = useState<number>(
+    initialInput.annualMileage
+  );
 
   // 4. Practicality & Body Style
-  const [spaceNeed, setSpaceNeed] = useState<SpaceNeed>("family");
-  const [bodyType, setBodyType] = useState<string>("Any");
+  const [spaceNeed, setSpaceNeed] = useState<SpaceNeed>(initialInput.spaceNeed);
+  const [bodyType, setBodyType] = useState<string>(initialInput.bodyType);
 
   // 5. Towing & Preferences
-  const [towingNeed, setTowingNeed] = useState<TowingNeed>("none");
-  const [preferAwd, setPreferAwd] = useState<boolean>(false);
-  const [preferHeatPump, setPreferHeatPump] = useState<boolean>(false);
-  const [preferV2l, setPreferV2l] = useState<boolean>(false);
+  const [towingNeed, setTowingNeed] = useState<TowingNeed>(
+    initialInput.towingNeed
+  );
+  const [preferAwd, setPreferAwd] = useState<boolean>(initialInput.preferAwd);
+  const [preferHeatPump, setPreferHeatPump] = useState<boolean>(
+    initialInput.preferHeatPump
+  );
+  const [preferV2l, setPreferV2l] = useState<boolean>(initialInput.preferV2l);
+
+  const currentInput: EvMatcherInput = useMemo(
+    () => ({
+      buyingRoute,
+      maxPrice: clampedMaxPrice,
+      chargingAccess,
+      drivingPattern,
+      annualMileage,
+      spaceNeed,
+      bodyType,
+      towingNeed,
+      preferAwd,
+      preferHeatPump,
+      preferV2l,
+    }),
+    [
+      buyingRoute,
+      clampedMaxPrice,
+      chargingAccess,
+      drivingPattern,
+      annualMileage,
+      spaceNeed,
+      bodyType,
+      towingNeed,
+      preferAwd,
+      preferHeatPump,
+      preferV2l,
+    ]
+  );
+
+  // Keep URL query parameters synced silently so copying/sharing the URL always preserves answers
+  useEffect(() => {
+    const queryString = serializeMatcherParams(currentInput).toString();
+    window.history.replaceState(null, "", `?${queryString}`);
+  }, [currentInput]);
 
   const bodyTypes = useMemo(
     () => [
@@ -140,8 +137,8 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
     setBuyingRoute(route);
     if (route === "used" && maxPrice > 45000) {
       setMaxPrice(26000);
-    } else if (route === "new" && maxPrice < 30000) {
-      setMaxPrice(45000);
+    } else if (route !== "used" && maxPrice < 30000) {
+      setMaxPrice(48000);
     }
   };
 
@@ -150,334 +147,21 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
     setAnnualMileage(DRIVING_PATTERNS[pattern].defaultAnnualMiles);
   };
 
-  const recommendations = useMemo<ScoredVehicle[]>(() => {
-    const patternMeta = DRIVING_PATTERNS[drivingPattern];
-    const tariff = TARIFF_RATES[chargingAccess];
+  const handleCopyShareLink = async () => {
+    const url = `${window.location.origin}/recommend?${serializeMatcherParams(currentInput).toString()}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedShareLink(true);
+      setTimeout(() => setCopiedShareLink(false), 3000);
+    } catch {
+      setCopiedShareLink(false);
+    }
+  };
 
-    const filtered = vehicles.filter((v) => {
-      // Price check based on New (after UK Electric Car Grant) vs Used
-      const effectivePrice =
-        buyingRoute === "used"
-          ? v.estimatedUsedPrice
-          : getEffectivePurchasePrice(v.price, v.electricCarGrantBand);
-      if (!effectivePrice || effectivePrice > clampedMaxPrice) return false;
-
-      // Body type filter
-      if (bodyType !== "Any" && v.bodyType !== bodyType) return false;
-
-      // 7-seat hard requirement
-      if (spaceNeed === "seven-seats" && (v.seats ?? 5) < 7) return false;
-
-      // Towing hard requirements
-      if (towingNeed === "light" && (v.towLimit ?? 0) < 500) return false;
-      if (towingNeed === "caravan" && (v.towLimit ?? 0) < 1200) return false;
-
-      return true;
-    });
-
-    const scored: ScoredVehicle[] = filtered.map((vehicle) => {
-      let score = 0;
-      const candidateReasons: { weight: number; text: string }[] = [];
-
-      const grantAmount =
-        buyingRoute === "new"
-          ? getElectricCarGrantAmount(vehicle.electricCarGrantBand)
-          : 0;
-
-      const effectivePrice =
-        (buyingRoute === "used"
-          ? vehicle.estimatedUsedPrice
-          : getEffectivePurchasePrice(vehicle.price, vehicle.electricCarGrantBand)) ??
-        clampedMaxPrice;
-
-      const range = vehicle.rangeReal ?? vehicle.rangeWltp ?? 0;
-      const efficiency = vehicle.efficiency ?? 3.5;
-      const dcCharge = vehicle.dcCharge ?? 0;
-      const battery = vehicle.batterySize ?? 0;
-      const boot = vehicle.bootSpace ?? 0;
-      const tow = vehicle.towLimit ?? 0;
-
-      // Use real 10-80% charging duration when available, otherwise estimate
-      const rapidTopUpMinutes =
-        vehicle.charging10to80Mins && vehicle.charging10to80Mins > 0
-          ? vehicle.charging10to80Mins
-          : battery > 0 && dcCharge > 0
-            ? Math.round(((battery * 0.7) / (dcCharge * 0.78)) * 60)
-            : null;
-
-      // Estimate annual electricity cost (including ~10% charging loss)
-      const annualFuelCost =
-        efficiency > 0
-          ? Math.round(
-              ((annualMileage / efficiency) * 1.1 * tariff.pencePerKwh) / 100
-            )
-          : null;
-
-      // 1. Range & Motorway Comfort (up to ~140 pts)
-      const requiredRange = patternMeta.typicalLegMiles;
-      if (range >= requiredRange * 1.25) {
-        score += 135;
-        candidateReasons.push({
-          weight: 95,
-          text: `${range} mi real-world range comfortably clears your ${requiredRange}-mile trips even in winter`,
-        });
-      } else if (range >= requiredRange) {
-        score += 100;
-        candidateReasons.push({
-          weight: 80,
-          text: `${range} mi real-world range covers your typical ${requiredRange}-mile journeys without mid-trip stops`,
-        });
-      } else {
-        score += Math.max(20, (range / Math.max(requiredRange, 1)) * 85);
-      }
-
-      // 2. Charging Speed & Tariff Fit (up to ~125 pts)
-      if (chargingAccess === "public") {
-        // Public-only drivers rely heavily on rapid 10-80% times and big range
-        if (
-          (rapidTopUpMinutes !== null && rapidTopUpMinutes <= 22) ||
-          dcCharge >= 175
-        ) {
-          score += 125;
-          candidateReasons.push({
-            weight: 98,
-            text: `Ultra-rapid ${dcCharge} kW charging${
-              rapidTopUpMinutes ? ` (${rapidTopUpMinutes} mins 10–80%)` : ""
-            } ideal without a home charger`,
-          });
-        } else if (
-          (rapidTopUpMinutes !== null && rapidTopUpMinutes <= 30) ||
-          dcCharge >= 120
-        ) {
-          score += 85;
-          candidateReasons.push({
-            weight: 78,
-            text: `Solid ${dcCharge} kW rapid charging${
-              rapidTopUpMinutes ? ` (${rapidTopUpMinutes} mins 10–80%)` : ""
-            } keeps public top-ups brief`,
-          });
-        } else {
-          score += 35;
-        }
-      } else {
-        // Home chargers benefit most from efficiency + decent DC for holidays
-        score += Math.min(95, efficiency * 22);
-        if (
-          (rapidTopUpMinutes !== null && rapidTopUpMinutes <= 25) ||
-          dcCharge >= 130
-        ) {
-          score += 25;
-        }
-
-        if (efficiency >= 4.0 && annualFuelCost !== null) {
-          candidateReasons.push({
-            weight: 90,
-            text: `High ${efficiency} mi/kWh efficiency keeps ${annualMileage.toLocaleString()} miles around £${annualFuelCost}/yr on your ${tariff.shortLabel}`,
-          });
-        } else if (annualFuelCost !== null) {
-          candidateReasons.push({
-            weight: 70,
-            text: `Estimated £${annualFuelCost}/yr in electricity for ${annualMileage.toLocaleString()} miles (${tariff.shortLabel})`,
-          });
-        }
-      }
-
-      // 3. Space & Practicality (up to ~110 pts)
-      if (spaceNeed === "compact") {
-        const isCompact =
-          vehicle.bodyType === "Hatchback" ||
-          (vehicle.vehicleLength !== null && vehicle.vehicleLength < 4450);
-        if (isCompact) {
-          score += 105;
-          candidateReasons.push({
-            weight: 88,
-            text: `Easy-to-park ${vehicle.bodyType?.toLowerCase() ?? "compact"} footprint suited to UK streets and tight bays`,
-          });
-        } else {
-          score += 50;
-        }
-      } else if (spaceNeed === "family") {
-        if (boot >= 440) {
-          score += 105;
-          candidateReasons.push({
-            weight: 89,
-            text: `Family-ready ${boot}L boot easily swallows pushchairs, school bags and weekly shops`,
-          });
-        } else if (boot >= 360) {
-          score += 75;
-        } else {
-          score += 40;
-        }
-      } else if (spaceNeed === "large-boot") {
-        if (boot >= 540) {
-          score += 115;
-          candidateReasons.push({
-            weight: 94,
-            text: `Cavernous ${boot}L luggage capacity built for dogs, camping gear or bulky loads`,
-          });
-        } else if (boot >= 470) {
-          score += 80;
-        } else {
-          score += 30;
-        }
-      } else if (spaceNeed === "seven-seats") {
-        score += 115;
-        candidateReasons.push({
-          weight: 96,
-          text: `Full 7-seat cabin with ${boot > 0 ? `${boot}L` : "flexible"} boot space for larger families`,
-        });
-      }
-
-      // 4. Towing Capability (up to ~125 pts)
-      if (towingNeed === "caravan") {
-        if (tow >= 2000) {
-          score += 125;
-          candidateReasons.push({
-            weight: 99,
-            text: `Workhorse ${tow.toLocaleString()} kg braked towing limit handles large or twin-axle caravans with ease`,
-          });
-        } else if (tow >= 1800) {
-          score += 110;
-          candidateReasons.push({
-            weight: 96,
-            text: `Serious ${tow.toLocaleString()} kg braked towing capacity gives generous headroom for touring caravans`,
-          });
-        } else if (tow >= 1600) {
-          score += 95;
-          candidateReasons.push({
-            weight: 92,
-            text: `Strong ${tow.toLocaleString()} kg braked towing rating comfortably suits most family caravans`,
-          });
-        } else if (tow >= 1500) {
-          score += 80;
-          candidateReasons.push({
-            weight: 88,
-            text: `Decent ${tow.toLocaleString()} kg braked towing limit handles mid-weight caravans and trailers`,
-          });
-        } else {
-          score += 65;
-          candidateReasons.push({
-            weight: 84,
-            text: `Rated to tow up to ${tow.toLocaleString()} kg braked for lightweight caravans and trailers`,
-          });
-        }
-      } else if (towingNeed === "light") {
-        score += 75;
-        candidateReasons.push({
-          weight: 82,
-          text: `Approved for ${tow.toLocaleString()} kg towing — ideal for tip runs, small trailers or towbar bike racks`,
-        });
-      }
-
-      // 5. AWD, Heat Pump & V2L Preferences
-      if (preferAwd) {
-        if (vehicle.driveType === "AWD") {
-          score += 55;
-          candidateReasons.push({
-            weight: 84,
-            text: "Dual-motor AWD traction for wet winter B-roads, steep lanes or towing stability",
-          });
-        } else {
-          score += 10;
-        }
-      }
-
-      if (preferHeatPump) {
-        if (vehicle.heatPumpStandard) {
-          score += 45;
-          candidateReasons.push({
-            weight: 86,
-            text: "Includes a standard heat pump to preserve winter range in cold UK weather",
-          });
-        }
-      } else if (vehicle.heatPumpStandard && drivingPattern === "motorway") {
-        score += 15;
-      }
-
-      if (preferV2l) {
-        if (vehicle.v2lCapable) {
-          score += 45;
-          candidateReasons.push({
-            weight: 87,
-            text: "Vehicle-to-Load (V2L) 3-pin power output for off-grid caravanning, camping or tools",
-          });
-        }
-      }
-
-      // 6. UK Electric Car Grant & Budget Headroom (up to ~65 pts)
-      if (grantAmount > 0) {
-        score += 20;
-        candidateReasons.push({
-          weight: 85,
-          text: `Eligible for £${grantAmount.toLocaleString()} GOV.UK Electric Car Grant, cutting effective price to £${effectivePrice.toLocaleString()}`,
-        });
-      }
-
-      const budgetRatio = effectivePrice / Math.max(clampedMaxPrice, 1);
-      if (budgetRatio <= 0.85) {
-        score += 55;
-        const saving = clampedMaxPrice - effectivePrice;
-        if (saving >= 3000) {
-          candidateReasons.push({
-            weight: 76,
-            text: `Comes in £${saving.toLocaleString()} under your £${clampedMaxPrice.toLocaleString()} ceiling`,
-          });
-        }
-      } else {
-        score += 35;
-      }
-
-      // Pick top 3-4 highest-weighted reasons
-      const reasons = candidateReasons
-        .sort((a, b) => b.weight - a.weight)
-        .slice(0, 4)
-        .map((r) => r.text);
-
-      return {
-        vehicle,
-        score,
-        matchPercentage: 0, // populated after sorting against top score
-        effectivePrice,
-        grantAmount,
-        annualFuelCost,
-        rapidTopUpMinutes,
-        reasons,
-      };
-    });
-
-    const sorted = scored.sort((a, b) => b.score - a.score);
-    const maxPossibleBaseline =
-      475 +
-      (towingNeed !== "none" ? 95 : 0) +
-      (preferAwd ? 55 : 0) +
-      (preferHeatPump ? 45 : 0) +
-      (preferV2l ? 45 : 0);
-
-    return sorted.slice(0, 4).map((item, idx) => {
-      const rawPct = Math.round((item.score / maxPossibleBaseline) * 100);
-      const matchPercentage = Math.min(
-        idx === 0 ? 98 : 95,
-        Math.max(72, rawPct)
-      );
-      return {
-        ...item,
-        matchPercentage,
-      };
-    });
-  }, [
-    vehicles,
-    buyingRoute,
-    clampedMaxPrice,
-    chargingAccess,
-    drivingPattern,
-    annualMileage,
-    spaceNeed,
-    bodyType,
-    towingNeed,
-    preferAwd,
-    preferHeatPump,
-    preferV2l,
-  ]);
+  const recommendations = useMemo(
+    () => scoreVehiclesForMatcher(vehicles, currentInput),
+    [vehicles, currentInput]
+  );
 
   const winner = recommendations[0];
   const runnersUp = recommendations.slice(1);
@@ -489,7 +173,7 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
     : "/compare";
 
   const steps = [
-    { id: 0, label: "1. Budget" },
+    { id: 0, label: "1. Budget & Tax" },
     { id: 1, label: "2. Charging" },
     { id: 2, label: "3. Journeys" },
     { id: 3, label: "4. Space" },
@@ -509,9 +193,9 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
               Find the Right EV for Your Life
             </h1>
             <p className="mt-3 max-w-2xl text-slate-400">
-              Answer five quick questions about your budget, home charging,
-              typical UK journeys and boot or towing needs. We’ll match you
-              against {vehicles.length} electric cars on sale in the UK.
+              Answer five real-world friction questions on budget &amp; BiK tax,
+              home charging, winter range, boot space and towing. We’ll rank all{" "}
+              {vehicles.length} UK electric cars for you.
             </p>
           </div>
 
@@ -560,16 +244,16 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
               <section className="space-y-4">
                 <div>
                   <h2 className="text-xl font-semibold text-white">
-                    Are you shopping New / Lease or Approved Used?
+                    How are you funding your next EV?
                   </h2>
                   <p className="text-sm text-slate-400">
-                    Used UK EVs offer massive value between £15k–£28k, while new
-                    cars unlock GOV.UK Electric Car Grants, salary sacrifice and
-                    full manufacturer warranties.
+                    Salary sacrifice &amp; company cars unlock 4% 2026/27 BiK tax
+                    and bundle the £440/yr VED supplement, while approved used
+                    avoids Year 1–2 depreciation.
                   </p>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-3">
                   <button
                     type="button"
                     onClick={() => handleBuyingRouteChange("new")}
@@ -580,11 +264,29 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                     }`}
                   >
                     <div className="font-semibold text-white">
-                      Brand New / Lease / Salary Sacrifice
+                      Brand New (Cash / PCP)
                     </div>
                     <div className="mt-1 text-xs text-slate-400">
-                      Filter by effective UK price (incl. GOV.UK grant where
-                      eligible) up to £{maxAvailablePrice.toLocaleString()}
+                      Applies GOV.UK Electric Car Grants (£1,500–£3,750) where
+                      eligible
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleBuyingRouteChange("salary-sacrifice")}
+                    className={`rounded-xl border p-4 text-left transition ${
+                      buyingRoute === "salary-sacrifice"
+                        ? "border-cyan-500 bg-cyan-500/10"
+                        : "border-slate-800 bg-slate-950/60 hover:border-slate-700"
+                    }`}
+                  >
+                    <div className="font-semibold text-white">
+                      Company Car / Salary Sacrifice
+                    </div>
+                    <div className="mt-1 text-xs text-slate-400">
+                      Filters by P11D list price with 4% BiK &amp; bundled
+                      insurance/VED
                     </div>
                   </button>
 
@@ -601,7 +303,7 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                       Approved Used / Nearly New
                     </div>
                     <div className="mt-1 text-xs text-slate-400">
-                      Filter by estimated UK used market prices
+                      Filter by estimated 2-year-old UK market prices
                     </div>
                   </button>
                 </div>
@@ -612,7 +314,13 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                       htmlFor="budget-slider"
                       className="text-sm font-medium text-slate-300"
                     >
-                      Maximum {buyingRoute === "used" ? "Used" : "New"} Budget
+                      Maximum{" "}
+                      {buyingRoute === "used"
+                        ? "Used"
+                        : buyingRoute === "salary-sacrifice"
+                          ? "P11D List"
+                          : "New"}{" "}
+                      Budget
                     </label>
                     <span className="text-lg font-bold text-cyan-400">
                       Up to £{clampedMaxPrice.toLocaleString()}
@@ -633,7 +341,7 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                   <div className="mt-2 flex flex-wrap gap-2">
                     {(buyingRoute === "used"
                       ? [18000, 24000, 30000, 40000]
-                      : [30000, 40000, 55000, maxAvailablePrice]
+                      : [35000, 49500, 60000, maxAvailablePrice]
                     ).map((preset) => (
                       <button
                         key={preset}
@@ -645,7 +353,9 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                             : "bg-slate-800 text-slate-300 hover:bg-slate-700"
                         }`}
                       >
-                        £{preset.toLocaleString()}
+                        {preset === 49500
+                          ? "£49.5k (Avoids £440 VED)"
+                          : `£${preset.toLocaleString()}`}
                       </button>
                     ))}
                   </div>
@@ -765,7 +475,7 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                     </label>
                     <p className="text-xs text-slate-400">
                       UK average is ~7,400 miles/yr — used to calculate your
-                      annual electricity spend.
+                      annual electricity &amp; 4-year TCO spend.
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -792,7 +502,7 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
               <section className="space-y-4">
                 <div>
                   <h2 className="text-xl font-semibold text-white">
-                    How much cabin & boot space do you need?
+                    How much cabin &amp; boot space do you need?
                   </h2>
                   <p className="text-sm text-slate-400">
                     Choose your practical size requirement, plus an optional
@@ -1038,15 +748,23 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                         🌡️ Heat Pump
                       </span>
                     )}
+                    {buyingRoute !== "salary-sacrifice" &&
+                      !winner.triggersExpensiveCarSupplement && (
+                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300">
+                          ✓ No £440 VED Supplement
+                        </span>
+                      )}
                   </div>
 
                   <div className="text-right">
                     <span className="text-xs uppercase tracking-wider text-slate-400">
                       {buyingRoute === "used"
                         ? "Est. Used Price"
-                        : winner.grantAmount > 0
-                          ? `Incl. £${winner.grantAmount.toLocaleString()} UK Grant`
-                          : "UK RRP"}
+                        : buyingRoute === "salary-sacrifice"
+                          ? "P11D List Price (4% BiK)"
+                          : winner.grantAmount > 0
+                            ? `Incl. £${winner.grantAmount.toLocaleString()} UK Grant`
+                            : "UK RRP"}
                     </span>
                     <div className="text-2xl font-bold text-white">
                       £{winner.effectivePrice.toLocaleString()}
@@ -1061,7 +779,7 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                   </span>
                 </h2>
 
-                <div className="mt-4 flex flex-wrap gap-4 text-sm font-medium">
+                <div className="mt-4 flex flex-wrap items-center gap-3 text-sm font-medium">
                   <Link
                     href={`/vehicles/${winner.vehicle.slug}?source=recommend`}
                     className="rounded-xl bg-cyan-500 px-4 py-2 text-slate-950 transition hover:bg-cyan-400"
@@ -1072,7 +790,7 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                     href={`/calculator?vehicle=${winner.vehicle.slug}`}
                     className="rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2 text-emerald-300 transition hover:border-emerald-500/50"
                   >
-                    Model Running Costs →
+                    Full 4-Year TCO &amp; BiK →
                   </Link>
                   {runnersUp[0] && (
                     <Link
@@ -1082,6 +800,15 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                       Compare vs {runnersUp[0].vehicle.model} →
                     </Link>
                   )}
+                  <button
+                    type="button"
+                    onClick={handleCopyShareLink}
+                    className="cursor-pointer rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-cyan-300 transition hover:bg-cyan-500/20"
+                  >
+                    {copiedShareLink
+                      ? "✓ Shareable Link Copied!"
+                      : "🔗 Share My Match"}
+                  </button>
                 </div>
 
                 {/* Key Real-World Metrics */}
@@ -1115,14 +842,18 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                   </div>
 
                   <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-                    <div className="text-xs text-slate-400">Est. Fuel/Yr</div>
+                    <div className="text-xs text-slate-400">
+                      Est. 4-Yr Net TCO
+                    </div>
                     <div className="mt-1 text-xl font-bold text-emerald-400">
-                      {winner.annualFuelCost !== null
-                        ? `£${winner.annualFuelCost}`
+                      {winner.fourYearMonthlyTco !== null
+                        ? `£${winner.fourYearMonthlyTco}/mo`
                         : "N/A"}
                     </div>
                     <div className="text-xs text-slate-400">
-                      {annualMileage.toLocaleString()} mi/yr
+                      {winner.annualFuelCost !== null
+                        ? `Incl. £${winner.annualFuelCost}/yr fuel`
+                        : `${annualMileage.toLocaleString()} mi/yr`}
                     </div>
                   </div>
 
@@ -1243,10 +974,10 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                               </span>
                             </div>
                             <div>
-                              <span className="text-slate-400">Fuel/yr: </span>
+                              <span className="text-slate-400">4-Yr TCO: </span>
                               <span className="font-semibold text-emerald-400">
-                                {item.annualFuelCost !== null
-                                  ? `£${item.annualFuelCost}`
+                                {item.fourYearMonthlyTco !== null
+                                  ? `£${item.fourYearMonthlyTco}/mo`
                                   : "N/A"}
                               </span>
                             </div>
@@ -1285,8 +1016,9 @@ export default function RecommendClient({ vehicles }: RecommendClientProps) {
                 No Exact Matches Under Those Constraints
               </h2>
               <p className="mx-auto mt-2 max-w-xl text-sm text-slate-300">
-                Try raising your budget ceiling, switching between New and
-                Approved Used, or relaxing the body style / towing weight filter.
+                Try raising your budget ceiling, switching between New, Salary
+                Sacrifice and Approved Used, or relaxing the body style / towing
+                weight filter.
               </p>
               <button
                 type="button"

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import WinterRangeChargeCard from "@/app/components/vehicles/WinterRangeChargeCard";
 
 import BackLink from "@/app/components/BackLink";
 import GrantPriceBlock from "@/app/components/vehicles/GrantPriceBlock";
@@ -22,8 +23,14 @@ import {
   getVehicleEfficiencySummary,
   VehicleEfficiencySummary,
 } from "@/app/lib/efficiency";
+import {
+  estimateEvKerbWeightKg,
+  evaluateCaravanOutfit,
+} from "@/app/lib/towingMatcher";
 import { buildCuratedComparePairs } from "@/app/lib/comparePairs";
 import { Vehicle } from "@/app/types/vehicle";
+
+const BENCHMARK_CARAVAN_MTPLM_KG = 1450;
 
 export async function generateMetadata({
   params,
@@ -268,6 +275,13 @@ async function VehicleContent({
               </Link>
 
               <Link
+                href={`/towing-matcher?vehicle=${vehicle.slug}`}
+                className="rounded-xl border border-slate-700 px-5 py-3 hover:bg-slate-800"
+              >
+                Check Caravan Match
+              </Link>
+
+              <Link
                 href={`/route-estimator?vehicle=${vehicle.slug}`}
                 className="rounded-xl border border-slate-700 px-5 py-3 hover:bg-slate-800"
               >
@@ -299,7 +313,7 @@ async function VehicleContent({
             </div>
           </section>
 
-          {/* Quick Facts */}
+                    {/* Quick Facts */}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <QuickFact
               label="Real Range"
@@ -353,6 +367,19 @@ async function VehicleContent({
               }
             />
           </div>
+
+          {/* Interactive UK Weather Range & 10–80% Charge Curve */}
+          <WinterRangeChargeCard
+            vehicle={vehicle}
+            efficiencySummary={efficiencySummary}
+          />
+
+          {/* EV Caravan & Towing Readiness */}
+          <CaravanTowingReadinessSection
+            vehicle={vehicle}
+            efficiencySummary={efficiencySummary}
+          />
+
 
           {/* Community Real-World Efficiency */}
           <CommunityEfficiencySection
@@ -579,6 +606,183 @@ export default function VehiclePage({
     <Suspense fallback={null}>
       <VehiclePageContent params={params} searchParams={searchParams} />
     </Suspense>
+  );
+}
+
+function CaravanTowingReadinessSection({
+  vehicle,
+  efficiencySummary,
+}: {
+  vehicle: Vehicle;
+  efficiencySummary: VehicleEfficiencySummary;
+}) {
+  const isTowRated = Boolean(vehicle.towLimit && vehicle.towLimit > 0);
+  const estKerbWeightKg = estimateEvKerbWeightKg(vehicle);
+  const recommended85Kg = Math.round(estKerbWeightKg * 0.85);
+
+  const benchmarkMatch = evaluateCaravanOutfit({
+    vehicle,
+    caravanMtplmKg: BENCHMARK_CARAVAN_MTPLM_KG,
+    experienceLevel: "novice-85",
+    efficiencySummary,
+  });
+
+  const statusBadge = !isTowRated
+    ? {
+        label: "Not Type-Approved for Towing",
+        classes:
+          "border-rose-500/30 bg-rose-500/10 text-rose-300",
+      }
+    : benchmarkMatch.isLegalTowLimit
+      ? {
+          label: `Rated up to ${benchmarkMatch.platedTowLimitKg.toLocaleString()} kg`,
+          classes:
+            "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+        }
+      : {
+          label: `Max ${benchmarkMatch.platedTowLimitKg.toLocaleString()} kg (Light / Folding Caravans)`,
+          classes:
+            "border-amber-500/30 bg-amber-500/10 text-amber-300",
+        };
+
+  return (
+    <section className="rounded-3xl border border-slate-800 bg-slate-900 p-6 lg:p-8">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-xl font-bold text-white">
+              EV Caravan &amp; Towing Readiness
+            </h2>
+            <span
+              className={`rounded-full border px-3 py-0.5 text-xs font-medium ${statusBadge.classes}`}
+            >
+              {statusBadge.label}
+            </span>
+          </div>
+          <p className="mt-1 text-sm text-slate-400">
+            UK braked tow rating, 85% kerbweight stability guideline, off-grid
+            V2L pitch power, and real-world motorway range benchmarked with a{" "}
+            {BENCHMARK_CARAVAN_MTPLM_KG.toLocaleString()} kg touring caravan.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            href={`/towing-matcher?vehicle=${vehicle.slug}`}
+            className="inline-flex shrink-0 items-center justify-center rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-cyan-700"
+          >
+            Match Your Caravan →
+          </Link>
+        </div>
+      </div>
+
+      {!isTowRated ? (
+        <div className="mt-6 flex flex-col justify-between gap-4 rounded-2xl border border-dashed border-slate-800 bg-slate-950/60 p-5 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-sm font-medium text-slate-200">
+              No UK braked towing capacity listed for the {vehicle.make}{" "}
+              {vehicle.model} {vehicle.variant}.
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              Fitting a towbar to pull a caravan or trailer on UK roads is not
+              permitted unless homologated on the vehicle&apos;s VIN plate.
+            </p>
+          </div>
+
+          <Link
+            href="/guide/best-electric-cars-for-towing"
+            className="inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-xs font-medium text-cyan-300 hover:bg-slate-800"
+          >
+            Browse Tow-Rated EVs →
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-6 space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {/* 1. Plated Tow Limit */}
+            <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4">
+              <div className="text-xs uppercase tracking-wide text-slate-400">
+                Plated Braked Limit
+              </div>
+              <div className="mt-1 text-2xl font-bold text-white">
+                {benchmarkMatch.platedTowLimitKg.toLocaleString()} kg
+              </div>
+              <div className="mt-1 text-xs text-slate-400">
+                {benchmarkMatch.isLegalTowLimit
+                  ? `+${benchmarkMatch.towLimitMarginKg.toLocaleString()} kg margin on 1,450 kg van`
+                  : `${Math.abs(benchmarkMatch.towLimitMarginKg).toLocaleString()} kg under 1,450 kg benchmark`}
+              </div>
+            </div>
+
+            {/* 2. Estimated Kerbweight & 85% Guideline */}
+            <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4">
+              <div className="text-xs uppercase tracking-wide text-slate-400">
+                85% Novice Guideline
+              </div>
+              <div className="mt-1 text-2xl font-bold text-cyan-400">
+                {recommended85Kg.toLocaleString()} kg
+              </div>
+              <div className="mt-1 text-xs text-slate-400">
+                Based on ~{estKerbWeightKg.toLocaleString()} kg est. kerbweight
+              </div>
+            </div>
+
+            {/* 3. Motorway Towing Range (1,450 kg) */}
+            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4">
+              <div className="text-xs uppercase tracking-wide text-emerald-300">
+                Est. Towing Range (1,450 kg)
+              </div>
+              <div className="mt-1 text-2xl font-bold text-emerald-400">
+                ~{benchmarkMatch.estimatedTowingRangeMiles} mi
+              </div>
+              <div className="mt-1 text-xs text-slate-300">
+                {benchmarkMatch.towingEfficiencyMiPerKwh.toFixed(2)} mi/kWh •{" "}
+                {benchmarkMatch.isCommunityTowingData
+                  ? `${benchmarkMatch.caravanSampleCount} driver log${benchmarkMatch.caravanSampleCount === 1 ? "" : "s"}`
+                  : `-${benchmarkMatch.rangeDropPercent}% vs solo`}
+              </div>
+            </div>
+
+            {/* 4. V2L & Pitch Readiness */}
+            <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4">
+              <div className="text-xs uppercase tracking-wide text-slate-400">
+                Off-Grid V2L &amp; Grip
+              </div>
+              <div className="mt-1 text-2xl font-bold text-white">
+                {vehicle.v2lCapable ? "V2L Ready" : "No V2L"}
+              </div>
+              <div className="mt-1 text-xs text-slate-400">
+                {vehicle.driveType ? `${vehicle.driveType} traction` : "2WD"}
+                {vehicle.torqueNm ? ` • ${vehicle.torqueNm} Nm` : ""}
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom summary strip & deep links */}
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-800/90 bg-slate-950/70 px-5 py-3.5 text-xs text-slate-300 sm:flex-row sm:items-center">
+            <p>
+              <strong className="text-white">1,450 kg Outfit Check:</strong>{" "}
+              {benchmarkMatch.verdictSummary} Rapid 10–80% stops add roughly{" "}
+              <strong className="text-cyan-300">
+                +{benchmarkMatch.milesAddedPer10to80Stop} towing miles
+              </strong>
+              {benchmarkMatch.charge10to80Mins
+                ? ` in ~${benchmarkMatch.charge10to80Mins} mins.`
+                : "."}
+            </p>
+
+            <div className="flex shrink-0 items-center gap-3">
+              <Link
+                href={`/towing-matcher?vehicle=${vehicle.slug}`}
+                className="font-semibold text-cyan-400 hover:text-cyan-300"
+              >
+                Enter Your Caravan MTPLM &amp; V5C Weight →
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
 
