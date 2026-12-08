@@ -37,6 +37,7 @@ interface AccountHeaderCardProps {
   pendingPoints: number;
   tier: string;
   isAdmin: boolean;
+  pendingAdminCount?: number;
   signOutAction: () => Promise<void>;
 }
 
@@ -47,6 +48,7 @@ export default function AccountHeaderCard({
   pendingPoints,
   tier,
   isAdmin,
+  pendingAdminCount,
   signOutAction,
 }: AccountHeaderCardProps) {
   const [displayName, setDisplayName] = useState(initialDisplayName);
@@ -153,10 +155,16 @@ export default function AccountHeaderCard({
           </Link>
           {isAdmin && (
             <Link
-              href="/admin/submissions"
-              className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 font-medium text-amber-300 transition hover:bg-amber-500/20"
+              href="/admin"
+              className="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 font-medium text-amber-300 transition hover:bg-amber-500/20"
             >
-              Admin Queue →
+              <span>Admin Dashboard →</span>
+              {typeof pendingAdminCount === "number" &&
+                pendingAdminCount > 0 && (
+                  <span className="rounded-full bg-amber-500/25 px-2 py-0.5 text-xs font-bold text-amber-200">
+                    {pendingAdminCount}
+                  </span>
+                )}
             </Link>
           )}
           <form action={signOutAction}>

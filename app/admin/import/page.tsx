@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { supabase } from "@/app/lib/supabase/client";
-import { useRouter } from "next/navigation";
 
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import SiteFooter from "@/app/components/layouts/SiteFooter";
@@ -88,7 +88,6 @@ function toNullableInt(value: unknown): number | null {
 }
 
 export default function VehicleImportPage() {
-  const router = useRouter();
   const [jsonText, setJsonText] = useState("");
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [validationResult, setValidationResult] = useState("");
@@ -139,7 +138,8 @@ export default function VehicleImportPage() {
 
       // Whitelist & normalise exact Postgres columns so unknown AI keys never break upsert
       const normalised = parsed.map((v, idx) => {
-        const slug = typeof v.slug === "string" ? v.slug.trim().toLowerCase() : "";
+        const slug =
+          typeof v.slug === "string" ? v.slug.trim().toLowerCase() : "";
         const make = typeof v.make === "string" ? v.make.trim() : "";
         const model = typeof v.model === "string" ? v.model.trim() : "";
         const variant = typeof v.variant === "string" ? v.variant.trim() : "";
@@ -329,22 +329,30 @@ export default function VehicleImportPage() {
 
   return (
     <SiteLayout>
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-8 flex items-center justify-between">
+      <div className="mx-auto max-w-7xl px-4 py-6">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-4xl font-bold">Vehicle JSON Import</h1>
 
-            <p className="text-slate-400">
+            <p className="mt-1 text-slate-400">
               Import one or many vehicles into GridMiles.
             </p>
           </div>
 
-          <button
-            onClick={() => router.push("/admin/vehicles")}
-            className="rounded-xl border border-slate-700 px-4 py-2 hover:bg-slate-800"
-          >
-            Back
-          </button>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/admin/vehicles"
+              className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-sm text-slate-300 transition hover:text-white"
+            >
+              View Vehicles
+            </Link>
+            <Link
+              href="/admin"
+              className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-sm text-slate-300 transition hover:text-white"
+            >
+              ← Back to Admin
+            </Link>
+          </div>
         </div>
 
         <div className="mb-4 flex items-center gap-4">

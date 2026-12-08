@@ -20,7 +20,8 @@ const TARIFFS: Record<
   smart: {
     label: "Smart EV Tariff (~6.5p/kWh)",
     pencePerKwh: 6.5,
-    description: "Overnight off-peak home charging (e.g. Intelligent Octopus Go / E.ON Next Drive Smart)",
+    description:
+      "Overnight off-peak home charging (e.g. Intelligent Octopus Go / E.ON Next Drive Smart)",
   },
   standard: {
     label: "Standard Home Cap (~26.3p/kWh)",
@@ -115,7 +116,9 @@ export default function CheapToRunClient({
 
           <div className="grid gap-4 text-sm leading-relaxed text-slate-300 md:grid-cols-3">
             <p>
-              <strong className="text-white">Efficiency (mi/kWh) is king:</strong>{" "}
+              <strong className="text-white">
+                Efficiency (mi/kWh) is king:
+              </strong>{" "}
               Lightweight, aerodynamic EVs achieving 4.3–5.0 mi/kWh use up to
               35% less electricity per mile than large, heavy SUVs.
             </p>
@@ -196,12 +199,12 @@ export default function CheapToRunClient({
             return (
               <Link
                 key={vehicle.slug}
-                href={`/vehicles/${vehicle.slug}?source=guide-cheapest`}
+                href={`/vehicles/${vehicle.slug}`}
                 className={`group rounded-3xl border border-slate-700 bg-slate-900 p-6 transition-all duration-200 hover:-translate-y-1 hover:border-cyan-500 hover:shadow-lg hover:shadow-cyan-950/20 ${
                   isHidden ? "hidden" : "block"
                 }`}
               >
-                                <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                   <div className="flex min-w-0 flex-1 items-start gap-4">
                     <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-300">
                       #{index + 1}
@@ -252,7 +255,6 @@ export default function CheapToRunClient({
                     )}
                   </div>
                 </div>
-
               </Link>
             );
           })}
@@ -273,6 +275,34 @@ export default function CheapToRunClient({
             </button>
           </div>
         )}
+
+        {/* Next-Step Tools CTA */}
+        <section className="mt-10 flex flex-col justify-between gap-4 rounded-3xl border border-slate-800 bg-slate-900 p-6 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-lg font-bold text-white">
+              Want to compare total 4-year ownership or salary sacrifice costs?
+            </h2>
+            <p className="mt-1 text-sm text-slate-400">
+              Factor in 4% 2026/27 BiK tax, £50k VED rules, insurance ratings and
+              your exact annual mileage.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/recommend"
+              className="rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-700"
+            >
+              Find Your Best EV Match →
+            </Link>
+            <Link
+              href="/company-car-bik"
+              className="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-800"
+            >
+              4-Year BiK &amp; TCO Matrix
+            </Link>
+          </div>
+        </section>
 
         <SiteFooter />
       </div>

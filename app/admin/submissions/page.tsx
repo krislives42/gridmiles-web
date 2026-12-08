@@ -273,7 +273,7 @@ export default function AdminSubmissionsPage() {
             </p>
           </div>
           <Link
-            href="/admin/vehicles"
+            href="/admin"
             className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-sm text-slate-300 hover:text-white"
           >
             ← Back to Admin
