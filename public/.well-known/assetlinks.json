@@ -1,12 +1,8 @@
-[
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "uk.co.gridmiles.app",
-      "sha256_cert_fingerprints": [
-        "PASTE_YOUR_SHA256_FINGERPRINT_FROM_PWABUILDER_HERE"
-      ]
-    }
-  }
-]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "uk.co.gridmiles.app",
+        "sha256_cert_fingerprints": ["50:94:B7:9E:AB:14:D3:10:57:B8:26:06:FA:3B:9D:D5:70:CE:C4:0C:B4:40:FF:33:68:E2:15:0E:65:66:75:65"]
+      }
+    }]
