@@ -1,2 +1,2 @@
 INDEXNOW_KEY=03c71ca02a2d5f3e79b6293cc081ecf7
-CRON_SECRET=d7251c4e70df790bc907ec1448ccdbc1
+CRON_SECRET=any_random_secret_string
