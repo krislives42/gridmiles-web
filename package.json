@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node -e \"if (process.env.VERCEL_ENV === 'production') { fetch('https://www.gridmiles.co.uk/api/indexnow', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.CRON_SECRET } }).catch(console.error); }\"",
     "start": "next start",
     "lint": "eslint",
     "import-vehicles": "tsx scripts/importVehicles.ts"
