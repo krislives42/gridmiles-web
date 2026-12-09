@@ -1,2 +1,1 @@
-INDEXNOW_KEY=03c71ca02a2d5f3e79b6293cc081ecf7
-CRON_SECRET=any_random_secret_string
+03c71ca02a2d5f3e79b6293cc081ecf7
