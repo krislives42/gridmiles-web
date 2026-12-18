@@ -7,13 +7,34 @@ import SiteLayout from "@/app/components/layouts/SiteLayout";
 export const metadata: Metadata = {
   title: "EV Buying & Ownership Guides | GridMiles",
   description:
-    "Explore EV ownership guides covering towing, range, rapid charging, family practicality, city driving, VED tax rules and running costs. Independent electric vehicle research from GridMiles.",
+    "Explore EV ownership guides covering UK EV electricity tariffs, towing, range, rapid charging, family practicality, city driving, VED tax rules and running costs.",
   alternates: {
     canonical: "https://www.gridmiles.co.uk/guide",
   },
 };
 
 const guides = [
+   {
+    title: "Best UK EV Electricity Tariffs",
+    description:
+      "Compare live UK smart EV tariffs by off-peak night rate, daytime peak rate, standing charge and estimated annual charging cost.",
+    href: "/guide/ev-tariffs",
+    icon: "🔌",
+  },
+  {
+  title: "EV Charging Without a Driveway",
+  description:
+    "How to use cross-pavement gullies, claim the £500 OZEV on-street grant, and navigate England's October 2026 permitted development rules.",
+  href: "/guide/ev-charging-without-a-driveway",
+  icon: "🛤️",
+},
+{
+  title: "EV BiK Tax & Salary Sacrifice Guide",
+  description:
+    "Confirmed UK electric company car BiK rates from 2026/27 (4%) to 2030/31 (10%), PHEV tax changes, and an interactive tax estimator.",
+  href: "/guide/company-car-bik-salary-sacrifice",
+  icon: "💼",
+},
   {
   title: "UK Electric Car Grant Eligible EVs",
   description:

@@ -5,6 +5,10 @@ import Link from "next/link";
 
 import SiteFooter from "@/app/components/layouts/SiteFooter";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
+import GuideCompareBar, {
+  GuideCompareButton,
+  useGuideCompare,
+} from "@/app/components/guides/GuideCompareBar";
 import { Vehicle } from "@/app/types/vehicle";
 
 type CheapToRunClientProps = {
@@ -45,6 +49,9 @@ export default function CheapToRunClient({
   const [underVedThreshold, setUnderVedThreshold] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
+  const { selectedSlugs, selectedVehicles, toggleCompare, clearCompare } =
+    useGuideCompare(vehicles);
+
   const activeTariff = TARIFFS[tariff];
 
   const efficientVehicles = vehicles
@@ -55,7 +62,6 @@ export default function CheapToRunClient({
     })
     .map((vehicle) => {
       const efficiency = vehicle.efficiency!;
-      // Cost per mile in pence (including ~10% AC/DC charging losses)
       const pencePerMile = (activeTariff.pencePerKwh / efficiency) * 1.1;
       const annualCost = Math.round(
         (ASSUMED_ANNUAL_MILES * pencePerMile) / 100
@@ -83,7 +89,7 @@ export default function CheapToRunClient({
 
   return (
     <SiteLayout>
-      <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 pb-28">
         {/* Header */}
         <div className="mb-8">
           <Link
@@ -108,7 +114,7 @@ export default function CheapToRunClient({
           </p>
         </div>
 
-        {/* Moved-up Editorial Explainer Box */}
+        {/* Editorial Explainer Box */}
         <section className="mb-8 rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
           <h2 className="mb-3 text-lg font-bold text-white">
             What Makes an EV Cheap to Run in the UK?
@@ -125,16 +131,15 @@ export default function CheapToRunClient({
 
             <p>
               <strong className="text-white">Tariffs multiply savings:</strong>{" "}
-              Charging overnight at ~6.5p/kWh costs under 2p per mile—less
-              than a tenth of the cost of relying solely on 79p/kWh rapid
-              chargers.
+              Charging overnight at ~6.5p/kWh costs under 2p per mile—less than
+              a tenth of the cost of relying solely on 79p/kWh rapid chargers.
             </p>
 
             <p>
               <strong className="text-white">Watch the £50k VED cliff:</strong>{" "}
               Zero-emission cars with a UK list price above £50,000 attract the
-              Expensive Car Supplement from years 2 to 6, adding hundreds a
-              year to tax.
+              Expensive Car Supplement from years 2 to 6, adding hundreds a year
+              to tax.
             </p>
           </div>
         </section>
@@ -191,68 +196,78 @@ export default function CheapToRunClient({
           </p>
         </div>
 
-        {/* Ranked Vehicle List (all rendered in DOM for SEO; overflow hidden via CSS) */}
+        {/* Ranked Vehicle List */}
         <div className="grid gap-4">
           {efficientVehicles.map((vehicle, index) => {
             const isHidden = !showAll && index >= INITIAL_VISIBLE_COUNT;
+            const isSelected = selectedSlugs.includes(vehicle.slug);
 
             return (
               <Link
                 key={vehicle.slug}
-                href={`/vehicles/${vehicle.slug}`}
-                className={`group rounded-3xl border border-slate-700 bg-slate-900 p-6 transition-all duration-200 hover:-translate-y-1 hover:border-cyan-500 hover:shadow-lg hover:shadow-cyan-950/20 ${
-                  isHidden ? "hidden" : "block"
-                }`}
+                href={`/vehicles/${vehicle.slug}?source=guide-cheap-to-run`}
+                className={`group rounded-3xl border p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-950/20 ${
+                  isSelected
+                    ? "border-cyan-400 bg-cyan-950/20"
+                    : "border-slate-700 bg-slate-900 hover:border-cyan-500"
+                } ${isHidden ? "hidden" : "block"}`}
               >
-                <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-                  <div className="flex min-w-0 flex-1 items-start gap-4">
-                    <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-300">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="flex min-w-0 items-start gap-3.5">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-300">
                       #{index + 1}
                     </span>
 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-2xl font-bold transition-colors group-hover:text-cyan-400">
+                        <h2 className="text-xl font-bold leading-tight transition-colors group-hover:text-cyan-400">
                           {vehicle.make} {vehicle.model}
                         </h2>
 
                         {(vehicle.efficiency ?? 0) >= 4.5 && (
-                          <span className="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+                          <span className="whitespace-nowrap rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
                             Ultra-Efficient
                           </span>
                         )}
                       </div>
 
-                      <p className="truncate text-slate-400">
+                      <p className="mt-0.5 truncate text-sm text-slate-400">
                         {vehicle.variant}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-2.5 lg:shrink-0 lg:flex-nowrap lg:justify-end">
-                    <span className="min-w-[115px] whitespace-nowrap rounded-full bg-cyan-600 px-3.5 py-1 text-center text-sm font-semibold text-white">
+                  <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap">
+                    <span className="w-[96px] whitespace-nowrap rounded-full bg-cyan-600 px-2.5 py-1 text-center text-xs font-semibold text-white">
                       {vehicle.efficiency} mi/kWh
                     </span>
 
-                    <span className="min-w-[115px] whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-center text-sm font-semibold text-emerald-300">
-                      {vehicle.pencePerMile}p / mile
+                    <span className="w-[96px] whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-center text-xs font-semibold text-emerald-300">
+                      {vehicle.pencePerMile}p / mi
                     </span>
 
-                    <span className="min-w-[105px] whitespace-nowrap rounded-full bg-slate-800 px-3.5 py-1 text-center text-sm text-slate-200">
+                    <span className="w-[88px] whitespace-nowrap rounded-full bg-slate-800 px-2.5 py-1 text-center text-xs text-slate-200">
                       ~£{vehicle.annualCost}/yr
                     </span>
 
                     {vehicle.rangeReal && (
-                      <span className="min-w-[115px] whitespace-nowrap rounded-full bg-slate-800 px-3.5 py-1 text-center text-sm">
-                        {vehicle.rangeReal} mi Range
+                      <span className="w-[96px] whitespace-nowrap rounded-full bg-slate-800 px-2.5 py-1 text-center text-xs">
+                        {vehicle.rangeReal} mi range
                       </span>
                     )}
 
                     {vehicle.price && (
-                      <span className="min-w-[100px] whitespace-nowrap rounded-full bg-slate-800 px-3.5 py-1 text-center text-sm">
+                      <span className="w-[88px] whitespace-nowrap rounded-full bg-slate-800 px-2.5 py-1 text-center text-xs font-medium text-white">
                         £{vehicle.price.toLocaleString()}
                       </span>
                     )}
+
+                    <GuideCompareButton
+                      isSelected={isSelected}
+                      onToggle={(e: React.MouseEvent<HTMLButtonElement>) =>
+                        toggleCompare(e, vehicle.slug)
+                      }
+                    />
                   </div>
                 </div>
               </Link>
@@ -280,32 +295,37 @@ export default function CheapToRunClient({
         <section className="mt-10 flex flex-col justify-between gap-4 rounded-3xl border border-slate-800 bg-slate-900 p-6 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-lg font-bold text-white">
-              Want to compare total 4-year ownership or salary sacrifice costs?
+              Want to plug in your own mileage and live UK electricity tariff?
             </h2>
             <p className="mt-1 text-sm text-slate-400">
-              Factor in 4% 2026/27 BiK tax, £50k VED rules, insurance ratings and
-              your exact annual mileage.
+              Use the Cost Calculator for exact tariff comparisons, or check
+              2026/27 4% BiK company car tax.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-3">
             <Link
-              href="/recommend"
+              href="/calculator"
               className="rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-700"
             >
-              Find Your Best EV Match →
+              Open Cost Calculator →
             </Link>
             <Link
-              href="/company-car-bik"
+              href="/guide/ev-tariffs"
               className="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-800"
             >
-              4-Year BiK &amp; TCO Matrix
+              Live EV Tariffs
             </Link>
           </div>
         </section>
 
         <SiteFooter />
       </div>
+
+      <GuideCompareBar
+        selectedVehicles={selectedVehicles}
+        onClear={clearCompare}
+      />
     </SiteLayout>
   );
 }

@@ -5,6 +5,10 @@ import Link from "next/link";
 
 import SiteFooter from "@/app/components/layouts/SiteFooter";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
+import GuideCompareBar, {
+  GuideCompareButton,
+  useGuideCompare,
+} from "@/app/components/guides/GuideCompareBar";
 import {
   getEffectivePurchasePrice,
   getElectricCarGrantAmount,
@@ -26,6 +30,9 @@ export default function ElectricCarGrantClient({
   const [bandFilter, setBandFilter] = useState<BandFilter>("all");
   const [sortMode, setSortMode] = useState<SortMode>("effective-price");
   const [showAll, setShowAll] = useState(false);
+
+  const { selectedSlugs, selectedVehicles, toggleCompare, clearCompare } =
+    useGuideCompare(vehicles);
 
   const grantVehicles = vehicles
     .filter((vehicle) => {
@@ -61,7 +68,6 @@ export default function ElectricCarGrantClient({
         const bRatio = (b.rangeReal ?? 0) / Math.max(b.effectivePrice ?? 1, 1);
         return bRatio - aRatio;
       }
-      // Default: lowest price after grant
       return (a.effectivePrice ?? 999999) - (b.effectivePrice ?? 999999);
     });
 
@@ -85,7 +91,7 @@ export default function ElectricCarGrantClient({
 
   return (
     <SiteLayout>
-      <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 pb-28">
         {/* Header */}
         <div className="mb-8">
           <Link
@@ -96,11 +102,11 @@ export default function ElectricCarGrantClient({
           </Link>
 
           <p className="text-sm font-medium uppercase tracking-wider text-cyan-400">
-            EV Grants & Incentives
+            EV Grants &amp; Incentives
           </p>
 
           <h1 className="mt-2 mb-4 text-4xl font-bold lg:text-5xl">
-            UK Electric Car Grant Eligible EVs (£3,750 & £1,500 Off)
+            UK Electric Car Grant Eligible EVs (£3,750 &amp; £1,500 Off)
           </h1>
 
           <p className="max-w-3xl text-lg text-slate-300">
@@ -110,7 +116,7 @@ export default function ElectricCarGrantClient({
           </p>
         </div>
 
-        {/* Moved-up Editorial Explainer Box */}
+        {/* Editorial Explainer Box */}
         <section className="mb-8 rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
           <h2 className="mb-3 text-lg font-bold text-white">
             How the UK Electric Car Grant Works
@@ -119,9 +125,9 @@ export default function ElectricCarGrantClient({
           <div className="grid gap-4 text-sm leading-relaxed text-slate-300 md:grid-cols-3">
             <p>
               <strong className="text-white">Band 1 (£3,750 off):</strong>{" "}
-              Awarded to approved new EVs meeting the highest manufacturing
-              and battery sustainability standards, priced at £37,000 or less
-              before the grant.
+              Awarded to approved new EVs meeting the highest manufacturing and
+              battery sustainability standards, priced at £37,000 or less before
+              the grant.
             </p>
 
             <p>
@@ -149,7 +155,8 @@ export default function ElectricCarGrantClient({
                 onClick={() => handleBandChange("all")}
                 className={chipClass(bandFilter === "all")}
               >
-                All Grant-Eligible EVs ({vehicles.filter((v) => v.electricCarGrantBand).length})
+                All Grant-Eligible EVs (
+                {vehicles.filter((v) => v.electricCarGrantBand).length})
               </button>
 
               <button
@@ -210,71 +217,79 @@ export default function ElectricCarGrantClient({
           <div className="grid gap-4">
             {grantVehicles.map((vehicle, index) => {
               const isHidden = !showAll && index >= INITIAL_VISIBLE_COUNT;
+              const isSelected = selectedSlugs.includes(vehicle.slug);
               const isBand1 = vehicle.electricCarGrantBand === "band1";
 
               return (
                 <Link
                   key={vehicle.slug}
                   href={`/vehicles/${vehicle.slug}?source=guide-grant`}
-                  className={`group rounded-3xl border border-slate-700 bg-slate-900 p-6 transition-all duration-200 hover:-translate-y-1 hover:border-cyan-500 hover:shadow-lg hover:shadow-cyan-950/20 ${
-                    isHidden ? "hidden" : "block"
-                  }`}
+                  className={`group rounded-3xl border p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-950/20 ${
+                    isSelected
+                      ? "border-cyan-400 bg-cyan-950/20"
+                      : "border-slate-700 bg-slate-900 hover:border-cyan-500"
+                  } ${isHidden ? "hidden" : "block"}`}
                 >
-                  <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-                    <div className="flex min-w-0 flex-1 items-start gap-4">
-                      <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-300">
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex min-w-0 items-start gap-3.5">
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-300">
                         #{index + 1}
                       </span>
 
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="text-2xl font-bold transition-colors group-hover:text-cyan-400">
+                          <h2 className="text-xl font-bold leading-tight transition-colors group-hover:text-cyan-400">
                             {vehicle.make} {vehicle.model}
                           </h2>
 
                           <span
-                            className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                            className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                               isBand1
                                 ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
                                 : "border-cyan-500/40 bg-cyan-500/15 text-cyan-300"
                             }`}
                           >
-                            {isBand1
-                              ? "Band 1: -£3,750"
-                              : "Band 2: -£1,500"}
+                            {isBand1 ? "Band 1: -£3,750" : "Band 2: -£1,500"}
                           </span>
                         </div>
 
-                        <p className="truncate text-slate-400">
+                        <p className="mt-0.5 truncate text-sm text-slate-400">
                           {vehicle.variant}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-2.5 lg:shrink-0 lg:flex-nowrap lg:justify-end">
+                    <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap">
                       {vehicle.effectivePrice !== null && (
-                        <span className="min-w-[130px] whitespace-nowrap rounded-full bg-emerald-600 px-3.5 py-1 text-center text-sm font-semibold text-white">
-                          £{vehicle.effectivePrice.toLocaleString()} After Grant
+                        <span className="w-[140px] whitespace-nowrap rounded-full bg-emerald-600 px-3 py-1 text-center text-xs font-semibold text-white">
+                          £{vehicle.effectivePrice.toLocaleString()} after grant
                         </span>
                       )}
 
                       {vehicle.price !== null && (
-                        <span className="min-w-[105px] whitespace-nowrap rounded-full bg-slate-800 px-3.5 py-1 text-center text-sm text-slate-400 line-through">
+                        <span className="w-[88px] whitespace-nowrap rounded-full bg-slate-800 px-2.5 py-1 text-center text-xs text-slate-400 line-through">
                           £{vehicle.price.toLocaleString()}
                         </span>
                       )}
 
                       {vehicle.rangeReal && (
-                        <span className="min-w-[115px] whitespace-nowrap rounded-full bg-slate-800 px-3.5 py-1 text-center text-sm">
-                          {vehicle.rangeReal} mi Range
+                        <span className="w-[96px] whitespace-nowrap rounded-full bg-slate-800 px-2.5 py-1 text-center text-xs">
+                          {vehicle.rangeReal} mi range
                         </span>
                       )}
 
                       {vehicle.efficiency && (
-                        <span className="min-w-[110px] whitespace-nowrap rounded-full bg-slate-800 px-3.5 py-1 text-center text-sm">
+                        <span className="w-[92px] whitespace-nowrap rounded-full bg-slate-800 px-2.5 py-1 text-center text-xs">
                           {vehicle.efficiency} mi/kWh
                         </span>
                       )}
+
+                      <GuideCompareButton
+                        isSelected={isSelected}
+                        onToggle={(e: React.MouseEvent<HTMLButtonElement>) =>
+                          toggleCompare(e, vehicle.slug)
+                        }
+                      />
                     </div>
                   </div>
                 </Link>
@@ -311,8 +326,41 @@ export default function ElectricCarGrantClient({
           </div>
         )}
 
+        {/* Next-Step Tools CTA */}
+        <section className="mt-10 flex flex-col justify-between gap-4 rounded-3xl border border-slate-800 bg-slate-900 p-6 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-lg font-bold text-white">
+              Stack the car grant with up to £500 off a home charger
+            </h2>
+            <p className="mt-1 text-sm text-slate-400">
+              If you rent, live in a flat, or use a cross-pavement gully, see
+              how much faster your EV pays back with the Cost Calculator.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/calculator"
+              className="rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-700"
+            >
+              Open Cost Calculator →
+            </Link>
+            <Link
+              href="/guide/ev-charging-without-a-driveway"
+              className="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-800"
+            >
+              £500 Charger Grant
+            </Link>
+          </div>
+        </section>
+
         <SiteFooter />
       </div>
+
+      <GuideCompareBar
+        selectedVehicles={selectedVehicles}
+        onClear={clearCompare}
+      />
     </SiteLayout>
   );
 }

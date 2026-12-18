@@ -5,6 +5,11 @@ import Link from "next/link";
 
 import SiteFooter from "@/app/components/layouts/SiteFooter";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
+import GuideCompareBar, {
+  GuideCompareButton,
+  useGuideCompare,
+} from "@/app/components/guides/GuideCompareBar";
+
 import { Vehicle } from "@/app/types/vehicle";
 
 type BestTowingClientProps = {
@@ -51,6 +56,9 @@ export default function BestTowingClient({ vehicles }: BestTowingClientProps) {
   const [v2lOnly, setV2lOnly] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
+  const { selectedSlugs, selectedVehicles, toggleCompare, clearCompare } =
+    useGuideCompare(vehicles);
+
   const towingVehicles = vehicles
     .filter((vehicle) => {
       if ((vehicle.towLimit ?? 0) < towWeight) return false;
@@ -61,12 +69,15 @@ export default function BestTowingClient({ vehicles }: BestTowingClientProps) {
     .map((vehicle) => {
       const baseRange = vehicle.rangeReal ?? 0;
 
-      let towingFactor = 0.65;
-      if (towWeight <= 750) towingFactor = 0.85;
-      else if (towWeight <= 1000) towingFactor = 0.8;
-      else if (towWeight <= 1500) towingFactor = 0.7;
-      else if (towWeight <= 2000) towingFactor = 0.6;
-      else towingFactor = 0.5;
+      let towingFactor = 0.55; // default ~45% loss
+      if (towWeight <= 750) towingFactor = 0.78;       // ~22% loss (light utility trailer)
+      else if (towWeight <= 1000) towingFactor = 0.68; // ~32% loss (small caravan / trailer)
+      else if (towWeight <= 1250) towingFactor = 0.58; // ~42% loss (lightweight caravan)
+      else if (towWeight <= 1500) towingFactor = 0.5;  // ~50% loss (standard tourer)
+      else if (towWeight <= 1600) towingFactor = 0.48; // ~52% loss (family tourer)
+      else if (towWeight <= 1800) towingFactor = 0.46; // ~54% loss (large tourer)
+      else if (towWeight <= 2000) towingFactor = 0.44; // ~56% loss (heavy / twin-axle)
+      else towingFactor = 0.4;                         // ~60% loss (2,500 kg max)
 
       return {
         ...vehicle,
@@ -96,7 +107,7 @@ export default function BestTowingClient({ vehicles }: BestTowingClientProps) {
 
   return (
     <SiteLayout>
-      <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 pb-28">
         {/* Header */}
         <div className="mb-8">
           <Link
@@ -145,7 +156,7 @@ export default function BestTowingClient({ vehicles }: BestTowingClientProps) {
           </Link>
         </div>
 
-        {/* Moved-up Editorial Explainer Box */}
+        {/* Editorial Explainer Box */}
         <section className="mb-8 rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
           <h2 className="mb-3 text-lg font-bold text-white">
             What Makes a Great Electric Tow Car?
@@ -154,15 +165,16 @@ export default function BestTowingClient({ vehicles }: BestTowingClientProps) {
           <div className="grid gap-4 text-sm leading-relaxed text-slate-300 md:grid-cols-3">
             <p>
               <strong className="text-white">Aerodynamics beat weight:</strong>{" "}
-              A tall touring caravan typically cuts solo EV range by 35–45% at
+              A tall touring caravan typically cuts solo EV range by 45–55% at
               60 mph due to frontal wind drag, whereas a low flatbed trailer
               usually trims only 15–20%.
             </p>
 
             <p>
               <strong className="text-white">Rapid charging is crucial:</strong>{" "}
-              With shorter legs between stops (often 110–150 miles), fast
-              10–80% DC charging gets you hitched back up and moving quickly.
+              With shorter legs between stops (often 100–140 miles with a
+              15–20% buffer), fast 10–80% DC charging gets you hitched back up
+              and moving quickly.
             </p>
 
             <p>
@@ -244,63 +256,73 @@ export default function BestTowingClient({ vehicles }: BestTowingClientProps) {
           <div className="grid gap-4">
             {towingVehicles.map((vehicle, index) => {
               const isHidden = !showAll && index >= INITIAL_VISIBLE_COUNT;
+              const isSelected = selectedSlugs.includes(vehicle.slug);
 
               return (
                 <Link
                   key={vehicle.slug}
                   href={`/vehicles/${vehicle.slug}?source=towing-guide`}
-                  className={`group rounded-3xl border border-slate-700 bg-slate-900 p-6 transition-all duration-200 hover:-translate-y-1 hover:border-cyan-500 hover:shadow-lg hover:shadow-cyan-950/20 ${
-                    isHidden ? "hidden" : "block"
-                  }`}
+                  className={`group rounded-3xl border p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-950/20 ${
+                    isSelected
+                      ? "border-cyan-400 bg-cyan-950/20"
+                      : "border-slate-700 bg-slate-900 hover:border-cyan-500"
+                  } ${isHidden ? "hidden" : "block"}`}
                 >
-                  <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-                    <div className="flex items-start gap-4">
-                      <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-300">
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    {/* Left: Rank + Make/Model + Variant */}
+                    <div className="flex min-w-0 items-start gap-3.5">
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-300">
                         #{index + 1}
                       </span>
 
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <h2 className="text-2xl font-bold transition-colors group-hover:text-cyan-400">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-xl font-bold leading-tight transition-colors group-hover:text-cyan-400">
                             {vehicle.make} {vehicle.model}
                           </h2>
 
                           {vehicle.tier && (
                             <span
-                              className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${vehicle.tier.badgeClass}`}
+                              className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold ${vehicle.tier.badgeClass}`}
                             >
                               {vehicle.tier.label}
                             </span>
                           )}
 
                           {vehicle.v2lCapable && (
-                            <span className="rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-medium text-cyan-300">
-                              ⚡ V2L Ready
+                            <span className="whitespace-nowrap rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 text-[11px] font-medium text-cyan-300">
+                              ⚡ V2L
                             </span>
                           )}
                         </div>
 
-                        <p className="text-slate-400">{vehicle.variant}</p>
+                        <p className="mt-0.5 truncate text-sm text-slate-400">
+                          {vehicle.variant}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-2.5">
-                      <span className="min-w-[185px] rounded-full bg-cyan-600 px-4 py-1 text-center text-sm font-semibold text-white">
-                        ~{vehicle.estimatedTowingRange} mi Towing Range
+                    {/* Right: Stat pills + Compare button locked on one aligned row on desktop */}
+                    <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap">
+                      <span
+                        title="Estimated full-charge range (100%–0%). Plan stops every 100–140 miles with a 15–20% buffer."
+                        className="w-[155px] whitespace-nowrap rounded-full bg-cyan-600 px-3 py-1 text-center text-xs font-semibold text-white"
+                      >
+                        est. {vehicle.estimatedTowingRange} mi range
                       </span>
 
-                      <span className="min-w-[140px] rounded-full bg-slate-800 px-3 py-1 text-center text-sm font-medium text-white">
-                        {(vehicle.towLimit ?? 0).toLocaleString()} kg Tow Limit
+                      <span className="w-[115px] whitespace-nowrap rounded-full bg-slate-800 px-2.5 py-1 text-center text-xs font-medium text-white">
+                        {(vehicle.towLimit ?? 0).toLocaleString()} kg limit
                       </span>
 
                       {vehicle.driveType && (
-                        <span className="min-w-[75px] rounded-full bg-slate-800 px-3 py-1 text-center text-sm">
+                        <span className="w-[54px] whitespace-nowrap rounded-full bg-slate-800 px-2 py-1 text-center text-xs">
                           {vehicle.driveType}
                         </span>
                       )}
 
                       {vehicle.dcCharge && (
-                        <span className="min-w-[115px] rounded-full bg-slate-800 px-3 py-1 text-center text-sm">
+                        <span className="w-[96px] whitespace-nowrap rounded-full bg-slate-800 px-2.5 py-1 text-center text-xs">
                           {vehicle.dcCharge} kW
                           {vehicle.charging10to80Mins
                             ? ` (${vehicle.charging10to80Mins}m)`
@@ -309,10 +331,17 @@ export default function BestTowingClient({ vehicles }: BestTowingClientProps) {
                       )}
 
                       {vehicle.efficiency && (
-                        <span className="min-w-[115px] rounded-full bg-slate-800 px-3 py-1 text-center text-sm">
+                        <span className="w-[88px] whitespace-nowrap rounded-full bg-slate-800 px-2.5 py-1 text-center text-xs">
                           {vehicle.efficiency} mi/kWh
                         </span>
                       )}
+
+                      <GuideCompareButton
+  isSelected={isSelected}
+  onToggle={(e: React.MouseEvent<HTMLButtonElement>) =>
+    toggleCompare(e, vehicle.slug)
+  }
+/>
                     </div>
                   </div>
                 </Link>
@@ -325,7 +354,8 @@ export default function BestTowingClient({ vehicles }: BestTowingClientProps) {
               No EVs Match Those Towing Filters
             </h2>
             <p className="mt-2 text-sm text-slate-300">
-              Try lowering the minimum tow weight or unchecking AWD / V2L filters.
+              Try lowering the minimum tow weight or unchecking AWD / V2L
+              filters.
             </p>
           </div>
         )}
@@ -348,6 +378,11 @@ export default function BestTowingClient({ vehicles }: BestTowingClientProps) {
 
         <SiteFooter />
       </div>
+
+      <GuideCompareBar
+        selectedVehicles={selectedVehicles}
+        onClear={clearCompare}
+      />
     </SiteLayout>
   );
 }
