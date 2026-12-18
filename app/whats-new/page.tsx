@@ -29,9 +29,136 @@ export default function WhatsNewPage() {
           </div>
 
           <div className="space-y-8">
+            <section className="rounded-2xl border border-cyan-500/30 bg-cyan-500/10 p-8">
+              <div className="mb-3 text-sm font-semibold text-cyan-400">
+                DECEMBER 2026 — MAJOR UPDATE
+              </div>
+
+              <h2 className="mb-4 text-3xl font-bold">
+                Dual-Mode Cost Calculator, Live UK Tariffs, Home Chargers &amp;
+                £500 OZEV Grant
+              </h2>
+
+              <p className="mb-4 text-slate-300">
+                We&apos;ve rebuilt the GridMiles Cost of Ownership Calculator
+                around the two questions UK drivers ask most: &ldquo;What will
+                an EV actually cost me to run?&rdquo; and &ldquo;Should I stay
+                on my renewal tariff or switch?&rdquo;
+              </p>
+
+              <div className="mb-6 rounded-xl border border-slate-800 bg-slate-950/50 p-5">
+                <div className="grid gap-4 md:grid-cols-4">
+                  <div>
+                    <div className="text-2xl font-bold text-cyan-400">
+                      2 Modes
+                    </div>
+                    <div className="text-sm text-slate-400">
+                      Explore vs. Renewal
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-2xl font-bold text-cyan-400">Live</div>
+                    <div className="text-sm text-slate-400">
+                      UK Tariff Database
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-2xl font-bold text-cyan-400">£500</div>
+                    <div className="text-sm text-slate-400">
+                      OZEV Grant Support
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-2xl font-bold text-cyan-400">
+                      Member
+                    </div>
+                    <div className="text-sm text-slate-400">
+                      Tesla Supercharger Rates
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <ul className="mb-4 space-y-2 text-slate-300">
+                <li>
+                  • Added two dedicated calculator modes:{" "}
+                  <strong className="text-white">
+                    Buying / Exploring an EV
+                  </strong>{" "}
+                  (petrol comparison, charger install &amp; grant) and{" "}
+                  <strong className="text-white">
+                    Tariff Renewal / Existing EV
+                  </strong>{" "}
+                  (paste your renewal quote to see Stay vs. Switch)
+                </li>
+                <li>
+                  • Moved all UK EV tariffs and home charger install pricing
+                  into a live database for faster, more accurate rate updates
+                </li>
+                <li>
+                  • Added amortised 7kW home charger installation modelling with
+                  compatible charger suggestions tied to your chosen tariff and
+                  a payback estimate vs. public rapid charging
+                </li>
+                <li>
+                  • Added support for the{" "}
+                  <strong className="text-white">
+                    UK £500 EV Chargepoint Grant
+                  </strong>{" "}
+                  (75% off up to £500 for renters, shared ownership, flat owners
+                  &amp; on-street cross-pavement gullies)
+                </li>
+                <li>
+                  • Added an optional toggle to include{" "}
+                  <strong className="text-white">
+                    non-EV household electricity &amp; standing charges
+                  </strong>{" "}
+                  so low overnight rates don&apos;t hide expensive daytime rates
+                </li>
+                <li>
+                  • Added automatic{" "}
+                  <strong className="text-white">
+                    Tesla Supercharger member pricing
+                  </strong>{" "}
+                  detection whenever you select a Tesla model
+                </li>
+                <li>
+                  • Launched dedicated running cost pages for every EV and every
+                  UK tariff, plus a new Running Costs FAQ
+                </li>
+                <li>
+                  • Brought the Cost of Ownership Calculator to the forefront on
+                  the GridMiles homepage
+                </li>
+              </ul>
+
+              <p className="text-slate-400">
+                All tariff and charger rankings remain strictly cost-driven—we
+                never boost suppliers for commissions.
+              </p>
+
+              <div className="mt-6 flex flex-wrap gap-6">
+                <Link
+                  href="/calculator"
+                  className="inline-flex font-medium text-cyan-400 hover:text-cyan-300"
+                >
+                  Open the Cost Calculator →
+                </Link>
+                <Link
+                  href="/feedback"
+                  className="inline-flex text-slate-300 hover:text-white"
+                >
+                  Spot a missing tariff? Let us know →
+                </Link>
+              </div>
+            </section>
+
             <section className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-8">
               <div className="mb-3 text-sm font-semibold text-emerald-400">
-                DECEMBER 2026 — MAJOR UPDATE
+                DECEMBER 2026
               </div>
 
               <h2 className="mb-4 text-3xl font-bold">
@@ -411,6 +538,10 @@ export default function WhatsNewPage() {
 
               <ul className="space-y-3 text-slate-300">
                 <li>
+                  • Automated live tariff syncing as UK energy suppliers open
+                  public APIs
+                </li>
+                <li>
                   • Additional vehicle coverage and new 2026/2027 UK EV releases
                 </li>
                 <li>
@@ -420,9 +551,6 @@ export default function WhatsNewPage() {
                 <li>
                   • Expanded towing specs including noseweight, payload and
                   gross train weight (GTW)
-                </li>
-                <li>
-                  • Saved vehicles, saved comparisons and personal watchlists
                 </li>
                 <li>
                   • Long-term ownership planning, salary sacrifice &amp; battery

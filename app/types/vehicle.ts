@@ -1,4 +1,4 @@
-import { ElectricCarGrantBand } from "@/app/lib/ukTaxConstants";
+import { ElectricCarGrantBand } from "../lib/ukTaxConstants";
 
 export interface Vehicle {
   slug: string;

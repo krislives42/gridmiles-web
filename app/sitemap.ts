@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
+import { createClient } from "@supabase/supabase-js";
 import {
   getAllManufacturers,
   getAllVehicleSlugs,
@@ -7,18 +8,28 @@ import {
 } from "@/app/lib/vehicles";
 import { buildCuratedComparePairs } from "@/app/lib/comparePairs";
 
+function createPublicClient() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   cacheLife("hours");
-  cacheTag("vehicles");
+  cacheTag("vehicles", "tariffs");
 
   const baseUrl = "https://www.gridmiles.co.uk";
+  const supabase = createPublicClient();
 
-  const [vehicles, manufacturers, mappedVehicles] = await Promise.all([
-    getAllVehicleSlugs(),
-    getAllManufacturers(),
-    getMappedVehicles(),
-  ]);
+  const [vehicles, manufacturers, mappedVehicles, { data: activeTariffs }] =
+    await Promise.all([
+      getAllVehicleSlugs(),
+      getAllManufacturers(),
+      getMappedVehicles(),
+      supabase.from("tariffs").select("slug, updated_at").eq("is_active", true),
+    ]);
 
   const comparePairs = buildCuratedComparePairs(mappedVehicles, 250);
 
@@ -39,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}/calculator`,
       lastModified: new Date(),
       changeFrequency: "weekly",
-      priority: 0.9,
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/company-car-bik`,
@@ -173,6 +184,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly",
       priority: 0.3,
     },
+        {
+      url: `${baseUrl}/guide/ev-tariffs`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
   ];
 
   const manufacturerRoutes: MetadataRoute.Sitemap = manufacturers.map(
@@ -191,6 +208,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
+  // Programmatic SEO: Tariff-specific calculator pages
+  const tariffCalculatorRoutes: MetadataRoute.Sitemap = (
+    activeTariffs ?? []
+  ).map((tariff) => ({
+    url: `${baseUrl}/calculator/tariff/${tariff.slug}`,
+    lastModified: tariff.updated_at ? new Date(tariff.updated_at) : new Date(),
+    changeFrequency: "weekly",
+    priority: 0.85,
+  }));
+
+  // Programmatic SEO: Vehicle-specific running cost calculator pages
+  const vehicleCalculatorRoutes: MetadataRoute.Sitemap = vehicles.map(
+    (vehicle) => ({
+      url: `${baseUrl}/calculator/vehicle/${vehicle.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    })
+  );
+
   const compareEntries: MetadataRoute.Sitemap = comparePairs.map((pair) => ({
     url: `${baseUrl}/compare/${pair.slug}`,
     lastModified: new Date(),
@@ -202,6 +239,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticRoutes,
     ...manufacturerRoutes,
     ...vehicleRoutes,
+    ...tariffCalculatorRoutes,
+    ...vehicleCalculatorRoutes,
     ...compareEntries,
   ];
 }

@@ -1,31 +1,32 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
+import { createClient } from "@supabase/supabase-js";
 
 import SiteFooter from "./components/layouts/SiteFooter";
 import SiteLayout from "@/app/components/layouts/SiteLayout";
 import HomeRouteLauncher from "@/app/components/HomeRouteLauncher";
-import { tariffs } from "@/app/lib/tariffs";
 import { getMappedVehicles } from "@/app/lib/vehicles";
 
 export const metadata: Metadata = {
-  title: "GridMiles | UK EV Route Planner, Towing Estimator & Cost Tools",
+  title: "GridMiles | UK EV Cost of Ownership, Tariff & Towing Tools",
   description:
-    "Plan UK EV journeys, model caravan towing range, locate rapid chargers, compare electric vehicles and calculate real UK off-peak charging costs.",
+    "Calculate true UK EV running costs across live smart tariffs, home charger installs and the £500 OZEV grant. Plan routes, model caravan towing range and compare EVs.",
   keywords: [
+    "EV cost of ownership UK",
+    "EV charging calculator",
+    "UK EV tariffs",
     "electric vehicles",
     "EV route planner UK",
     "EV caravan towing calculator",
     "EV comparison",
-    "EV charging calculator",
-    "EV ownership costs",
     "UK EVs",
     "GridMiles",
   ],
   openGraph: {
-    title: "GridMiles | UK EV Route Planner, Towing Estimator & Cost Tools",
+    title: "GridMiles | UK EV Cost of Ownership, Tariff & Towing Tools",
     description:
-      "Plan UK EV journeys, model caravan towing range, locate rapid chargers, compare electric vehicles and calculate real UK off-peak charging costs.",
+      "Calculate true UK EV running costs across live smart tariffs, home charger installs and the £500 OZEV grant. Plan routes, model caravan towing range and compare EVs.",
     url: "https://www.gridmiles.co.uk",
     siteName: "GridMiles",
     locale: "en_GB",
@@ -36,19 +37,37 @@ export const metadata: Metadata = {
   },
 };
 
-const tariffCount = Object.keys(tariffs).filter(
-  (tariff) => tariff !== "Custom"
-).length;
+function createPublicClient() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+}
 
 async function HomeContent() {
   "use cache";
   cacheLife("hours");
-  cacheTag("vehicles");
+  cacheTag("vehicles", "tariffs", "home_chargers");
 
-  const vehicles = await getMappedVehicles();
+  const supabase = createPublicClient();
+
+  const [vehicles, { count: tariffCount }, { count: chargerCount }] =
+    await Promise.all([
+      getMappedVehicles(),
+      supabase
+        .from("tariffs")
+        .select("*", { count: "exact", head: true })
+        .eq("is_active", true),
+      supabase
+        .from("home_chargers")
+        .select("*", { count: "exact", head: true })
+        .eq("is_active", true),
+    ]);
 
   const vehicleCount = vehicles.length;
   const manufacturerCount = new Set(vehicles.map((v) => v.make)).size;
+  const activeTariffs = tariffCount ?? 0;
+  const activeChargers = chargerCount ?? 0;
 
   return (
     <SiteLayout>
@@ -57,25 +76,34 @@ async function HomeContent() {
         <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-500/25 bg-cyan-500/10 px-4 py-1.5 text-xs font-medium text-cyan-200">
-              <span>🇬🇧 Built for Real UK EV Ownership • Zero Affiliate Bias</span>
+              <span>🇬🇧 Built for Real UK EV Ownership • Purely Cost-Driven</span>
             </div>
 
             <h1 className="mb-4 text-4xl font-bold tracking-tight sm:text-5xl xl:text-6xl">
-              Smarter EV Ownership Starts Here.
+              Know What an EV <span className="text-cyan-400">Actually</span>{" "}
+              Costs to Run.
             </h1>
 
             <p className="max-w-2xl text-base text-slate-400 sm:text-lg">
-              Plan postcode-to-postcode UK routes, model caravan towing range,
-              find rapid charging hubs, and calculate true running costs across{" "}
-              {vehicleCount} EVs and {tariffCount} UK electricity tariffs.
+              Compare true UK running costs across {vehicleCount} EVs,{" "}
+              {activeTariffs} smart tariffs, and home charger install pricing
+              (including the £500 OZEV grant). Plan routes, model caravan towing
+              range, and skip the marketing fluff.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
-                href="/route-estimator"
+                href="/calculator"
                 className="rounded-xl bg-cyan-500 px-6 py-3 text-sm font-bold text-black transition hover:bg-cyan-400"
               >
-                Open Route &amp; Tow Planner →
+                Calculate True EV Cost →
+              </Link>
+
+              <Link
+                href="/route-estimator"
+                className="rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-white transition hover:border-slate-500 hover:bg-slate-800"
+              >
+                Route &amp; Tow Planner
               </Link>
 
               <Link
@@ -83,13 +111,6 @@ async function HomeContent() {
                 className="rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-white transition hover:border-slate-500 hover:bg-slate-800"
               >
                 Explore {vehicleCount} Vehicles
-              </Link>
-
-              <Link
-                href="/calculator"
-                className="rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-white transition hover:border-slate-500 hover:bg-slate-800"
-              >
-                Tariff Calculator
               </Link>
             </div>
           </div>
@@ -104,25 +125,45 @@ async function HomeContent() {
               Independent UK EV Ownership Tools
             </h2>
             <p className="mx-auto max-w-2xl text-slate-400">
-              Everything you need to plan a long-distance tour, check plated
-              towing limits, or compare your next company or family EV.
+              Everything you need to model real running costs, check plated
+              towing limits, or plan a long-distance UK tour.
             </p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {/* Featured Card: Route & Tow Planner */}
+            {/* Featured Card: Cost of Ownership Calculator */}
             <div className="flex flex-col justify-between rounded-2xl border border-cyan-500/40 bg-gradient-to-b from-cyan-950/30 to-slate-900 p-6">
               <div>
                 <div className="mb-4 flex items-center justify-between">
-                  <span className="text-4xl">🗺️</span>
+                  <span className="text-4xl">💷</span>
                   <span className="rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-xs font-bold text-cyan-300">
-                    Featured Tool
+                    Most Popular
                   </span>
                 </div>
                 <h3 className="mb-2 text-2xl font-bold text-white">
-                  Route &amp; Tow Planner
+                  Cost of Ownership Calculator
                 </h3>
                 <p className="mb-6 text-sm text-slate-300">
+                  Combine {activeTariffs} live UK EV tariffs, home vs. public
+                  charging splits (with automatic Tesla member rates), and
+                  amortised 7kW charger installs with the £500 OZEV grant.
+                </p>
+              </div>
+              <Link
+                href="/calculator"
+                className="inline-flex font-semibold text-cyan-400 hover:text-cyan-300"
+              >
+                Calculate Your Costs →
+              </Link>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div>
+                <div className="mb-4 text-4xl">🗺️</div>
+                <h3 className="mb-2 text-2xl font-bold text-white">
+                  Route &amp; Tow Planner
+                </h3>
+                <p className="mb-6 text-sm text-slate-400">
                   Map UK journeys with solo, roof-box, trailer, or caravan
                   weights, inspect rapid hubs with towing bay notes, and export
                   to Google Maps, Apple Maps, or Waze.
@@ -143,7 +184,7 @@ async function HomeContent() {
                   Vehicle Hub
                 </h3>
                 <p className="mb-6 text-sm text-slate-400">
-                  Explore {vehicles.length} electric vehicles across{" "}
+                  Explore {vehicleCount} electric vehicles across{" "}
                   {manufacturerCount} manufacturers with real-world range, DC
                   charging curves, plated towing limits, and community logs.
                 </p>
@@ -153,26 +194,6 @@ async function HomeContent() {
                 className="inline-flex font-semibold text-cyan-400 hover:text-cyan-300"
               >
                 Browse Vehicles →
-              </Link>
-            </div>
-
-            <div className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-6">
-              <div>
-                <div className="mb-4 text-4xl">💷</div>
-                <h3 className="mb-2 text-2xl font-bold text-white">
-                  Home Tariff Calculator
-                </h3>
-                <p className="mb-6 text-sm text-slate-400">
-                  Estimate annual charging costs using your mileage, EV
-                  efficiency, and {tariffCount} real UK smart EV tariffs
-                  including Intelligent Octopus Go and OVO Charge Anytime.
-                </p>
-              </div>
-              <Link
-                href="/calculator"
-                className="inline-flex font-semibold text-cyan-400 hover:text-cyan-300"
-              >
-                Open Calculator →
               </Link>
             </div>
 
@@ -254,18 +275,16 @@ async function HomeContent() {
 
             <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
               <div className="text-4xl font-bold text-cyan-400">
-                {tariffCount}
+                {activeTariffs}
               </div>
-              <div className="mt-2 text-sm text-slate-400">Smart EV Tariffs</div>
+              <div className="mt-2 text-sm text-slate-400">UK EV Tariffs</div>
             </div>
 
             <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
-              <div className="text-lg font-semibold text-cyan-400">
-                No Affiliate Bias
+              <div className="text-4xl font-bold text-cyan-400">
+                {activeChargers}
               </div>
-              <div className="mt-2 text-sm text-slate-400">
-                Independent Analysis
-              </div>
+              <div className="mt-2 text-sm text-slate-400">Home Chargers</div>
             </div>
           </div>
         </section>
@@ -275,20 +294,21 @@ async function HomeContent() {
           <div className="mb-8 text-center">
             <h2 className="mb-3 text-3xl font-bold">Why Trust GridMiles?</h2>
             <p className="mx-auto max-w-3xl text-slate-400">
-              Most EV websites make money when you click affiliate links.
-              GridMiles is built to help UK drivers make better decisions—not
-              to push specific vehicles, finance deals, or energy suppliers.
+              Every EV comparison and tariff ranking on GridMiles is calculated
+              purely on cost and real-world UK specs—never boosted for
+              commissions.
             </p>
           </div>
 
           <div className="grid gap-8 md:grid-cols-3">
             <div>
               <h3 className="mb-2 text-lg font-semibold text-cyan-400">
-                No Affiliate Bias
+                Rankings Never For Sale
               </h3>
               <p className="text-sm text-slate-400">
-                Recommendations are driven by real charging costs, efficiency,
-                and practicality—never referral commissions.
+                Some outbound links may earn a referral commission at no extra
+                cost to you, keeping the tools free without ever influencing how
+                tariffs or chargers are ranked.
               </p>
             </div>
 
@@ -297,8 +317,9 @@ async function HomeContent() {
                 Built for UK Roads &amp; Tariffs
               </h3>
               <p className="text-sm text-slate-400">
-                Designed around UK off-peak smart tariffs, public rapid hub
-                pricing, company car considerations, and plated towing limits.
+                Designed around UK off-peak smart tariffs, the £500 OZEV
+                Chargepoint Grant, public rapid hub pricing, company car BiK,
+                and plated towing limits.
               </p>
             </div>
 
@@ -317,18 +338,18 @@ async function HomeContent() {
         {/* Final CTA + Subtle Feedback Link */}
         <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/10 p-8 text-center">
           <h2 className="mb-3 text-3xl font-bold">
-            Ready to Plan Your Next Electric Trip?
+            Ready to See What Your Next EV Really Costs?
           </h2>
           <p className="mx-auto mb-6 max-w-xl text-slate-300">
-            Map your route, compare public rapid hubs, and see the true cost of
-            driving solo or towing across the UK.
+            Run the numbers across live UK smart tariffs, home charger installs,
+            and your actual weekly mileage in under a minute.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="/route-estimator"
+              href="/calculator"
               className="rounded-xl bg-cyan-500 px-8 py-3.5 font-bold text-black transition hover:bg-cyan-400"
             >
-              Launch Route &amp; Tow Planner
+              Open Cost Calculator
             </Link>
             <Link
               href="/feedback"
