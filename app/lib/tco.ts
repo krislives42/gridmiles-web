@@ -45,6 +45,49 @@ export interface FourYearTcoResult {
   isInTaperZone: boolean;
 }
 
+type VedPathId = "salary-sacrifice" | "new-private" | "used-ev";
+
+function calculateFourYearVedAndEcs(params: {
+  pathId: VedPathId;
+  p11dPrice: number;
+  constants: typeof UK_TAX_CONSTANTS_2026_27;
+}): {
+  totalVed: number;
+  ecsYearsInWindow: number;
+  appliesEcs: boolean;
+} {
+  const { pathId, p11dPrice, constants } = params;
+  const appliesEcs = p11dPrice > constants.expensiveCarSupplementThreshold;
+
+  if (pathId === "salary-sacrifice") {
+    return {
+      totalVed: 0,
+      ecsYearsInWindow: appliesEcs ? 3 : 0,
+      appliesEcs,
+    };
+  }
+
+  const ecsYearsInWindow = appliesEcs ? 3 : 0;
+  const ecsTotal = ecsYearsInWindow * constants.expensiveCarSupplementAnnual;
+
+  if (pathId === "new-private") {
+    // Year 1 first-year VED + Years 2–4 standard VED + 3 ECS years if > £50k
+    return {
+      totalVed:
+        constants.vedFirstYear + 3 * constants.vedStandardAnnual + ecsTotal,
+      ecsYearsInWindow,
+      appliesEcs,
+    };
+  }
+
+  // 2-year-old used EV owned Years 3–6: 4 standard VED years + Years 3–5 ECS if > £50k
+  return {
+    totalVed: 4 * constants.vedStandardAnnual + ecsTotal,
+    ecsYearsInWindow,
+    appliesEcs,
+  };
+}
+
 /**
  * Estimates annual UK EV insurance + servicing + tyres for private/used ownership
  * using Thatcham VRR (1-99) or ABI group (1-50) where available.
@@ -81,7 +124,8 @@ export function calculateFourYearUkTco(
     usedDepreciation4YrPercent = 40,
   } = input;
 
-  const realEfficiency = vehicle.efficiency && vehicle.efficiency > 0 ? vehicle.efficiency : 3.6;
+  const realEfficiency =
+    vehicle.efficiency && vehicle.efficiency > 0 ? vehicle.efficiency : 3.6;
   const homeShare = Math.min(1, Math.max(0, homeChargeSharePercent / 100));
   const publicShare = 1 - homeShare;
 
@@ -91,6 +135,25 @@ export function calculateFourYearUkTco(
   const annualKwh = annualMileage / realEfficiency;
   const annualElectricityCost = (annualKwh * blendedPencePerKwh) / 100;
   const fourYearElectricityCost = annualElectricityCost * 4;
+
+  // Shared VED & Expensive Car Supplement calculations across all 3 paths
+  const salarySacrificeVed = calculateFourYearVedAndEcs({
+    pathId: "salary-sacrifice",
+    p11dPrice,
+    constants: UK_TAX_CONSTANTS_2026_27,
+  });
+  const newVed = calculateFourYearVedAndEcs({
+    pathId: "new-private",
+    p11dPrice,
+    constants: UK_TAX_CONSTANTS_2026_27,
+  });
+  const usedVed = calculateFourYearVedAndEcs({
+    pathId: "used-ev",
+    p11dPrice,
+    constants: UK_TAX_CONSTANTS_2026_27,
+  });
+
+  const triggersExpensiveCarSupplement = newVed.appliesEcs;
 
   // 1. SALARY SACRIFICE (4-Year Net Take-Home Pay Impact)
   const allowableCapContrib = Math.min(
@@ -133,7 +196,9 @@ export function calculateFourYearUkTco(
     notes: [
       `Saves £${Math.round(fourYearIncomeTaxAndNiSaved).toLocaleString()} in Income Tax & NI over 48 months`,
       `Includes 4% → 9% HMRC BiK escalator (£${Math.round(fourYearBikTax).toLocaleString()} total BiK tax)`,
-      "Insurance, tyres, servicing & £440/yr VED supplement included in lease",
+      salarySacrificeVed.appliesEcs
+        ? "Insurance, tyres, servicing & £440/yr VED supplement included in lease"
+        : "Insurance, tyres, servicing & VED included in lease",
     ],
     available: grossMonthlySacrifice > 0,
   };
@@ -144,18 +209,6 @@ export function calculateFourYearUkTco(
     getEffectivePurchasePrice(p11dPrice, vehicle.electricCarGrantBand) ??
     p11dPrice;
 
-  const triggersExpensiveCarSupplement =
-    p11dPrice > UK_TAX_CONSTANTS_2026_27.expensiveCarSupplementThreshold;
-
-  // Year 1 VED (£10) + Years 2, 3, 4 VED (£200/yr + £440/yr ECS if > £50k list price)
-  const newFourYearVed =
-    UK_TAX_CONSTANTS_2026_27.vedFirstYear +
-    3 *
-      (UK_TAX_CONSTANTS_2026_27.vedStandardAnnual +
-        (triggersExpensiveCarSupplement
-          ? UK_TAX_CONSTANTS_2026_27.expensiveCarSupplementAnnual
-          : 0));
-
   const newDepreciationLoss =
     effectiveNewPrice * (newDepreciation4YrPercent / 100);
   const annualCare =
@@ -164,7 +217,7 @@ export function calculateFourYearUkTco(
 
   const newPrivateTotal =
     newDepreciationLoss +
-    newFourYearVed +
+    newVed.totalVed +
     fourYearCare +
     fourYearElectricityCost;
 
@@ -176,9 +229,12 @@ export function calculateFourYearUkTco(
       `Includes £${grantDiscount.toLocaleString()} GOV.UK Electric Car Grant discount upfront`
     );
   }
-  if (triggersExpensiveCarSupplement) {
+  if (newVed.appliesEcs) {
+    const newEcsTotal =
+      newVed.ecsYearsInWindow *
+      UK_TAX_CONSTANTS_2026_27.expensiveCarSupplementAnnual;
     newPrivateNotes.push(
-      `Includes £1,320 Expensive Car VED Supplement across Years 2–4 (RRP over £50k)`
+      `Includes £${newEcsTotal.toLocaleString()} Expensive Car VED Supplement across Years 2–4 (RRP over £50k)`
     );
   }
 
@@ -189,7 +245,7 @@ export function calculateFourYearUkTco(
     fourYearNetCost: newPrivateTotal,
     effectiveMonthlyCost: newPrivateTotal / 48,
     netDepreciationOrLease: newDepreciationLoss,
-    fourYearTaxAndVed: newFourYearVed,
+    fourYearTaxAndVed: newVed.totalVed,
     fourYearElectricity: fourYearElectricityCost,
     fourYearInsuranceAndMaintenance: fourYearCare,
     notes: newPrivateNotes,
@@ -202,13 +258,6 @@ export function calculateFourYearUkTco(
       ? vehicle.estimatedUsedPrice
       : Math.round(p11dPrice * 0.62);
 
-  // A 2-year-old post-April 2025 EV still pays Years 3, 4 & 5 of the £440/yr Expensive Car Supplement!
-  const usedFourYearVed =
-    4 * UK_TAX_CONSTANTS_2026_27.vedStandardAnnual +
-    (triggersExpensiveCarSupplement
-      ? 3 * UK_TAX_CONSTANTS_2026_27.expensiveCarSupplementAnnual
-      : 0);
-
   const usedDepreciationLoss =
     estimatedUsedStartPrice * (usedDepreciation4YrPercent / 100);
   // Slightly higher out-of-warranty maintenance buffer (+£150/yr) in Years 4-6
@@ -216,7 +265,7 @@ export function calculateFourYearUkTco(
 
   const usedEvTotal =
     usedDepreciationLoss +
-    usedFourYearVed +
+    usedVed.totalVed +
     usedFourYearCare +
     fourYearElectricityCost;
 
@@ -224,9 +273,12 @@ export function calculateFourYearUkTco(
     `Based on ~£${estimatedUsedStartPrice.toLocaleString()} 2-year-old UK market price (${usedDepreciation4YrPercent}% 4-yr depreciation)`,
     "Avoids steep Year 1–2 initial new-car depreciation drop",
   ];
-  if (triggersExpensiveCarSupplement) {
+  if (usedVed.appliesEcs) {
+    const usedEcsTotal =
+      usedVed.ecsYearsInWindow *
+      UK_TAX_CONSTANTS_2026_27.expensiveCarSupplementAnnual;
     usedNotes.push(
-      "Still incurs £1,320 Expensive Car VED Supplement in Years 3–5 because original RRP exceeded £50k"
+      `Still incurs £${usedEcsTotal.toLocaleString()} Expensive Car VED Supplement in Years 3–5 because original RRP exceeded £50k`
     );
   }
 
@@ -237,7 +289,7 @@ export function calculateFourYearUkTco(
     fourYearNetCost: usedEvTotal,
     effectiveMonthlyCost: usedEvTotal / 48,
     netDepreciationOrLease: usedDepreciationLoss,
-    fourYearTaxAndVed: usedFourYearVed,
+    fourYearTaxAndVed: usedVed.totalVed,
     fourYearElectricity: fourYearElectricityCost,
     fourYearInsuranceAndMaintenance: usedFourYearCare,
     notes: usedNotes,
@@ -245,9 +297,11 @@ export function calculateFourYearUkTco(
   };
 
   const paths = [salarySacrificePath, newPrivatePath, usedEvPath];
-  const winner = [...paths]
-    .filter((p) => p.available)
-    .sort((a, b) => a.fourYearNetCost - b.fourYearNetCost)[0] ?? newPrivatePath;
+  const winner =
+    [...paths]
+      .filter((p) => p.available)
+      .sort((a, b) => a.fourYearNetCost - b.fourYearNetCost)[0] ??
+    newPrivatePath;
 
   return {
     paths,

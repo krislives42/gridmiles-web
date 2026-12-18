@@ -41,6 +41,7 @@ export interface ResolvedRouteData {
 
 export interface RouteEstimatorProps {
   vehicles: Vehicle[];
+  catalogVehicles?: Vehicle[];
   efficiencySummaries?: Record<string, VehicleEfficiencySummary>;
   homeOffPeakRatePence: number;
   homeTariffName: string;
@@ -206,8 +207,15 @@ function computeFallbackEfficiency(
   };
 }
 
+function isTeslaOnlyHub(hub: RouteChargerHub, isTeslaVehicle: boolean): boolean {
+  if (isTeslaVehicle) return false;
+  const combined = `${hub.operator} ${hub.name}`.toLowerCase();
+  return combined.includes("tesla") && !combined.includes("open to all");
+}
+
 export default function RouteEstimator({
   vehicles,
+  catalogVehicles,
   efficiencySummaries = {},
   homeOffPeakRatePence,
   homeTariffName,
@@ -223,7 +231,6 @@ export default function RouteEstimator({
 }: RouteEstimatorProps) {
   const hasUrlRoute = Boolean(initialFrom.trim() && initialTo.trim());
 
-  // UK Postcode / Town Route Lookup State
   const [fromInput, setFromInput] = useState(initialFrom);
   const [toInput, setToInput] = useState(initialTo);
   const [resolvedRoute, setResolvedRoute] = useState<ResolvedRouteData | null>(
@@ -232,19 +239,15 @@ export default function RouteEstimator({
   const [isRouting, setIsRouting] = useState(hasUrlRoute);
   const [routeError, setRouteError] = useState<string | null>(null);
 
-  // Controls whether results are shown
   const [hasActivatedTrip, setHasActivatedTrip] = useState(hasUrlRoute);
-
-  // Progressive disclosure toggle for advanced/custom settings
   const [showCustomSettings, setShowCustomSettings] = useState(false);
 
-  // Suggested Chargers along Route State
   const [suggestedHubs, setSuggestedHubs] = useState<RouteChargerHub[]>([]);
   const [selectedHubId, setSelectedHubId] = useState<string | null>(null);
+  const [hasManualRateOverride, setHasManualRateOverride] = useState(false);
   const [targetStopMile, setTargetStopMile] = useState<number | null>(null);
   const [isLoadingHubs, setIsLoadingHubs] = useState(false);
 
-  // "No-Unhitch" Towing Corridor Mode & Community Bay Tagging State
   const [onlyNoUnhitchHubs, setOnlyNoUnhitchHubs] = useState(false);
   const [baySummaries, setBaySummaries] = useState<
     Record<string, BayAccessSummary>
@@ -261,7 +264,6 @@ export default function RouteEstimator({
   } | null>(null);
   const [isTagPending, startTagTransition] = useTransition();
 
-  // Core Route Parameters
   const [journeyDistance, setJourneyDistance] = useState(initialDistance);
   const [scenario, setScenario] = useState<EfficiencyScenario>(initialScenario);
   const [towedWeightKg, setTowedWeightKg] = useState(initialTowedWeightKg);
@@ -274,7 +276,6 @@ export default function RouteEstimator({
   );
   const [usePublicAverage, setUsePublicAverage] = useState(false);
 
-  // Post-Trip Feedback Form State
   const [showLogForm, setShowLogForm] = useState(false);
   const [logVehicleSlug, setLogVehicleSlug] = useState(vehicles[0]?.slug ?? "");
   const [logEfficiency, setLogEfficiency] = useState("");
@@ -302,6 +303,7 @@ export default function RouteEstimator({
       setResolvedRoute(routePayload);
       setHasActivatedTrip(true);
       setSelectedHubId(null);
+      setHasManualRateOverride(false);
       setJourneyDistance(routePayload.distanceMiles);
       onRouteResolved?.(routePayload);
       notifyChange(
@@ -331,24 +333,87 @@ export default function RouteEstimator({
   }, []);
 
   const isTowingScenario = scenario === "caravan" || scenario === "trailer";
+  const isTeslaVehicle = vehicles.some((v) =>
+    v.make.toLowerCase().includes("tesla")
+  );
+
+  const enrichedHubs = suggestedHubs
+    .filter((hub) => !isTeslaOnlyHub(hub, isTeslaVehicle))
+    .map((hub) => {
+      const bayInfo = inferHubBayAccess(hub, baySummaries[hub.id]);
+      return {
+        hub,
+        bayInfo,
+      };
+    })
+    .sort((a, b) => {
+      if (!isTowingScenario) return a.hub.distanceMiles - b.hub.distanceMiles;
+      const rank: Record<BayAccessType, number> = {
+        drive_through: 0,
+        pull_alongside: 1,
+        must_unhitch: 2,
+      };
+      const diff = rank[a.bayInfo.bayAccess] - rank[b.bayInfo.bayAccess];
+      return diff !== 0 ? diff : a.hub.distanceMiles - b.hub.distanceMiles;
+    });
+
+  const displayedHubs =
+    isTowingScenario && onlyNoUnhitchHubs
+      ? enrichedHubs.filter(
+          (item) =>
+            item.bayInfo.bayAccess === "drive_through" ||
+            item.bayInfo.bayAccess === "pull_alongside"
+        )
+      : enrichedHubs;
+
+  const noUnhitchHubCount = enrichedHubs.filter(
+    (item) =>
+      item.bayInfo.bayAccess === "drive_through" ||
+      item.bayInfo.bayAccess === "pull_alongside"
+  ).length;
+
+  // Cheapest compatible hub on this route (preferring no-unhitch hubs when towing)
+  const cheapestRouteHubItem = (() => {
+    const priced = displayedHubs.filter(
+      (item) => item.hub.estimatedRatePence !== null
+    );
+    if (priced.length === 0) return null;
+
+    const pool = isTowingScenario
+      ? priced.filter((item) => item.bayInfo.bayAccess !== "must_unhitch")
+      : priced;
+    const candidates = pool.length > 0 ? pool : priced;
+
+    return [...candidates].sort(
+      (a, b) =>
+        (a.hub.estimatedRatePence ?? Infinity) -
+        (b.hub.estimatedRatePence ?? Infinity)
+    )[0];
+  })();
 
   const selectedNetwork =
     UK_CHARGING_NETWORKS.find((n) => n.id === selectedNetworkId) ??
     UK_CHARGING_NETWORKS[0];
 
   const selectedHub =
-    suggestedHubs.find((h) => h.id === selectedHubId) ?? null;
+    displayedHubs.find((d) => d.hub.id === selectedHubId)?.hub ?? null;
 
-  const activeRapidPence =
-    selectedNetwork.id === "custom"
+  const effectiveHubForPricing =
+    selectedHub ?? (!hasManualRateOverride ? cheapestRouteHubItem?.hub ?? null : null);
+
+  const activeRapidPence = effectiveHubForPricing?.estimatedRatePence
+    ? effectiveHubForPricing.estimatedRatePence
+    : selectedNetwork.id === "custom"
       ? customRapidPence
       : selectedNetwork.ratePence;
 
   const activeNetworkLabel = selectedHub
     ? selectedHub.name
-    : usePublicAverage
-      ? "UK Rapid Average"
-      : selectedNetwork.shortName;
+    : effectiveHubForPricing
+      ? `${effectiveHubForPricing.name} (cheapest on route)`
+      : usePublicAverage
+        ? "UK Rapid Average"
+        : selectedNetwork.shortName;
 
   const rapidRateGbp = activeRapidPence / 100;
   const homeRateGbp = homeOffPeakRatePence / 100;
@@ -356,6 +421,7 @@ export default function RouteEstimator({
   const handleTogglePublicAverage = (checked: boolean) => {
     setUsePublicAverage(checked);
     setSelectedHubId(null);
+    setHasManualRateOverride(true);
     if (checked) {
       setSelectedNetworkId("custom");
       setCustomRapidPence(UK_RAPID_CHARGER_AVERAGE_PENCE);
@@ -365,6 +431,7 @@ export default function RouteEstimator({
   const handleSelectNetwork = (networkId: string) => {
     setSelectedNetworkId(networkId);
     setSelectedHubId(null);
+    setHasManualRateOverride(true);
     if (networkId !== "custom") {
       setUsePublicAverage(false);
     }
@@ -372,6 +439,7 @@ export default function RouteEstimator({
 
   const handleSelectHubRate = (hub: RouteChargerHub) => {
     setSelectedHubId(hub.id);
+    setHasManualRateOverride(true);
     if (hub.estimatedRatePence !== null) {
       setSelectedNetworkId("custom");
       setUsePublicAverage(false);
@@ -420,6 +488,7 @@ export default function RouteEstimator({
       setResolvedRoute(null);
       setSuggestedHubs([]);
       setSelectedHubId(null);
+      setHasManualRateOverride(false);
       onRouteResolved?.(null);
     }
     notifyChange(miles, scenario, towedWeightKg, weather);
@@ -456,7 +525,6 @@ export default function RouteEstimator({
     notifyChange(journeyDistance, scenario, towedWeightKg, nextWeather);
   };
 
-  // Calculate route metrics for each passed vehicle (1 or 2)
   const results: VehicleJourneyResult[] = vehicles
     .slice(0, 2)
     .map((vehicle, idx) => {
@@ -615,8 +683,17 @@ export default function RouteEstimator({
       message: r.towWarning!,
     }));
 
-  // Fetch real UK rapid chargers near the primary vehicle's first stop window
-  // + merge curated UK No-Unhitch corridor hubs when towing
+  const hasOverLimitVehicle = isTowingScenario && activeTowWarnings.length > 0;
+
+  const towAlternatives = (catalogVehicles ?? vehicles)
+    .filter(
+      (v) =>
+        !vehicles.some((active) => active.slug === v.slug) &&
+        (v.towLimit ?? 0) >= towedWeightKg
+    )
+    .sort((a, b) => (b.towLimit ?? 0) - (a.towLimit ?? 0))
+    .slice(0, 3);
+
   const primaryResult = results[0];
   const needsStopWithRoute = Boolean(
     resolvedRoute?.geometry?.coordinates &&
@@ -664,7 +741,6 @@ export default function RouteEstimator({
           ? data.hubs
           : [];
 
-        // Merge curated UK No-Unhitch hubs along the route polyline (deduplicated by postcode/name)
         const curatedAlongRoute = isTowingScenario
           ? findCuratedHubsNearRoute(resolvedRoute.geometry!.coordinates, 12)
           : [];
@@ -691,7 +767,6 @@ export default function RouteEstimator({
           prevId && mergedHubs.some((h) => h.id === prevId) ? prevId : null
         );
 
-        // Fetch Supabase community bay-access reports for all displayed hubs
         if (mergedHubs.length > 0) {
           const summaries = await getChargerBaySummariesAction(
             mergedHubs.map((h) => h.id)
@@ -713,40 +788,10 @@ export default function RouteEstimator({
     };
   }, [needsStopWithRoute, resolvedRoute, idealStopMile, isTowingScenario]);
 
-  // Enrich & sort hubs for Towing Corridor Mode
-  const enrichedHubs = suggestedHubs
-    .map((hub) => {
-      const bayInfo = inferHubBayAccess(hub, baySummaries[hub.id]);
-      return {
-        hub,
-        bayInfo,
-      };
-    })
-    .sort((a, b) => {
-      if (!isTowingScenario) return a.hub.distanceMiles - b.hub.distanceMiles;
-      const rank: Record<BayAccessType, number> = {
-        drive_through: 0,
-        pull_alongside: 1,
-        must_unhitch: 2,
-      };
-      const diff = rank[a.bayInfo.bayAccess] - rank[b.bayInfo.bayAccess];
-      return diff !== 0 ? diff : a.hub.distanceMiles - b.hub.distanceMiles;
-    });
-
-  const displayedHubs =
-    isTowingScenario && onlyNoUnhitchHubs
-      ? enrichedHubs.filter(
-          (item) =>
-            item.bayInfo.bayAccess === "drive_through" ||
-            item.bayInfo.bayAccess === "pull_alongside"
-        )
-      : enrichedHubs;
-
-  const noUnhitchHubCount = enrichedHubs.filter(
-    (item) =>
-      item.bayInfo.bayAccess === "drive_through" ||
-      item.bayInfo.bayAccess === "pull_alongside"
-  ).length;
+  const tipHubNames = displayedHubs
+    .filter((d) => d.bayInfo.bayAccess !== "must_unhitch")
+    .slice(0, 2)
+    .map((d) => d.hub.name);
 
   const handleOpenBayTagger = (
     hub: RouteChargerHub,
@@ -797,7 +842,6 @@ export default function RouteEstimator({
     });
   };
 
-  // Determine head-to-head winner when 2 vehicles are present
   const isDualMode = results.length === 2;
   let winnerIndex: number | null = null;
   let isDraw = false;
@@ -887,7 +931,6 @@ export default function RouteEstimator({
           </span>
         </div>
 
-        {/* UK Postcode / Town Route Lookup */}
         <form onSubmit={handleCalculateRoadRoute} className="mb-6">
           <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto]">
             <input
@@ -931,7 +974,6 @@ export default function RouteEstimator({
           )}
         </form>
 
-        {/* Load & Aerodynamic Profile */}
         <div>
           <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">
             Load &amp; Aerodynamic Profile
@@ -961,7 +1003,6 @@ export default function RouteEstimator({
           </div>
         </div>
 
-        {/* Towed Weight Slider + Immediate Towing Compliance Alert */}
         {isTowingScenario && (
           <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -1004,7 +1045,6 @@ export default function RouteEstimator({
           </div>
         )}
 
-        {/* Progressive Disclosure: Custom Trip & Tariff Settings */}
         <div className="mt-5 border-t border-slate-800/80 pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
@@ -1047,7 +1087,6 @@ export default function RouteEstimator({
 
           {showCustomSettings && (
             <div className="mt-4 space-y-5 rounded-xl border border-slate-800 bg-slate-950/90 p-4">
-              {/* Distance, Weather, Start SOC, Reserve */}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-slate-400">
@@ -1137,7 +1176,6 @@ export default function RouteEstimator({
                 </div>
               </div>
 
-              {/* Public Charging Network Overrides */}
               <div>
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -1162,7 +1200,8 @@ export default function RouteEstimator({
 
                 <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
                   {UK_CHARGING_NETWORKS.map((net) => {
-                    const active = selectedNetworkId === net.id;
+                    const active =
+                      !effectiveHubForPricing && selectedNetworkId === net.id;
                     return (
                       <button
                         key={net.id}
@@ -1211,6 +1250,7 @@ export default function RouteEstimator({
                           const val = Math.max(1, Number(e.target.value));
                           setCustomRapidPence(val);
                           setSelectedHubId(null);
+                          setHasManualRateOverride(true);
                           if (val !== UK_RAPID_CHARGER_AVERAGE_PENCE) {
                             setUsePublicAverage(false);
                           }
@@ -1226,14 +1266,12 @@ export default function RouteEstimator({
         </div>
       </div>
 
-      {/* Loading State while Auto-Hydrating Route from URL */}
       {isRouting && !resolvedRoute && (
         <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-8 text-center text-sm text-cyan-300">
           Mapping UK route and scanning rapid chargers...
         </div>
       )}
 
-      {/* Interactive Route Map */}
       {resolvedRoute && (
         <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200">
@@ -1247,16 +1285,40 @@ export default function RouteEstimator({
             </span>
           </div>
 
+          {primaryResult && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyan-500/30 bg-slate-950/90 px-4 py-2.5 text-sm">
+              <div className="flex flex-wrap items-center gap-2 font-semibold text-white">
+                <span>
+                  {primaryResult.noStop
+                    ? "0 stops"
+                    : `${primaryResult.stopCount} stop${primaryResult.stopCount === 1 ? "" : "s"}`}
+                </span>
+                {!hasOverLimitVehicle && (
+                  <>
+                    <span className="text-slate-600">·</span>
+                    <span className="text-emerald-400">
+                      £{primaryResult.totalJourneyCost.toFixed(2)}
+                    </span>
+                  </>
+                )}
+              </div>
+              <span className="text-xs text-slate-400">
+                {hasOverLimitVehicle
+                  ? "Over tow limit — see alternatives below"
+                  : `${activeRapidPence}p/kWh (${activeNetworkLabel})`}
+              </span>
+            </div>
+          )}
+
           <RouteMap
             route={resolvedRoute}
             hubs={displayedHubs.map((d) => d.hub)}
-            selectedHubId={selectedHubId}
+            selectedHubId={effectiveHubForPricing?.id ?? null}
             onSelectHub={handleSelectHubRate}
           />
         </div>
       )}
 
-      {/* Real UK Rapid Charger Suggestions Near First Stop Window + No-Unhitch Corridor Mode */}
       {needsStopWithRoute && targetStopMile !== null && (
         <div
           className={`rounded-2xl border p-6 ${
@@ -1333,7 +1395,7 @@ export default function RouteEstimator({
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {displayedHubs.map(({ hub, bayInfo }) => {
-                const isHubSelected = selectedHubId === hub.id;
+                const isHubSelected = effectiveHubForPricing?.id === hub.id;
                 const bayMeta = BAY_ACCESS_META[bayInfo.bayAccess];
                 const isTaggingThis = taggingHubId === hub.id;
 
@@ -1356,7 +1418,6 @@ export default function RouteEstimator({
                         </span>
                       </div>
 
-                      {/* Caravan Bay Access Pill (shown prominently in towing mode) */}
                       {isTowingScenario && (
                         <div className="mt-2 flex flex-wrap items-center gap-1.5">
                           <span
@@ -1402,7 +1463,6 @@ export default function RouteEstimator({
                         </p>
                       )}
 
-                      {/* Inline Community Bay-Access Tagging Form */}
                       {isTowingScenario && isTaggingThis && (
                         <form
                           onSubmit={(e) => handleSubmitBayTag(e, hub)}
@@ -1535,379 +1595,405 @@ export default function RouteEstimator({
         </div>
       )}
 
-      {/* Journey Results Section */}
-      {hasActivatedTrip && (!isRouting || resolvedRoute) && (
-        <div className="rounded-2xl bg-gradient-to-r from-cyan-600/20 to-green-600/20 p-6 sm:p-8">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-2xl font-bold text-white">
-                Journey &amp; Charging Breakdown
-              </h2>
-              <p className="text-sm text-slate-300">
-                {resolvedRoute
-                  ? `${resolvedRoute.origin.label} → ${resolvedRoute.destination.label} (${journeyDistance} miles)`
-                  : `${journeyDistance} miles`}{" "}
-                • {SCENARIO_OPTIONS.find((s) => s.id === scenario)?.label}
-                {isTowingScenario
-                  ? ` (${towedWeightKg.toLocaleString()} kg)`
-                  : ""}{" "}
-                • Public rapid rate: {activeRapidPence}p/kWh (
-                {activeNetworkLabel})
-              </p>
-            </div>
-          </div>
-
-          <div
-            className={`grid gap-6 ${
-              isDualMode ? "md:grid-cols-2" : "grid-cols-1"
-            }`}
-          >
-            {results.map((res, idx) => {
-              const isWinner = isDualMode && !isDraw && winnerIndex === idx;
-              const borderClass = isWinner
-                ? "border-amber-400 shadow-lg shadow-amber-500/20"
-                : res.accentColor === "cyan"
-                  ? "border-cyan-500"
-                  : "border-green-500";
-
-              const titleColor =
-                res.accentColor === "cyan" ? "text-cyan-400" : "text-green-400";
-              const barColor =
-                res.accentColor === "cyan" ? "bg-cyan-400" : "bg-green-400";
-
-              return (
-                <div
-                  key={res.vehicle.slug}
-                  className={`rounded-2xl border bg-slate-900/70 p-6 ${borderClass}`}
+      {/* Journey Results Section OR Over-Limit Alternatives */}
+      {hasActivatedTrip &&
+        (!isRouting || resolvedRoute) &&
+        (hasOverLimitVehicle ? (
+          <div className="rounded-2xl border border-amber-500/40 bg-slate-900 p-6 sm:p-8">
+            <h2 className="text-2xl font-bold text-white">
+              Above Plated Tow Limit ({towedWeightKg.toLocaleString()} kg)
+            </h2>
+            <p className="mt-1 text-sm text-slate-300">
+              {activeTowWarnings[0]?.message} Costed stop plans are hidden while
+              over limit—try one of these tow-rated EVs instead:
+            </p>
+            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              {towAlternatives.map((alt) => (
+                <Link
+                  key={alt.slug}
+                  href={`/route-estimator?vehicle=${alt.slug}&scenario=${scenario}&weight=${towedWeightKg}`}
+                  className="rounded-xl border border-slate-800 bg-slate-950 p-4 transition hover:border-cyan-400"
                 >
-                  <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                    <h3 className={`text-lg font-bold ${titleColor}`}>
-                      {res.vehicle.make} {res.vehicle.model}{" "}
-                      {res.vehicle.variant}
-                    </h3>
-                    <div className="flex items-center gap-2">
-                      {res.towWarning && (
-                        <span className="rounded-full border border-red-500/40 bg-red-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-red-200">
-                          ⚠️ Over Tow Limit
-                        </span>
-                      )}
-                      {isWinner && (
-                        <span className="rounded-full bg-amber-500/20 px-2.5 py-1 text-xs font-semibold text-amber-300">
-                          Journey Winner
-                        </span>
-                      )}
-                    </div>
+                  <div className="text-sm font-bold text-white">
+                    {alt.make} {alt.model} {alt.variant}
                   </div>
-
-                  <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                    <span>
-                      Efficiency:{" "}
-                      <strong>{res.journeyEfficiency.toFixed(2)} mi/kWh</strong>
-                    </span>
-                    <span>•</span>
-                    <span
-                      className={
-                        res.isCommunitySourced
-                          ? "text-emerald-300"
-                          : "text-slate-400"
-                      }
-                    >
-                      {res.dataSourceLabel}
-                    </span>
+                  <div className="mt-1 text-xs text-emerald-300">
+                    Tow limit: {(alt.towLimit ?? 0).toLocaleString()} kg
                   </div>
-
-                  <div className="mb-5 grid grid-cols-3 gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 text-center">
-                    <div>
-                      <div className="text-xs text-slate-400">Rapid Stops</div>
-                      <div className="mt-0.5 text-lg font-bold text-white">
-                        {res.noStop
-                          ? "0 Stops"
-                          : `${res.stopCount} Stop${res.stopCount > 1 ? "s" : ""}`}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-slate-400">
-                        Effective Range
-                      </div>
-                      <div className="mt-0.5 text-lg font-bold text-white">
-                        {res.effectiveRange} mi
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-slate-400">
-                        Total Trip Cost
-                      </div>
-                      <div className="mt-0.5 text-lg font-bold text-emerald-400">
-                        £{res.totalJourneyCost.toFixed(2)}
-                      </div>
-                    </div>
-                  </div>
-
-                  <ul className="space-y-3 text-sm text-slate-300">
-                    <li>
-                      {res.noStop
-                        ? `✅ Completes ${journeyDistance} miles non-stop with ${res.displayedArrivalPct.toFixed(0)}% arrival battery`
-                        : `⚡ Requires ${res.stopCount} rapid charge stop${res.stopCount > 1 ? "s" : ""} to maintain ${targetArrivalPct}% arrival reserve`}
-                    </li>
-
-                    <li>
-                      <div className="flex items-center justify-between text-xs text-slate-400">
-                        <span>Estimated Arrival SOC</span>
-                        <span className="font-semibold text-white">
-                          {res.displayedArrivalPct.toFixed(0)}%
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
-                        <div
-                          className={`h-full rounded-full transition-all ${barColor}`}
-                          style={{
-                            width: `${Math.min(100, Math.max(4, res.displayedArrivalPct))}%`,
-                          }}
-                        />
-                      </div>
-                    </li>
-
-                    <li className="flex justify-between border-t border-slate-800/80 pt-2.5">
-                      <span className="text-slate-400">
-                        Total Energy Consumed
-                      </span>
-                      <span className="font-medium text-white">
-                        {res.energyUsedKwh.toFixed(1)} kWh
-                      </span>
-                    </li>
-
-                    <li className="flex justify-between">
-                      <span className="text-slate-400">
-                        Home Start Energy ({homeOffPeakRatePence}p/kWh)
-                      </span>
-                      <span className="font-medium text-white">
-                        £{res.homeChargeCost.toFixed(2)}
-                      </span>
-                    </li>
-
-                    {!res.noStop && (
-                      <>
-                        <li className="flex justify-between">
-                          <span className="text-slate-400">
-                            Public Rapid Top-Up ({res.topUpKwh.toFixed(0)} kWh @{" "}
-                            {activeRapidPence}p)
-                          </span>
-                          <span className="font-medium text-amber-300">
-                            £{res.rapidChargeCost.toFixed(2)}
-                          </span>
-                        </li>
-                        {res.estimatedChargeMins !== null && (
-                          <li className="flex justify-between">
-                            <span className="text-slate-400">
-                              Est. Rapid Charge Dwell Time
-                            </span>
-                            <span className="font-medium text-slate-200">
-                              ~{res.estimatedChargeMins} mins{" "}
-                              {res.usedRealChargeCurve &&
-                              res.vehicle.charging10to80Mins
-                                ? `(${res.vehicle.charging10to80Mins}m 10–80% curve)`
-                                : `(${res.vehicle.dcCharge} kW peak)`}
-                            </span>
-                          </li>
-                        )}
-                      </>
-                    )}
-                  </ul>
-
-                  {isTowingScenario && (
-                    <div className="mt-4 space-y-2">
-                      <p className="rounded-lg bg-slate-950/70 p-2.5 text-xs text-slate-400">
-                        💡 <strong>Towing Tip:</strong> Select a{" "}
-                        <span className="text-emerald-300">
-                          Drive-Through / No Unhitch
-                        </span>{" "}
-                        hub above (e.g. Gridserve Electric Forecourts or Moto
-                        Rugby/Exeter) and click{" "}
-                        <span className="text-slate-200">
-                          Google Maps / Apple Maps
-                        </span>{" "}
-                        under the map to route directly via that waypoint.
-                      </p>
-
-                      {res.vehicle.v2lCapable && (
-                        <p className="rounded-lg border border-cyan-500/25 bg-cyan-500/10 p-2.5 text-xs text-cyan-200">
-                          ⚡ <strong>Off-Grid V2L Ready:</strong>{" "}
-                          {res.vehicle.make} {res.vehicle.model} supports
-                          Vehicle-to-Load (3-pin power), letting you run
-                          caravan appliances or kettles at off-grid / CL sites
-                          without electric hook-up.
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Dual-Mode Winner Banner */}
-          {isDualMode && (
-            <div className="mt-6">
-              {isDraw ? (
-                <div className="rounded-2xl border border-amber-500 bg-amber-500/10 p-6 text-center">
-                  <div className="mb-1 text-lg font-semibold text-amber-400">
-                    🏁 Too Close To Call
-                  </div>
-                  <h3 className="mb-2 text-2xl font-bold text-white">
-                    Both Vehicles Perform Similarly On This Route
-                  </h3>
-                  <p className="text-sm text-slate-300">
-                    Neither EV holds a decisive advantage on stops, cost, or
-                    towing compliance for this {journeyDistance}-mile trip.
-                  </p>
-                </div>
-              ) : (
-                winnerIndex !== null && (
-                  <div className="rounded-2xl border border-green-500 bg-green-500/10 p-6 text-center">
-                    <div className="mb-1 text-sm font-semibold uppercase tracking-wider text-green-400">
-                      Best Vehicle For This Route
-                    </div>
-                    <h3 className="mb-2 text-2xl font-bold text-white">
-                      {results[winnerIndex].vehicle.make}{" "}
-                      {results[winnerIndex].vehicle.model}{" "}
-                      {results[winnerIndex].vehicle.variant}
-                    </h3>
-                    <p className="text-sm text-slate-300">
-                      Completes the {journeyDistance}-mile{" "}
-                      {SCENARIO_OPTIONS.find(
-                        (s) => s.id === scenario
-                      )?.label.toLowerCase()}{" "}
-                      route for{" "}
-                      <strong>
-                        £{results[winnerIndex].totalJourneyCost.toFixed(2)}
-                      </strong>{" "}
-                      with{" "}
-                      <strong>
-                        {results[winnerIndex].stopCount} rapid stop
-                        {results[winnerIndex].stopCount === 1 ? "" : "s"}
-                      </strong>
-                      .
-                    </p>
-                    <Link
-                      href={`/vehicles/${results[winnerIndex].vehicle.slug}`}
-                      className="mt-3 inline-block text-sm font-medium text-cyan-400 hover:text-cyan-300"
-                    >
-                      View Full Vehicle Specs &amp; Community Logs →
-                    </Link>
-                  </div>
-                )
-              )}
+                </Link>
+              ))}
             </div>
-          )}
-
-          {/* Inline Post-Trip Community Efficiency Logger */}
-          <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-950/90 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-gradient-to-r from-cyan-600/20 to-green-600/20 p-6 sm:p-8">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-white">
-                  Just completed a similar trip? Log your actual efficiency
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Your real-world mi/kWh updates GridMiles community averages
-                  immediately for solo and towing drivers.
+                <h2 className="text-2xl font-bold text-white">
+                  Journey &amp; Charging Breakdown
+                </h2>
+                <p className="text-sm text-slate-300">
+                  {resolvedRoute
+                    ? `${resolvedRoute.origin.label} → ${resolvedRoute.destination.label} (${journeyDistance} miles)`
+                    : `${journeyDistance} miles`}{" "}
+                  • {SCENARIO_OPTIONS.find((s) => s.id === scenario)?.label}
+                  {isTowingScenario
+                    ? ` (${towedWeightKg.toLocaleString()} kg)`
+                    : ""}{" "}
+                  • Public rapid rate: {activeRapidPence}p/kWh (
+                  {activeNetworkLabel})
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowLogForm((prev) => !prev);
-                  setLogSuccess(false);
-                  setLogError(null);
-                }}
-                className="cursor-pointer rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
-              >
-                {showLogForm ? "Hide Form" : "+ Log Actual Efficiency"}
-              </button>
             </div>
 
-            {showLogForm && (
-              <form
-                onSubmit={handleLogSubmit}
-                className="mt-5 grid gap-4 border-t border-slate-800 pt-5 sm:grid-cols-3"
-              >
-                <div>
-                  <label className="mb-1.5 block text-xs text-slate-400">
-                    Vehicle Driven
-                  </label>
-                  <select
-                    value={logVehicleSlug || vehicles[0]?.slug || ""}
-                    onChange={(e) => setLogVehicleSlug(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm text-white"
+            <div
+              className={`grid gap-6 ${
+                isDualMode ? "md:grid-cols-2" : "grid-cols-1"
+              }`}
+            >
+              {results.map((res, idx) => {
+                const isWinner = isDualMode && !isDraw && winnerIndex === idx;
+                const borderClass = isWinner
+                  ? "border-amber-400 shadow-lg shadow-amber-500/20"
+                  : res.accentColor === "cyan"
+                    ? "border-cyan-500"
+                    : "border-green-500";
+
+                const titleColor =
+                  res.accentColor === "cyan"
+                    ? "text-cyan-400"
+                    : "text-green-400";
+                const barColor =
+                  res.accentColor === "cyan" ? "bg-cyan-400" : "bg-green-400";
+
+                return (
+                  <div
+                    key={res.vehicle.slug}
+                    className={`rounded-2xl border bg-slate-900/70 p-6 ${borderClass}`}
                   >
-                    {vehicles.map((v) => (
-                      <option key={v.slug} value={v.slug}>
-                        {v.make} {v.model} {v.variant}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                      <h3 className={`text-lg font-bold ${titleColor}`}>
+                        {res.vehicle.make} {res.vehicle.model}{" "}
+                        {res.vehicle.variant}
+                      </h3>
+                      <div className="flex items-center gap-2">
+                        {isWinner && (
+                          <span className="rounded-full bg-amber-500/20 px-2.5 py-1 text-xs font-semibold text-amber-300">
+                            Journey Winner
+                          </span>
+                        )}
+                      </div>
+                    </div>
 
-                <div>
-                  <label className="mb-1.5 block text-xs text-slate-400">
-                    Achieved Efficiency (mi/kWh)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.05"
-                    min="0.5"
-                    max="8.0"
-                    required
-                    placeholder={isTowingScenario ? "e.g. 2.15" : "e.g. 3.85"}
-                    value={logEfficiency}
-                    onChange={(e) => setLogEfficiency(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm text-white"
-                  />
-                </div>
+                    <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                      <span>
+                        Efficiency:{" "}
+                        <strong>{res.journeyEfficiency.toFixed(2)} mi/kWh</strong>
+                      </span>
+                      <span>•</span>
+                      <span
+                        className={
+                          res.isCommunitySourced
+                            ? "text-emerald-300"
+                            : "text-slate-400"
+                        }
+                      >
+                        {res.dataSourceLabel}
+                      </span>
+                    </div>
 
-                <div className="flex flex-col justify-end">
-                  <button
-                    type="submit"
-                    disabled={isPending}
-                    className="h-11 cursor-pointer rounded-xl bg-emerald-500 px-5 text-sm font-bold text-black transition hover:bg-emerald-400 disabled:opacity-50"
-                  >
-                    {isPending ? "Saving..." : "Submit Trip Data"}
-                  </button>
-                </div>
+                    <div className="mb-5 grid grid-cols-3 gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 text-center">
+                      <div>
+                        <div className="text-xs text-slate-400">Rapid Stops</div>
+                        <div className="mt-0.5 text-lg font-bold text-white">
+                          {res.noStop
+                            ? "0 Stops"
+                            : `${res.stopCount} Stop${res.stopCount > 1 ? "s" : ""}`}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-xs text-slate-400">
+                          Effective Range
+                        </div>
+                        <div className="mt-0.5 text-lg font-bold text-white">
+                          {res.effectiveRange} mi
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-xs text-slate-400">
+                          Total Trip Cost
+                        </div>
+                        <div className="mt-0.5 text-lg font-bold text-emerald-400">
+                          £{res.totalJourneyCost.toFixed(2)}
+                        </div>
+                      </div>
+                    </div>
 
-                <div className="sm:col-span-3">
-                  <p className="text-xs text-slate-500">
-                    Logging under current route profile:{" "}
-                    <strong className="text-slate-300">
-                      {SCENARIO_OPTIONS.find((s) => s.id === scenario)?.label}
-                    </strong>
-                    {isTowingScenario ? ` (${towedWeightKg} kg)` : ""} •{" "}
-                    <strong className="text-slate-300">
-                      {WEATHER_OPTIONS.find((w) => w.id === weather)?.label}
-                    </strong>{" "}
-                    •{" "}
-                    <strong className="text-slate-300">
-                      {journeyDistance} miles
-                    </strong>
-                  </p>
+                    <ul className="space-y-3 text-sm text-slate-300">
+                      <li>
+                        {res.noStop
+                          ? `✅ Completes ${journeyDistance} miles non-stop with ${res.displayedArrivalPct.toFixed(0)}% arrival battery`
+                          : `⚡ Requires ${res.stopCount} rapid charge stop${res.stopCount > 1 ? "s" : ""} to maintain ${targetArrivalPct}% arrival reserve`}
+                      </li>
 
-                  {logError && (
-                    <p className="mt-2 text-xs font-medium text-red-400">
-                      {logError}
+                      <li>
+                        <div className="flex items-center justify-between text-xs text-slate-400">
+                          <span>Estimated Arrival SOC</span>
+                          <span className="font-semibold text-white">
+                            {res.displayedArrivalPct.toFixed(0)}%
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div
+                            className={`h-full rounded-full transition-all ${barColor}`}
+                            style={{
+                              width: `${Math.min(100, Math.max(4, res.displayedArrivalPct))}%`,
+                            }}
+                          />
+                        </div>
+                      </li>
+
+                      <li className="flex justify-between border-t border-slate-800/80 pt-2.5">
+                        <span className="text-slate-400">
+                          Total Energy Consumed
+                        </span>
+                        <span className="font-medium text-white">
+                          {res.energyUsedKwh.toFixed(1)} kWh
+                        </span>
+                      </li>
+
+                      <li className="flex justify-between">
+                        <span className="text-slate-400">
+                          Home Start Energy ({homeOffPeakRatePence}p/kWh)
+                        </span>
+                        <span className="font-medium text-white">
+                          £{res.homeChargeCost.toFixed(2)}
+                        </span>
+                      </li>
+
+                      {!res.noStop && (
+                        <>
+                          <li className="flex justify-between">
+                            <span className="text-slate-400">
+                              Public Rapid Top-Up ({res.topUpKwh.toFixed(0)} kWh
+                              @ {activeRapidPence}p)
+                            </span>
+                            <span className="font-medium text-amber-300">
+                              £{res.rapidChargeCost.toFixed(2)}
+                            </span>
+                          </li>
+                          {res.estimatedChargeMins !== null && (
+                            <li className="flex justify-between">
+                              <span className="text-slate-400">
+                                Est. Rapid Charge Dwell Time
+                              </span>
+                              <span className="font-medium text-slate-200">
+                                ~{res.estimatedChargeMins} mins{" "}
+                                {res.usedRealChargeCurve &&
+                                res.vehicle.charging10to80Mins
+                                  ? `(${res.vehicle.charging10to80Mins}m 10–80% curve)`
+                                  : `(${res.vehicle.dcCharge} kW peak)`}
+                              </span>
+                            </li>
+                          )}
+                        </>
+                      )}
+                    </ul>
+
+                    {isTowingScenario && (
+                      <div className="mt-4 space-y-2">
+                        <p className="rounded-lg bg-slate-950/70 p-2.5 text-xs text-slate-400">
+                          💡 <strong>Towing Tip:</strong> Select{" "}
+                          <span className="text-emerald-300">
+                            {tipHubNames.length > 0
+                              ? tipHubNames.join(" or ")
+                              : "a Drive-Through / Pull-Alongside hub above"}
+                          </span>{" "}
+                          and click{" "}
+                          <span className="text-slate-200">
+                            Google Maps / Apple Maps
+                          </span>{" "}
+                          under the map to route directly via that waypoint.
+                        </p>
+
+                        {res.vehicle.v2lCapable && (
+                          <p className="rounded-lg border border-cyan-500/25 bg-cyan-500/10 p-2.5 text-xs text-cyan-200">
+                            ⚡ <strong>Off-Grid V2L Ready:</strong>{" "}
+                            {res.vehicle.make} {res.vehicle.model} supports
+                            Vehicle-to-Load (3-pin power), letting you run
+                            caravan appliances or kettles at off-grid / CL sites
+                            without electric hook-up.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {isDualMode && (
+              <div className="mt-6">
+                {isDraw ? (
+                  <div className="rounded-2xl border border-amber-500 bg-amber-500/10 p-6 text-center">
+                    <div className="mb-1 text-lg font-semibold text-amber-400">
+                      🏁 Too Close To Call
+                    </div>
+                    <h3 className="mb-2 text-2xl font-bold text-white">
+                      Both Vehicles Perform Similarly On This Route
+                    </h3>
+                    <p className="text-sm text-slate-300">
+                      Neither EV holds a decisive advantage on stops, cost, or
+                      towing compliance for this {journeyDistance}-mile trip.
                     </p>
-                  )}
-
-                  {logSuccess && (
-                    <p className="mt-2 text-xs font-medium text-emerald-400">
-                      ✅ Logged! Thank you—your trip data has been added to
-                      GridMiles community averages.
-                    </p>
-                  )}
-                </div>
-              </form>
+                  </div>
+                ) : (
+                  winnerIndex !== null && (
+                    <div className="rounded-2xl border border-green-500 bg-green-500/10 p-6 text-center">
+                      <div className="mb-1 text-sm font-semibold uppercase tracking-wider text-green-400">
+                        Best Vehicle For This Route
+                      </div>
+                      <h3 className="mb-2 text-2xl font-bold text-white">
+                        {results[winnerIndex].vehicle.make}{" "}
+                        {results[winnerIndex].vehicle.model}{" "}
+                        {results[winnerIndex].vehicle.variant}
+                      </h3>
+                      <p className="text-sm text-slate-300">
+                        Completes the {journeyDistance}-mile{" "}
+                        {SCENARIO_OPTIONS.find(
+                          (s) => s.id === scenario
+                        )?.label.toLowerCase()}{" "}
+                        route for{" "}
+                        <strong>
+                          £{results[winnerIndex].totalJourneyCost.toFixed(2)}
+                        </strong>{" "}
+                        with{" "}
+                        <strong>
+                          {results[winnerIndex].stopCount} rapid stop
+                          {results[winnerIndex].stopCount === 1 ? "" : "s"}
+                        </strong>
+                        .
+                      </p>
+                      <Link
+                        href={`/vehicles/${results[winnerIndex].vehicle.slug}`}
+                        className="mt-3 inline-block text-sm font-medium text-cyan-400 hover:text-cyan-300"
+                      >
+                        View Full Vehicle Specs &amp; Community Logs →
+                      </Link>
+                    </div>
+                  )
+                )}
+              </div>
             )}
+
+            <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-950/90 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-base font-bold text-white">
+                    Just completed a similar trip? Log your actual efficiency
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Your real-world mi/kWh updates GridMiles community averages
+                    immediately for solo and towing drivers.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowLogForm((prev) => !prev);
+                    setLogSuccess(false);
+                    setLogError(null);
+                  }}
+                  className="cursor-pointer rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
+                >
+                  {showLogForm ? "Hide Form" : "+ Log Actual Efficiency"}
+                </button>
+              </div>
+
+              {showLogForm && (
+                <form
+                  onSubmit={handleLogSubmit}
+                  className="mt-5 grid gap-4 border-t border-slate-800 pt-5 sm:grid-cols-3"
+                >
+                  <div>
+                    <label className="mb-1.5 block text-xs text-slate-400">
+                      Vehicle Driven
+                    </label>
+                    <select
+                      value={logVehicleSlug || vehicles[0]?.slug || ""}
+                      onChange={(e) => setLogVehicleSlug(e.target.value)}
+                      className="h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm text-white"
+                    >
+                      {vehicles.map((v) => (
+                        <option key={v.slug} value={v.slug}>
+                          {v.make} {v.model} {v.variant}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs text-slate-400">
+                      Achieved Efficiency (mi/kWh)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.05"
+                      min="0.5"
+                      max="8.0"
+                      required
+                      placeholder={
+                        isTowingScenario ? "e.g. 2.15" : "e.g. 3.85"
+                      }
+                      value={logEfficiency}
+                      onChange={(e) => setLogEfficiency(e.target.value)}
+                      className="h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm text-white"
+                    />
+                  </div>
+
+                  <div className="flex flex-col justify-end">
+                    <button
+                      type="submit"
+                      disabled={isPending}
+                      className="h-11 cursor-pointer rounded-xl bg-emerald-500 px-5 text-sm font-bold text-black transition hover:bg-emerald-400 disabled:opacity-50"
+                    >
+                      {isPending ? "Saving..." : "Submit Trip Data"}
+                    </button>
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <p className="text-xs text-slate-500">
+                      Logging under current route profile:{" "}
+                      <strong className="text-slate-300">
+                        {SCENARIO_OPTIONS.find((s) => s.id === scenario)?.label}
+                      </strong>
+                      {isTowingScenario ? ` (${towedWeightKg} kg)` : ""} •{" "}
+                      <strong className="text-slate-300">
+                        {WEATHER_OPTIONS.find((w) => w.id === weather)?.label}
+                      </strong>{" "}
+                      •{" "}
+                      <strong className="text-slate-300">
+                        {journeyDistance} miles
+                      </strong>
+                    </p>
+
+                    {logError && (
+                      <p className="mt-2 text-xs font-medium text-red-400">
+                        {logError}
+                      </p>
+                    )}
+
+                    {logSuccess && (
+                      <p className="mt-2 text-xs font-medium text-emerald-400">
+                        ✅ Logged! Thank you—your trip data has been added to
+                        GridMiles community averages.
+                      </p>
+                    )}
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        ))}
     </div>
   );
 }

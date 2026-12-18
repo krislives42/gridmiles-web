@@ -31,6 +31,29 @@ const VALID_SCENARIOS: EfficiencyScenario[] = [
 
 const VALID_WEATHERS: EfficiencyWeather[] = ["mild", "cold", "wet_windy"];
 
+const PREFERRED_TOW_SLUGS = [
+  "kia-ev6-long-range-awd",
+  "hyundai-ioniq-5-77kwh-awd",
+  "tesla-model-y-long-range-awd",
+];
+
+function pickDefaultVehicle(
+  sortedVehicles: Vehicle[],
+  preferredSlug?: string
+): Vehicle | undefined {
+  if (preferredSlug) {
+    const exact = sortedVehicles.find((v) => v.slug === preferredSlug);
+    if (exact) return exact;
+  }
+  for (const slug of PREFERRED_TOW_SLUGS) {
+    const match = sortedVehicles.find((v) => v.slug.startsWith(slug));
+    if (match) return match;
+  }
+  return (
+    sortedVehicles.find((v) => (v.towLimit ?? 0) >= 1500) ?? sortedVehicles[0]
+  );
+}
+
 function RouteEstimatorInner({
   vehicles,
   efficiencySummaries = {},
@@ -57,13 +80,11 @@ function RouteEstimatorInner({
     (a, b) => a.localeCompare(b)
   );
 
-  // Priority: 1) URL ?vehicle=  2) Saved Garage primaryVehicleSlug  3) First vehicle
+  // Priority: 1) URL ?vehicle=  2) Saved Garage primaryVehicleSlug  3) Popular tow-rated EV
   const resolvedInitialSlug =
     paramVehicle ?? initialGarage?.primaryVehicleSlug ?? undefined;
 
-  const initialVehicle =
-    sortedVehicles.find((v) => v.slug === resolvedInitialSlug) ??
-    sortedVehicles[0];
+  const initialVehicle = pickDefaultVehicle(sortedVehicles, resolvedInitialSlug);
 
   const [selectedMake, setSelectedMake] = useState(
     initialVehicle?.make ?? manufacturers[0] ?? ""
@@ -73,7 +94,6 @@ function RouteEstimatorInner({
   );
   const [useCommunityData, setUseCommunityData] = useState(true);
 
-  // Priority: 1) URL ?scenario=  2) Saved Garage defaultScenario  3) "solo"
   const initialScenario: EfficiencyScenario =
     paramScenario && VALID_SCENARIOS.includes(paramScenario)
       ? paramScenario
@@ -93,7 +113,6 @@ function RouteEstimatorInner({
       ? Math.round(parsedMiles)
       : 180;
 
-  // Priority: 1) URL ?weight=  2) Saved Garage towedWeightKg  3) Scenario default
   const parsedWeight = paramWeight ? Number(paramWeight) : NaN;
   const initialWeight =
     Number.isFinite(parsedWeight) && parsedWeight >= 0 && parsedWeight <= 3500
@@ -109,26 +128,19 @@ function RouteEstimatorInner({
             : 0;
 
   useEffect(() => {
-    if (paramVehicle) {
-      const match = sortedVehicles.find((v) => v.slug === paramVehicle);
-      if (match) {
-        setSelectedMake(match.make);
-        setSelectedSlug(match.slug);
-      }
-    } else if (initialGarage?.primaryVehicleSlug) {
-      const match = sortedVehicles.find(
-        (v) => v.slug === initialGarage.primaryVehicleSlug
-      );
-      if (match) {
-        setSelectedMake(match.make);
-        setSelectedSlug(match.slug);
-      }
+    const match = pickDefaultVehicle(
+      sortedVehicles,
+      paramVehicle ?? initialGarage?.primaryVehicleSlug ?? undefined
+    );
+    if (match) {
+      setSelectedMake(match.make);
+      setSelectedSlug(match.slug);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramVehicle, initialGarage?.primaryVehicleSlug]);
 
   const activeVehicle =
-    sortedVehicles.find((v) => v.slug === selectedSlug) ?? sortedVehicles[0];
+    pickDefaultVehicle(sortedVehicles, selectedSlug) ?? sortedVehicles[0];
 
   if (!activeVehicle) {
     return null;
@@ -202,7 +214,6 @@ function RouteEstimatorInner({
     syncUrlParams({ vehicle: slug });
   };
 
-  // Resolve home off-peak rate from Saved Garage tariff or fall back to cheapest tariff
   const cheapestTariffEntry = Object.entries(tariffs)
     .filter(([name]) => name !== "Custom")
     .sort(([, a], [, b]) => a.nightRate - b.nightRate)[0];
@@ -327,7 +338,6 @@ function RouteEstimatorInner({
             </div>
           </div>
 
-          {/* Vehicle Key Specs & Feature Badges Bar */}
           <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-slate-800/80 pt-3.5 text-xs text-slate-400">
             <span className="rounded-md border border-slate-700 bg-slate-950 px-2 py-0.5 font-semibold text-cyan-300">
               MY {displayModelYear}
@@ -381,6 +391,7 @@ function RouteEstimatorInner({
         <RouteEstimator
           key={`${activeVehicle.slug}-${initialScenario}-${initialWeight}-${activeHomeTariffName}`}
           vehicles={[activeVehicle]}
+          catalogVehicles={vehicles}
           efficiencySummaries={efficiencySummaries}
           homeOffPeakRatePence={activeHomeRatePence}
           homeTariffName={activeHomeTariffName}

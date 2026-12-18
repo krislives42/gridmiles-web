@@ -27,7 +27,7 @@ export interface CuratedTowingHub {
   maxPowerKw: number;
   totalPoints: number;
   estimatedRatePence: number;
-  defaultBayAccess: Exclude<BayAccessType, "must_unhitch">;
+  defaultBayAccess: BayAccessType;
   caravanNote: string;
 }
 
@@ -265,7 +265,7 @@ function haversineMiles(
   lng2: number
 ): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const R = 3958.8; // Earth radius in miles
+  const R = 3958.8;
   const dLat = toRad(lat2 - lat1);
   const dLng = toRad(lng2 - lng1);
   const a =
@@ -274,17 +274,12 @@ function haversineMiles(
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-/**
- * Finds curated UK No-Unhitch / Drive-Through hubs within `maxDetourMiles`
- * of any point along the resolved route polyline.
- */
 export function findCuratedHubsNearRoute(
   coordinates: [number, number][],
   maxDetourMiles = 12
 ): RouteChargerHub[] {
   if (!coordinates || coordinates.length === 0) return [];
 
-  // Sample every ~8th coordinate for fast distance checks across long routes
   const sampled: [number, number][] = [];
   const step = Math.max(1, Math.floor(coordinates.length / 80));
   for (let i = 0; i < coordinates.length; i += step) {
@@ -322,10 +317,38 @@ export function findCuratedHubsNearRoute(
   return matches.sort((a, b) => a.distanceMiles - b.distanceMiles);
 }
 
-/**
- * Infers baseline bay-access classification from curated list or hub name/operator
- * before merging community Supabase votes.
- */
+function inferBayAccessFromNote(note: string | null | undefined): BayAccessType | null {
+  if (!note) return null;
+  const text = note.toLowerCase();
+
+  if (
+    text.includes("must unhitch") ||
+    text.includes("need unhitching") ||
+    text.includes("likely need unhitching") ||
+    text.includes("nose-in") ||
+    text.includes("nose in") ||
+    text.includes("unhitch required")
+  ) {
+    return "must_unhitch";
+  }
+
+  if (
+    text.includes("drive-through") ||
+    text.includes("drive through") ||
+    text.includes("pull-through") ||
+    text.includes("pull through") ||
+    text.includes("no unhitching required")
+  ) {
+    return "drive_through";
+  }
+
+  if (text.includes("pull-alongside") || text.includes("pull alongside")) {
+    return "pull_alongside";
+  }
+
+  return null;
+}
+
 export function inferHubBayAccess(
   hub: RouteChargerHub,
   communitySummary?: BayAccessSummary
@@ -336,30 +359,41 @@ export function inferHubBayAccess(
   note: string | null;
 } {
   if (communitySummary && communitySummary.consensus) {
+    const note = communitySummary.latestNote ?? hub.caravanNote ?? null;
+    const noteDerived = inferBayAccessFromNote(note);
     return {
-      bayAccess: communitySummary.consensus,
+      bayAccess: noteDerived ?? communitySummary.consensus,
       isCommunityVerified: true,
       reportCount: communitySummary.totalReports,
-      note: communitySummary.latestNote ?? hub.caravanNote ?? null,
+      note,
     };
   }
 
   const curated = CURATED_UK_NO_UNHITCH_HUBS.find((c) => c.id === hub.id);
   if (curated) {
+    const noteDerived = inferBayAccessFromNote(curated.caravanNote);
     return {
-      bayAccess: curated.defaultBayAccess,
+      bayAccess: noteDerived ?? curated.defaultBayAccess,
       isCommunityVerified: false,
       reportCount: 0,
       note: curated.caravanNote,
     };
   }
 
-  const haystack = `${hub.name} ${hub.operator} ${hub.caravanNote ?? ""}`.toLowerCase();
+  const noteDerived = inferBayAccessFromNote(hub.caravanNote);
+  if (noteDerived) {
+    return {
+      bayAccess: noteDerived,
+      isCommunityVerified: false,
+      reportCount: 0,
+      note: hub.caravanNote ?? null,
+    };
+  }
+
+  const haystack = `${hub.name} ${hub.operator}`.toLowerCase();
 
   if (
     haystack.includes("electric forecourt") ||
-    haystack.includes("drive-through") ||
-    haystack.includes("drive through") ||
     haystack.includes("moto rugby") ||
     haystack.includes("moto exeter")
   ) {
@@ -373,12 +407,7 @@ export function inferHubBayAccess(
     };
   }
 
-  if (
-    haystack.includes("tesla") ||
-    haystack.includes("gridserve") ||
-    haystack.includes("services") ||
-    haystack.includes("retail park")
-  ) {
+  if (haystack.includes("tesla") || haystack.includes("gridserve")) {
     return {
       bayAccess: "pull_alongside",
       isCommunityVerified: false,

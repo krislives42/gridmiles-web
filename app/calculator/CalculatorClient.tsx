@@ -125,10 +125,10 @@ function CalculatorInner({
   // 4. TARIFF & RENEWAL QUOTE STATE (from Supabase `tariffs` table)
   // --------------------------------------------------------------------------
   const defaultTariffSlug =
-  tariffs.find((t) => t.slug === initialTariffSlug)?.slug ??
-  tariffs.find((t) => t.slug === "eon-next-drive-smart")?.slug ??
-  tariffs[0]?.slug ??
-  "custom";
+    tariffs.find((t) => t.slug === initialTariffSlug)?.slug ??
+    tariffs.find((t) => t.slug === "eon-next-drive-smart")?.slug ??
+    tariffs[0]?.slug ??
+    "custom";
 
   const [selectedTariff, setSelectedTariff] = useState<string>(defaultTariffSlug);
   const [customDayRate, setCustomDayRate] = useState(31);
@@ -142,6 +142,12 @@ function CalculatorInner({
   // Optional non-EV household usage (catches high peak rates / standing charges)
   const [includeHouseUsage, setIncludeHouseUsage] = useState(false);
   const [houseAnnualKWh, setHouseAnnualKWh] = useState(2700);
+
+  // Optional Road Tax (VED) & Insurance estimate (off by default to keep energy math pure)
+  const [includeTaxAndInsurance, setIncludeTaxAndInsurance] = useState(false);
+  const [annualVedGbp, setAnnualVedGbp] = useState(200);
+  const [annualInsuranceGbp, setAnnualInsuranceGbp] = useState(545);
+  const [petrolAnnualVedGbp, setPetrolAnnualVedGbp] = useState(200);
 
   // --------------------------------------------------------------------------
   // 5. HOME CHARGER & £500 OZEV GRANT STATE (from Supabase `home_chargers`)
@@ -387,7 +393,7 @@ function CalculatorInner({
 
   // --------------------------------------------------------------------------
   // CORE CALCULATIONS
-  // All tariff, household usage, renewal, charger & grant math lives here.
+  // All tariff, household usage, renewal, charger, tax/insurance & grant math.
   // --------------------------------------------------------------------------
   const currentTariff = tariffs.find((t) => t.slug === selectedTariff);
 
@@ -424,8 +430,14 @@ function CalculatorInner({
   const houseDayCost = includeHouseUsage
     ? houseAnnualKWh * (dayRate / 100)
     : 0;
+  const houseElectricityCost = houseDayCost + standingChargeCost;
 
-  const annualEnergyCost = evOnlyEnergyCost + houseDayCost + standingChargeCost;
+  const annualEnergyCost = evOnlyEnergyCost + houseElectricityCost;
+
+  // Optional Road Tax (VED) & Insurance estimate
+  const evVedAndInsuranceCost = includeTaxAndInsurance
+    ? Math.max(0, annualVedGbp) + Math.max(0, annualInsuranceGbp)
+    : 0;
 
   // Renewal quote baseline (used in "renewal" mode for Stay vs. Switch)
   const renewalEvCost =
@@ -459,7 +471,8 @@ function CalculatorInner({
     : Math.max(0, baseChargerCost - grantDiscount);
   const annualisedChargerCost = netChargerUpfront / ownershipYears;
 
-  const annualTotalCost = annualEnergyCost + annualisedChargerCost;
+  const annualTotalCost =
+    annualEnergyCost + annualisedChargerCost + evVedAndInsuranceCost;
   const monthlyCost = annualTotalCost / 12;
 
   // Break-even estimate for home charger vs. 100% public charging at `publicRate`
@@ -474,8 +487,14 @@ function CalculatorInner({
 
   // Keep p/mile strictly as EV fuel/energy cost so comparisons stay fair
   const energyCostPerMile = miles > 0 ? evOnlyEnergyCost / miles : 0;
-  const petrolEquivalent =
+  const petrolFuelOnly =
     (miles / PETROL_MPG) * LITRES_PER_UK_GALLON * PETROL_PRICE_PER_LITRE;
+  const petrolEquivalent =
+    petrolFuelOnly +
+    (includeHouseUsage ? houseElectricityCost : 0) +
+    (includeTaxAndInsurance
+      ? Math.max(0, petrolAnnualVedGbp) + Math.max(0, annualInsuranceGbp)
+      : 0);
   const annualSavingVsPetrol = petrolEquivalent - annualTotalCost;
   const annualSavingVsRenewal = renewalEnergyCost - annualEnergyCost;
 
@@ -510,6 +529,27 @@ function CalculatorInner({
   const overnightShare = (homePercentage * overnightPercentage) / 100;
   const daytimeShare = homePercentage - overnightShare;
   const publicShare = 100 - homePercentage;
+
+  const petrolSublineParts = [
+    `At ${PETROL_MPG} mpg & £${PETROL_PRICE_PER_LITRE}/L`,
+    includeHouseUsage
+    ? `£${houseElectricityCost.toFixed(0)}/yr house elec`
+    : null,
+    includeTaxAndInsurance ? "VED & insurance" : null,
+  ].filter(Boolean);
+  
+  const evCostSublineParts = [
+  `~£${monthlyCost.toFixed(0)} / month`,
+  !effectiveHasCharger
+    ? `£${annualisedChargerCost.toFixed(0)}/yr charger`
+    : null,
+  includeHouseUsage
+    ? `£${houseElectricityCost.toFixed(0)}/yr house elec`
+    : null,
+  includeTaxAndInsurance
+    ? `£${evVedAndInsuranceCost.toFixed(0)}/yr tax & insurance`
+    : null,
+].filter(Boolean);
 
   // ==========================================================================
   // RENDER
@@ -816,7 +856,7 @@ function CalculatorInner({
               />
             </div>
 
-            {/* RIGHT COLUMN: 3. Usage -> 4. Charging Mix -> 5. Household Usage -> 6. Renewal OR Charger/Grant */}
+            {/* RIGHT COLUMN: 3. Usage -> 4. Charging Mix -> 5. Household Usage -> 6. Tax/Insurance -> 7. Renewal OR Charger/Grant */}
             <div className="space-y-5">
               {/* Annual Mileage */}
               <div>
@@ -950,8 +990,9 @@ function CalculatorInner({
                       Include non-EV household electricity &amp; standing charge
                     </div>
                     <div className="mt-0.5 text-slate-400">
-                      Spots suppliers with cheap night rates but high daytime or
-                      standing charges.
+                      Applied to both EV and petrol totals for a fair
+                      comparison; spots suppliers with cheap night rates but
+                      high daytime or standing charges.
                     </div>
                   </div>
                 </label>
@@ -974,6 +1015,99 @@ function CalculatorInner({
                     <span className="text-xs text-slate-500">
                       (UK avg ~2,700)
                     </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Optional Road Tax (VED) & Insurance Estimate */}
+              <div className="rounded-xl border border-slate-800 bg-slate-950 p-4">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={includeTaxAndInsurance}
+                    onChange={(e) =>
+                      setIncludeTaxAndInsurance(e.target.checked)
+                    }
+                    className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 accent-cyan-500"
+                  />
+                  <div className="text-xs">
+                    <div className="font-medium text-white">
+                      Include Road Tax (VED) &amp; insurance estimate
+                    </div>
+                    <div className="mt-0.5 text-slate-400">
+                      Adds annual ownership costs on top of energy. Does not
+                      affect EV Energy Cost / Mile or tariff rankings.
+                    </div>
+                  </div>
+                </label>
+
+                {includeTaxAndInsurance && (
+                  <div className="mt-3 space-y-3 border-t border-slate-800 pt-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-xs text-slate-400">
+                          EV Road Tax / VED (£/yr)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="10"
+                          value={annualVedGbp}
+                          onChange={(e) =>
+                            setAnnualVedGbp(Math.max(0, Number(e.target.value)))
+                          }
+                          className="h-9 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 text-sm text-white"
+                        />
+                        <p className="mt-1 text-[11px] text-slate-500">
+                          £200/yr standard (£10 Yr 1; +£440/yr ECS if list price
+                          &gt;£50k).
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="mb-1 block text-xs text-slate-400">
+                          EV Insurance Estimate (£/yr)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="25"
+                          value={annualInsuranceGbp}
+                          onChange={(e) =>
+                            setAnnualInsuranceGbp(
+                              Math.max(0, Number(e.target.value))
+                            )
+                          }
+                          className="h-9 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 text-sm text-white"
+                        />
+                        <p className="mt-1 text-[11px] text-slate-500">
+                          Indicative £545/yr median — replace with your quote.
+                        </p>
+                      </div>
+                    </div>
+
+                    {calcMode === "exploring" && (
+                      <div className="flex flex-wrap items-center gap-3 border-t border-slate-800/80 pt-2.5">
+                        <label className="text-xs text-slate-400">
+                          Petrol comparison VED (£/yr):
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="10"
+                          value={petrolAnnualVedGbp}
+                          onChange={(e) =>
+                            setPetrolAnnualVedGbp(
+                              Math.max(0, Number(e.target.value))
+                            )
+                          }
+                          className="h-8 w-24 rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-sm text-white"
+                        />
+                        <span className="text-[11px] text-slate-500">
+                          (keeps EV vs. petrol fair)
+                        </span>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -1184,16 +1318,14 @@ function CalculatorInner({
                             className="font-medium text-cyan-400 transition hover:text-cyan-300"
                           >
                             View charger →
-                            
-
-
                           </a>
-                          
+
                           {selectedCharger.affiliate_enabled && (
-  <p className="mt-1.5 text-[11px] text-slate-500">
-    Partner link — GridMiles may earn a commission at no extra cost to you.
-  </p>
-)}
+                            <p className="mt-1.5 text-[11px] text-slate-500">
+                              Partner link — GridMiles may earn a commission at
+                              no extra cost to you.
+                            </p>
+                          )}
                         </div>
                       )}
                     </div>
@@ -1214,14 +1346,11 @@ function CalculatorInner({
               £{annualTotalCost.toFixed(0)}
             </div>
             <div className="mt-1 text-xs text-green-300/80">
-              ~£{monthlyCost.toFixed(0)} / month
-              {!effectiveHasCharger && (
-                <span>
-                  {" "}
-                  (incl. £{annualisedChargerCost.toFixed(0)}/yr charger)
-                </span>
-              )}
-            </div>
+  {evCostSublineParts[0]}
+  {evCostSublineParts.length > 1 && (
+    <span> (incl. {evCostSublineParts.slice(1).join(" + ")})</span>
+  )}
+</div>
           </div>
 
           <div className="rounded-2xl border border-cyan-500/25 bg-cyan-500/10 p-6">
@@ -1268,7 +1397,7 @@ function CalculatorInner({
                   £{petrolEquivalent.toFixed(0)}
                 </div>
                 <div className="mt-1 text-xs text-orange-300/80">
-                  At {PETROL_MPG} mpg &amp; £{PETROL_PRICE_PER_LITRE}/L
+                  {petrolSublineParts.join(" + ")}
                 </div>
               </div>
 
@@ -1408,14 +1537,12 @@ function CalculatorInner({
                   className="text-xs font-medium text-cyan-400 transition hover:text-cyan-300"
                 >
                   View tariff →
-
                 </a>
-                {/* Right under "View tariff →" in the Best Tariff card */}
-{bestTariff.tariff.affiliate_enabled && (
-  <p className="text-[11px] text-slate-400">
-    Partner link — rankings remain strictly cost-driven.
-  </p>
-)}
+                {bestTariff.tariff.affiliate_enabled && (
+                  <p className="text-[11px] text-slate-400">
+                    Partner link — rankings remain strictly cost-driven.
+                  </p>
+                )}
               </div>
             </div>
 
@@ -1460,7 +1587,7 @@ function CalculatorInner({
             )}
           </div>
         )}
-          <CalculatorFaq />
+        <CalculatorFaq />
         <SiteFooter />
       </div>
     </SiteLayout>
