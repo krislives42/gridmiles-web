@@ -83,6 +83,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/business`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/business/demo`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.75,
+    },
+    {
       url: `${baseUrl}/guide`,
       lastModified: new Date(),
       changeFrequency: "weekly",
@@ -137,6 +149,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.85,
     },
     {
+      url: `${baseUrl}/guide/ev-tariffs`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/guide/ev-charging-without-a-driveway`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/guide/company-car-bik-salary-sacrifice`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
       url: `${baseUrl}/whats-new`,
       lastModified: new Date(),
       changeFrequency: "weekly",
@@ -184,24 +214,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly",
       priority: 0.3,
     },
-        {
-      url: `${baseUrl}/guide/ev-tariffs`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-  url: `${baseUrl}/guide/ev-charging-without-a-driveway`,
-  lastModified: new Date(),
-  changeFrequency: "weekly",
-  priority: 0.85,
-},
-{
-  url: `${baseUrl}/guide/company-car-bik-salary-sacrifice`,
-  lastModified: new Date(),
-  changeFrequency: "weekly",
-  priority: 0.85,
-},
   ];
 
   const manufacturerRoutes: MetadataRoute.Sitemap = manufacturers.map(
