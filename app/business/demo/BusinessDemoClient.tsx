@@ -355,7 +355,7 @@ export default function BusinessDemoClient({
   const savingsPositive = result.annualSavingsGbp >= 0;
 
   return (
-    <SiteLayout>
+    <SiteLayout variant="business">
       <Suspense fallback={null}>
         <DemoQuerySync onSync={handleQuerySync} />
       </Suspense>
@@ -853,7 +853,7 @@ export default function BusinessDemoClient({
         )}
       </div>
 
-      <SiteFooter />
+      <SiteFooter variant="business" />
     </SiteLayout>
   );
 }
