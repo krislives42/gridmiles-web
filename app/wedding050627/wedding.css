@@ -1,30 +1,51 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap');
 
 .wedding-root {
-  --wd-cream: #faf8f5;
-  --wd-parchment: #f1ece4;
-  --wd-sage: #4a5d4e;
-  --wd-sage-dark: #2f3e33;
-  --wd-sage-light: #758a79;
-  --wd-lavender: #8c7a9e;
+  --wd-cream: #f8f5ef;
+  --wd-parchment: #ece5d9;
+  --wd-forest: #243528;
+  --wd-forest-deep: #1b281f;
+  --wd-sage: #364a3b;
+  --wd-sage-light: #5c7060;
+  --wd-lavender: #7b698d;
   --wd-lavender-soft: #dcd3e6;
-  --wd-wood: #5c4b3c;
-  --wd-ink: #2c2825;
+  --wd-wood: #4f3f31;
+  --wd-ink: #23201c;
   --wd-gold: #c2a878;
+  scroll-behavior: smooth;
+
 
   font-family: 'Inter', sans-serif;
   background-color: var(--wd-cream);
   background-image:
-    radial-gradient(circle at 15% 18%, rgba(140, 122, 158, 0.11), transparent 42%),
-    radial-gradient(circle at 86% 24%, rgba(117, 138, 121, 0.12), transparent 45%),
-    radial-gradient(rgba(92, 75, 60, 0.08) 1px, transparent 0);
-  background-size: 100% 100%, 100% 100%, 22px 22px;
+    radial-gradient(circle at 12% 16%, rgba(36, 53, 40, 0.14), transparent 44%),
+    radial-gradient(circle at 88% 22%, rgba(54, 74, 59, 0.15), transparent 46%),
+    radial-gradient(circle at 50% 80%, rgba(123, 105, 141, 0.08), transparent 48%),
+    radial-gradient(rgba(36, 53, 40, 0.09) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
   color: var(--wd-ink);
   min-height: 100vh;
 }
 
 .wedding-serif {
   font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+/* Deep earthy woodland backdrop for the envelope opening */
+.envelope-overlay {
+  background-color: #1f2e23;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(74, 93, 78, 0.45), transparent 50%),
+    radial-gradient(circle at 80% 78%, rgba(123, 105, 141, 0.2), transparent 45%),
+    radial-gradient(rgba(194, 168, 120, 0.07) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  transition: opacity 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.envelope-overlay.fading-out {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* 3D Envelope Stage */
@@ -50,8 +71,8 @@
   position: absolute;
   inset: 0;
   border-radius: 6px;
-  background: linear-gradient(145deg, #ebe4d8 0%, #dfd5c5 100%);
-  box-shadow: 0 28px 60px -15px rgba(44, 40, 37, 0.28);
+  background: linear-gradient(145deg, #324637 0%, #243528 100%);
+  box-shadow: 0 32px 65px -15px rgba(10, 16, 12, 0.6);
   z-index: 1;
 }
 
@@ -61,7 +82,7 @@
   left: 0;
   width: 100%;
   height: 165px;
-  background: linear-gradient(180deg, #e7dfd1 0%, #d8cdbc 100%);
+  background: linear-gradient(180deg, #3a5040 0%, #293c2e 100%);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: top center;
   transition: transform 750ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -79,7 +100,7 @@
 .envelope-pocket-left {
   position: absolute;
   inset: 0;
-  background: linear-gradient(125deg, #efe9df 0%, #e2d9cb 100%);
+  background: linear-gradient(125deg, #334738 0%, #26372a 100%);
   clip-path: polygon(0 0, 52% 52%, 0 100%);
   z-index: 3;
   border-bottom-left-radius: 6px;
@@ -88,7 +109,7 @@
 .envelope-pocket-right {
   position: absolute;
   inset: 0;
-  background: linear-gradient(235deg, #ebe4d8 0%, #ddd3c3 100%);
+  background: linear-gradient(235deg, #2f4234 0%, #223226 100%);
   clip-path: polygon(100% 0, 48% 52%, 100% 100%);
   z-index: 3;
   border-bottom-right-radius: 6px;
@@ -97,7 +118,7 @@
 .envelope-pocket-bottom {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, #f3eee6 0%, #e5dccd 100%);
+  background: linear-gradient(0deg, #374c3c 0%, #283a2d 100%);
   clip-path: polygon(0 100%, 50% 48%, 100% 100%);
   z-index: 4;
   border-bottom-left-radius: 6px;
@@ -114,13 +135,13 @@
   overflow: hidden;
   background-color: var(--wd-cream);
   background-image:
-    radial-gradient(circle at 15% 18%, rgba(140, 122, 158, 0.12), transparent 45%),
-    radial-gradient(circle at 86% 24%, rgba(117, 138, 121, 0.13), transparent 48%),
-    radial-gradient(rgba(92, 75, 60, 0.08) 1px, transparent 0);
+    radial-gradient(circle at 15% 18%, rgba(36, 53, 40, 0.12), transparent 45%),
+    radial-gradient(circle at 86% 24%, rgba(123, 105, 141, 0.12), transparent 48%),
+    radial-gradient(rgba(36, 53, 40, 0.08) 1px, transparent 0);
   background-size: 100% 100%, 100% 100%, 14px 14px;
-  border: 1px solid rgba(194, 168, 120, 0.5);
+  border: 1px solid rgba(194, 168, 120, 0.65);
   border-radius: 4px;
-  box-shadow: 0 12px 30px -10px rgba(44, 40, 37, 0.22);
+  box-shadow: 0 14px 32px -10px rgba(15, 22, 17, 0.42);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -140,26 +161,15 @@
 .invite-card-inner.rising {
   z-index: 6;
   transform: translateY(-135px) translateZ(40px) scale(1.06);
-  box-shadow: 0 28px 50px -12px rgba(44, 40, 37, 0.3);
+  box-shadow: 0 28px 50px -12px rgba(12, 19, 14, 0.48);
 }
 
 .invite-card-inner.expanding {
   z-index: 20;
   border-color: transparent;
   transform: translateY(-18px) translateZ(160px) scale(3.4);
-  box-shadow: 0 40px 80px rgba(44, 40, 37, 0.18);
+  box-shadow: 0 40px 80px rgba(12, 19, 14, 0.28);
   opacity: 0;
-}
-
-/* Envelope Gate Overlay cross-fade */
-.envelope-overlay {
-  transition: opacity 750ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
-}
-
-.envelope-overlay.fading-out {
-  opacity: 0;
-  pointer-events: none;
 }
 
 /* Hero subtle settle-in as card dissolves */
@@ -177,7 +187,7 @@
 
 .hero-reveal-stage.ready {
   opacity: 1;
-  transform: scale(1);
+  transform: none;
 }
 
 /* Wax Seal */
@@ -186,12 +196,12 @@
   left: 50%;
   top: 148px;
   transform: translate(-50%, -50%) scale(1);
-  width: 66px;
-  height: 66px;
+  width: 68px;
+  height: 68px;
   border-radius: 9999px;
-  background: radial-gradient(circle at 32% 32%, #a290b5, #6c5b7b 72%, #4f425b 100%);
-  border: 2px solid rgba(255, 255, 255, 0.28);
-  box-shadow: 0 8px 20px rgba(44, 40, 37, 0.32),
+  background: radial-gradient(circle at 32% 32%, #a290b5, #6c5b7b 72%, #4a3c56 100%);
+  border: 2px solid rgba(194, 168, 120, 0.55);
+  box-shadow: 0 10px 24px rgba(10, 16, 12, 0.48),
               inset 0 2px 6px rgba(255, 255, 255, 0.28);
   z-index: 10;
   transition: transform 420ms ease, opacity 400ms ease;
@@ -226,7 +236,7 @@
   width: 10px;
   height: 16px;
   border-radius: 60% 40% 60% 40%;
-  background: linear-gradient(135deg, rgba(140, 122, 158, 0.42), rgba(117, 138, 121, 0.32));
+  background: linear-gradient(135deg, rgba(123, 105, 141, 0.42), rgba(54, 74, 59, 0.4));
   pointer-events: none;
   animation: floatPetal linear infinite;
   z-index: 0;
